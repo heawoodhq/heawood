@@ -166,8 +166,8 @@ Newly opened paths:
             <h2 id="start">Try it on one account.</h2>
             <p>You need Go 1.24 and an AWS profile that can only read.</p>
             <p>
-              Heawood is in early development. It covers AWS only, and hasn’t yet been tried on a large account. The docs list{' '}
-              <Link href="/docs/security/limits">what it can’t see</Link>.
+              Heawood is in alpha and supports AWS today. The docs explain{' '}
+              <Link href="/docs/security/limits">what it covers</Link>.
             </p>
           </div>
           <div className="terminal install">

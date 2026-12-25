@@ -8,7 +8,8 @@ export function baseOptions(): BaseLayoutProps {
       title: (
         <>
           <Logo className="size-6" />
-          <span className="text-lg font-bold tracking-tight">{appName}</span>
+          {/* Overpass capitals sit a tenth of their size above the middle of the line. */}
+          <span className="translate-y-[0.1em] text-lg font-bold tracking-tight">{appName}</span>
         </>
       ),
     },

@@ -159,8 +159,12 @@ func risky(ports string) bool {
 func (f *found) securityGroups() {
 	for _, g := range f.s.Network.SecurityGroups {
 		var open reach.Ports
+		source := "0.0.0.0/0"
 		for _, r := range g.Ingress {
-			if (r.CIDR == "0.0.0.0/0" || r.IPv6CIDR == "::/0") && (r.Protocol == "tcp" || r.Protocol == "6" || r.Protocol == "-1") {
+			if (reach.Anywhere(r.CIDR) || reach.Anywhere(r.IPv6CIDR)) && (r.Protocol == "tcp" || r.Protocol == "6" || r.Protocol == "-1") {
+				if reach.Anywhere(r.CIDR) {
+					source = r.CIDR
+				}
 				if r.Protocol == "-1" || r.FromPort == nil || r.ToPort == nil || *r.FromPort == -1 {
 					open = reach.AllPorts
 				} else {
@@ -170,7 +174,7 @@ func (f *found) securityGroups() {
 		}
 		id := graph.NodeID("arn:aws:ec2:" + g.Region + ":" + f.b.account + ":security-group/" + g.ID)
 		revoke := func(port int) string {
-			return fmt.Sprintf("aws ec2 revoke-security-group-ingress --group-id %s --protocol tcp --port %d --cidr 0.0.0.0/0 --region %s", g.ID, port, g.Region)
+			return fmt.Sprintf("aws ec2 revoke-security-group-ingress --group-id %s --protocol tcp --port %d --cidr %s --region %s", g.ID, port, source, g.Region)
 		}
 		report := func(rule, what string, port int) {
 			finding := f.add(rule, rules.High, id, "Security group opens "+what+" to the internet",

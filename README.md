@@ -3,12 +3,26 @@
 Find attack paths in your cloud accounts from your terminal. AWS is the first
 provider; the [architecture](docs/architecture.md) leaves room for others.
 
-**Status: early development. Nothing is usable yet.**
+**Status: early development, AWS only, and not yet tried on a large account.**
 
 ## Principles
 
 - Read-only: Heawood never changes your cloud accounts.
 - It never reads secret values or object contents.
+
+## What leaves your machine
+
+Heawood has no service of its own and no telemetry.
+
+| When | What is sent, and to whom |
+|---|---|
+| `sync` | Calls to the AWS APIs, with your credentials. They only describe, list and get configuration |
+| `audit`, `diff` | Nothing |
+| `hook`, `mcp` | Nothing by Heawood. But the agent that asked sends the answer to its model: resource names, the path, the finding and the advice |
+| `diff` or the hook on a saved Terraform plan | `terraform show` runs your providers, as `terraform apply` would |
+
+The snapshot in `~/.heawood/state.db` describes your account, including its
+policies. Treat it as sensitive, and delete it when you don't need it.
 
 ## Read an account
 
@@ -92,6 +106,9 @@ Unlike the hook, this only helps when the agent chooses to ask. What the tool
 returns goes to the client's model.
 
 ### It is a guardrail, not a security boundary
+
+A source counts as the internet when it is a public block of /8 or wider (/16 for
+IPv6). A rule that lists many narrower blocks is not caught.
 
 The hook can be bypassed. It reads the command line only: it does not see what a
 script, a Makefile, an SDK program or another tool does, and it cannot tell that

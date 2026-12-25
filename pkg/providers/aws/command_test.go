@@ -161,3 +161,15 @@ func TestCommandsThatAreNotChecked(t *testing.T) {
 		}
 	}
 }
+
+// Splitting the internet in two must not get past the check.
+func TestHalfTheInternetIsTheInternet(t *testing.T) {
+	got, _ := run(t, quiet, "aws", "ec2", "authorize-security-group-ingress", "--group-id", "sg-web", "--port", "22", "--cidr", "128.0.0.0/1")
+	if !slices.Contains(rulesOf(got), "HW-EXP-001") || !slices.Contains(rulesOf(got), "HW-NET-001") {
+		t.Error(rulesOf(got))
+	}
+	got, _ = run(t, quiet, "aws", "ec2", "authorize-security-group-ingress", "--group-id", "sg-web", "--port", "22", "--cidr", "203.0.113.7/32")
+	if !got.Empty() {
+		t.Error("one address:", rulesOf(got))
+	}
+}

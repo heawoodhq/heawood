@@ -279,3 +279,15 @@ func TestPortsAndCIDRs(t *testing.T) {
 		t.Error("CIDR containment")
 	}
 }
+
+func TestAnywhere(t *testing.T) {
+	for cidr, want := range map[string]bool{
+		"0.0.0.0/0": true, "0.0.0.0/1": true, "128.0.0.0/1": true, "52.0.0.0/8": true, "::/0": true, "2000::/3": true,
+		"10.0.0.0/8": false, "172.16.0.0/12": false, "192.168.0.0/16": false, "203.0.113.7/32": false, "52.95.0.0/16": false,
+		"fd00::/8": false, "2001:db8::/32": false, "": false,
+	} {
+		if Anywhere(cidr) != want {
+			t.Error(cidr, !want)
+		}
+	}
+}

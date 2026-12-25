@@ -122,6 +122,26 @@ type Collector struct {
 	Identity func() IAMAPI
 	// Concurrency is how many regions are read at once. Zero means 4.
 	Concurrency int
+	// Expect is told how many more things are about to be read, and Reading
+	// when each one starts and ends. Both are optional, and are called from
+	// several goroutines at once.
+	Expect  func(n int)
+	Reading func(what string, done bool)
+}
+
+func (c *Collector) expect(n int) {
+	if c.Expect != nil {
+		c.Expect(n)
+	}
+}
+
+// reading reports the start of a read, and returns a function that reports its end.
+func (c *Collector) reading(what string) func() {
+	if c.Reading == nil {
+		return func() {}
+	}
+	c.Reading(what, false)
+	return func() { c.Reading(what, true) }
 }
 
 // New returns a collector that uses the given AWS configuration.

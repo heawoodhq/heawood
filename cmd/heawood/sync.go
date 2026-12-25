@@ -2,7 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"os"
+	"os/signal"
+	"strings"
 	"time"
 
 	"github.com/heawoodhq/heawood/pkg/cloud"
@@ -17,6 +21,8 @@ type signIn struct {
 	cloud   cloud.Name
 	profile string
 	regions []string
+	// progress, if set, is told how the reading is going.
+	progress func([]provider.Step)
 }
 
 type opener func(context.Context, signIn) (provider.Provider, error)
@@ -25,7 +31,7 @@ type opener func(context.Context, signIn) (provider.Provider, error)
 func openProvider(ctx context.Context, in signIn) (provider.Provider, error) {
 	switch in.cloud {
 	case cloud.AWS:
-		p, err := aws.Open(ctx, aws.Options{Profile: in.profile, Regions: in.regions})
+		p, err := aws.Open(ctx, aws.Options{Profile: in.profile, Regions: in.regions, Progress: in.progress})
 		if err != nil {
 			return nil, err
 		}
@@ -44,18 +50,26 @@ func newSyncCmd(open opener) *cobra.Command {
 			"Secret values and object contents are never read, and nothing is sent anywhere else.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			ctx, out := cmd.Context(), cmd.OutOrStdout()
+			out := cmd.OutOrStdout()
+			// Ctrl-C ends the reading, so that the terminal is left as it was.
+			// A second one stops at once.
+			ctx, release := signal.NotifyContext(cmd.Context(), os.Interrupt)
+			defer release()
+			context.AfterFunc(ctx, release)
 			in.cloud = cloud.Name(name)
 			path, err := dbPath(db)
 			if err != nil {
 				return err
 			}
-			p, err := open(ctx, in)
-			if err != nil {
-				return err
+			show := newProgress(cmd.ErrOrStderr(), "Reading "+strings.ToUpper(string(in.cloud))+" account")
+			if show != nil {
+				in.progress = show.update
 			}
-			started := time.Now()
-			result, err := p.Collect(ctx)
+			p, started, result, err := read(ctx, open, in)
+			show.stop(err == nil)
+			if ctx.Err() != nil {
+				return errors.New("stopped, and nothing was saved")
+			}
 			if err != nil {
 				return err
 			}
@@ -91,6 +105,17 @@ func newSyncCmd(open opener) *cobra.Command {
 	cmd.Flags().StringSliceVar(&in.regions, "region", nil, "region to read; repeat for more (default every region)")
 	cmd.Flags().StringVar(&db, "db", "", "snapshot file (default ~/.heawood/state.db)")
 	return cmd
+}
+
+// read signs in and reads the account. It returns when the reading started.
+func read(ctx context.Context, open opener, in signIn) (provider.Provider, time.Time, provider.Result, error) {
+	p, err := open(ctx, in)
+	if err != nil {
+		return nil, time.Time{}, provider.Result{}, err
+	}
+	started := time.Now()
+	result, err := p.Collect(ctx)
+	return p, started, result, err
 }
 
 func dbPath(flag string) (string, error) {

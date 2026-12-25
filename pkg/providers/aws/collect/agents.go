@@ -17,6 +17,7 @@ import (
 // the same handling of failures as Network. A region that has no AgentCore is
 // passed over.
 func (c *Collector) Agents(ctx context.Context, regions []string) (inventory.Agents, []cloud.Limitation, error) {
+	c.expect(len(regions))
 	parts, regional, err := perRegion(ctx, c, regions, func(region string, lim *limitations) inventory.Agents {
 		var out inventory.Agents
 		r := &reader{region: region, lim: lim}

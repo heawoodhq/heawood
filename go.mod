@@ -22,6 +22,7 @@ require (
 	github.com/aws/smithy-go v1.31.0
 	github.com/modelcontextprotocol/go-sdk v1.4.0
 	github.com/spf13/cobra v1.10.2
+	golang.org/x/term v0.39.0
 	modernc.org/sqlite v1.46.1
 	mvdan.cc/sh/v3 v3.12.0
 )

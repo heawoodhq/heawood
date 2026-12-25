@@ -1,0 +1,195 @@
+{
+  "iam": {
+    "roles": [
+      {
+        "arn": "arn:aws:iam::111111111111:role/web",
+        "name": "web",
+        "instanceProfileArns": [
+          "arn:aws:iam::111111111111:instance-profile/web"
+        ],
+        "inlinePolicies": [
+          {
+            "name": "p",
+            "document": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}"
+          }
+        ]
+      },
+      {
+        "arn": "arn:aws:iam::111111111111:role/open",
+        "name": "open",
+        "trustPolicy": "{\"Statement\": {\"Effect\": \"Allow\", \"Principal\": \"*\", \"Action\": \"sts:AssumeRole\"}}"
+      },
+      {
+        "arn": "arn:aws:iam::111111111111:role/escalator",
+        "name": "escalator",
+        "inlinePolicies": [
+          {
+            "name": "p",
+            "document": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"iam:CreatePolicyVersion\", \"iam:AttachRolePolicy\"], \"Resource\": \"*\"}]}"
+          }
+        ]
+      },
+      {
+        "arn": "arn:aws:iam::111111111111:role/chain",
+        "name": "chain",
+        "trustPolicy": "{\"Statement\": {\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"ec2.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\"}}",
+        "inlinePolicies": [
+          {
+            "name": "p",
+            "document": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\", \"Resource\": \"arn:aws:iam::111111111111:role/target-admin\"}]}"
+          }
+        ]
+      },
+      {
+        "arn": "arn:aws:iam::111111111111:role/target-admin",
+        "name": "target-admin",
+        "trustPolicy": "{\"Statement\": {\"Effect\": \"Allow\", \"Principal\": {\"AWS\": \"arn:aws:iam::111111111111:role/chain\"}, \"Action\": \"sts:AssumeRole\"}}",
+        "inlinePolicies": [
+          {
+            "name": "p",
+            "document": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}"
+          }
+        ]
+      },
+      {
+        "arn": "arn:aws:iam::111111111111:role/agent",
+        "name": "agent",
+        "inlinePolicies": [
+          {
+            "name": "p",
+            "document": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}"
+          }
+        ]
+      }
+    ]
+  },
+  "compute": {
+    "instances": [
+      {
+        "region": "eu-west-1",
+        "id": "i-web",
+        "name": "web",
+        "state": "running",
+        "subnetId": "s",
+        "publicIp": "198.51.100.1",
+        "securityGroupIds": [
+          "sg-web"
+        ],
+        "instanceProfileArn": "arn:aws:iam::111111111111:instance-profile/web",
+        "imdsv1": true
+      }
+    ],
+    "functions": [
+      {
+        "region": "eu-west-1",
+        "arn": "arn:aws:lambda:eu-west-1:111111111111:function:api",
+        "name": "api",
+        "urls": [
+          {
+            "url": "https://x.lambda-url.on.aws/",
+            "authType": "NONE"
+          }
+        ],
+        "policy": "{\"Statement\": [{\"Effect\": \"Allow\", \"Principal\": \"*\", \"Action\": \"lambda:InvokeFunctionUrl\"}]}"
+      }
+    ]
+  },
+  "network": {
+    "subnets": [
+      {
+        "id": "s",
+        "vpcId": "v",
+        "cidrBlock": "10.0.0.0/24"
+      }
+    ],
+    "routeTables": [
+      {
+        "id": "rtb",
+        "vpcId": "v",
+        "isMain": true,
+        "routes": [
+          {
+            "destinationCidr": "0.0.0.0/0",
+            "targetType": "igw",
+            "targetId": "igw-1"
+          }
+        ]
+      }
+    ],
+    "securityGroups": [
+      {
+        "region": "eu-west-1",
+        "id": "sg-web",
+        "name": "web",
+        "ingress": [
+          {
+            "protocol": "tcp",
+            "fromPort": 22,
+            "toPort": 22,
+            "cidr": "0.0.0.0/0"
+          },
+          {
+            "protocol": "tcp",
+            "fromPort": 3389,
+            "toPort": 3389,
+            "cidr": "0.0.0.0/0"
+          },
+          {
+            "protocol": "tcp",
+            "fromPort": 5432,
+            "toPort": 5432,
+            "cidr": "0.0.0.0/0"
+          }
+        ]
+      }
+    ]
+  },
+  "data": {
+    "accountPublicAccessBlock": {},
+    "buckets": [
+      {
+        "name": "public",
+        "arn": "arn:aws:s3:::public",
+        "publicAcl": [
+          "READ",
+          "WRITE"
+        ]
+      }
+    ],
+    "databases": [
+      {
+        "region": "eu-west-1",
+        "arn": "arn:aws:rds:eu-west-1:111111111111:db:orders",
+        "id": "orders",
+        "port": 5432,
+        "publiclyAccessible": true,
+        "subnetIds": [
+          "s"
+        ],
+        "securityGroupIds": [
+          "sg-web"
+        ]
+      }
+    ]
+  },
+  "agents": {
+    "runtimes": [
+      {
+        "region": "eu-west-1",
+        "arn": "arn:aws:bedrock-agentcore:eu-west-1:111111111111:runtime/ops",
+        "id": "ops",
+        "name": "ops-agent",
+        "roleArn": "arn:aws:iam::111111111111:role/agent"
+      }
+    ],
+    "gateways": [
+      {
+        "region": "eu-west-1",
+        "arn": "arn:aws:bedrock-agentcore:eu-west-1:111111111111:gateway/open",
+        "id": "open",
+        "name": "open-gateway",
+        "authorizer": "NONE"
+      }
+    ]
+  }
+}

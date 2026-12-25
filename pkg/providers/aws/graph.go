@@ -63,6 +63,12 @@ func arnAccount(arn string) string {
 }
 
 func (p *Provider) build(s snapshot) (*graph.Graph, error) {
+	b, err := p.builder(s)
+	return b.g, err
+}
+
+// builder builds the graph and keeps what was worked out on the way.
+func (p *Provider) builder(s snapshot) (*builder, error) {
 	b := &builder{g: graph.New(), account: p.account}
 	b.identities(s.IAM)
 	b.workloads(s)
@@ -71,7 +77,7 @@ func (p *Provider) build(s snapshot) (*graph.Graph, error) {
 	b.publicBuckets(s.Data)
 	b.access(s.Data)
 	b.agents(s)
-	return b.g, b.err
+	return b, b.err
 }
 
 func (b *builder) identities(in inventory.IAM) {

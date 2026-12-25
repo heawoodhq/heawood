@@ -40,7 +40,7 @@ type drawing struct {
 
 // draw lays out every step of the given paths as one graph, in columns from
 // where a path starts to where it ends. It returns nil when there is no step.
-func draw(paths []graph.Path, findings []rules.Finding) *drawing {
+func draw(g *graph.Graph, paths []graph.Path, findings []rules.Finding) *drawing {
 	nodes := map[graph.NodeID]*drawnNode{}
 	type pair struct{ from, to graph.NodeID }
 	verbsOf := map[pair][]string{}
@@ -65,7 +65,14 @@ func draw(paths []graph.Path, findings []rules.Finding) *drawing {
 			if _, seen := verbsOf[k]; !seen {
 				pairs = append(pairs, k)
 			}
-			if v := verb(p.Edges[i-1]); !slices.Contains(verbsOf[k], v) {
+			v := verb(p.Edges[i-1])
+			// A path takes one way to a data store; say every way there is.
+			if isData(p.Edges[i-1].Kind) {
+				if every := stepVerbs(g, k.from, k.to); every != "" {
+					v = every
+				}
+			}
+			if !slices.Contains(verbsOf[k], v) {
 				verbsOf[k] = append(verbsOf[k], v)
 			}
 		}

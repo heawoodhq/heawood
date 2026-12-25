@@ -38,7 +38,7 @@ func TestHookDeniesARiskyCommandWithThePath(t *testing.T) {
 	// The account fixture has no instance, so open a database instead.
 	out, timing := hook(t, "aws s3api put-bucket-policy --bucket acme-customer-data --policy '{\"Statement\":{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::acme-customer-data/*\"}}' && aws s3api delete-public-access-block --bucket acme-customer-data && aws s3control delete-public-access-block --account-id 111111111111", "--db", db)
 	d := out.HookSpecificOutput
-	for _, want := range []string{"internet", "can read", "acme-customer-data (bucket)", "HW-S3-003", "Instead: ", "checked in "} {
+	for _, want := range []string{"internet", "can read", "acme-customer-data (bucket)", "HW-S3-003", "If it did, these problems would be new", "Instead: ", "checked in "} {
 		if !strings.Contains(d.PermissionDecisionReason, want) {
 			t.Errorf("reason lacks %q:\n%s", want, d.PermissionDecisionReason)
 		}

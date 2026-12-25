@@ -154,6 +154,10 @@ func (c Checker) judge(out *pending, result diff.Result, unchecked []string) {
 		b.WriteString("It would newly open this path:\n")
 		render.Path(&b, "  ", p)
 	}
+	if len(result.Findings) > 0 {
+		// Without this, an agent reads them as true of the account today.
+		b.WriteString("It has not run. If it did, these problems would be new:\n")
+	}
 	for i, f := range result.Findings {
 		if i == maxShown {
 			fmt.Fprintf(&b, "…and %d more findings.\n", len(result.Findings)-i)

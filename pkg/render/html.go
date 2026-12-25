@@ -121,7 +121,7 @@ func HTML(w io.Writer, r Report) error {
 		Counts:    counts,
 		Agents:    agents,
 		Areas:     areas(r.Findings),
-		Drawing:   draw(paths, r.Findings),
+		Drawing:   draw(r.Graph, paths, r.Findings),
 		Resources: len(r.Graph.Nodes()),
 		Policy:    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src '" + scriptHash + "'",
 		Script:    template.JS(reportScript), // our own file, embedded above

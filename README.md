@@ -78,6 +78,19 @@ ingress, instance groups, metadata options and profiles; IAM role and user
 policies and trust; bucket policy, ACL and public access blocks; publicly
 accessible databases; Lambda URLs and permissions.
 
+### Other agents, over MCP
+
+`heawood mcp` serves one tool, `check_blast_radius`, to any MCP client. It takes
+a command an agent is about to run, or the name of a resource to see what it can
+reach. With Claude Code:
+
+```bash
+claude mcp add heawood -- heawood mcp
+```
+
+Unlike the hook, this only helps when the agent chooses to ask. What the tool
+returns goes to the client's model.
+
 ### It is a guardrail, not a security boundary
 
 The hook can be bypassed. It reads the command line only: it does not see what a

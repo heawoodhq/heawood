@@ -108,6 +108,11 @@ func decide(ctx context.Context, stdin io.Reader, db string, maxAge time.Duratio
 	if in.CWD == "" {
 		in.CWD, _ = os.Getwd()
 	}
+	return checker(db, maxAge).Check(ctx, in.ToolInput.Command, in.CWD)
+}
+
+// checker checks command lines against the saved snapshot.
+func checker(db string, maxAge time.Duration) agent.Checker {
 	return agent.Checker{
 		Planner: aws.Analyzer{},
 		Load: func(ctx context.Context) (agent.Snapshot, error) {
@@ -124,5 +129,5 @@ func decide(ctx context.Context, stdin io.Reader, db string, maxAge time.Duratio
 		ShowPlan: showPlan,
 		MaxAge:   maxAge,
 		Now:      time.Now,
-	}.Check(ctx, in.ToolInput.Command, in.CWD)
+	}
 }

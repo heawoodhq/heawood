@@ -10,6 +10,15 @@ provider; the [architecture](docs/architecture.md) leaves room for others.
 - Read-only: Heawood never changes your cloud accounts.
 - It never reads secret values or object contents.
 
+## Read an account
+
+```bash
+heawood sync --profile my-profile
+```
+
+This saves a snapshot to `~/.heawood/state.db`, readable only by you. Sign in
+with a read-only role. `--region` limits what is read.
+
 ## Build
 
 ```bash

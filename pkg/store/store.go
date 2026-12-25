@@ -39,6 +39,11 @@ type Meta struct {
 	// Limitations lists what could not be read, so that a missing resource isn't
 	// taken for one that doesn't exist.
 	Limitations []string
+	// Duration is how long the account took to read.
+	Duration time.Duration
+	// Snapshot is what the provider read, kept so that it can work out the
+	// effect of a change later.
+	Snapshot []byte
 }
 
 // Store is a snapshot database. It is safe for concurrent use, including by
@@ -113,7 +118,8 @@ func migrate(ctx context.Context, db *sql.DB) error {
 		BEGIN;
 		CREATE TABLE IF NOT EXISTS meta (
 			id INTEGER PRIMARY KEY CHECK (id = 1),
-			provider TEXT NOT NULL, account TEXT NOT NULL, taken_at TEXT NOT NULL, limitations TEXT NOT NULL
+			provider TEXT NOT NULL, account TEXT NOT NULL, taken_at TEXT NOT NULL, limitations TEXT NOT NULL,
+			duration INTEGER NOT NULL, snapshot BLOB
 		);
 		CREATE TABLE IF NOT EXISTS nodes (
 			id TEXT PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL,
@@ -153,8 +159,8 @@ func (s *Store) Save(ctx context.Context, g *graph.Graph, meta Meta) (err error)
 	if err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, "INSERT INTO meta VALUES (1, ?, ?, ?, ?)",
-		meta.Provider, meta.Account, meta.TakenAt.UTC().Format(time.RFC3339Nano), string(limitations)); err != nil {
+	if _, err := tx.ExecContext(ctx, "INSERT INTO meta VALUES (1, ?, ?, ?, ?, ?, ?)",
+		meta.Provider, meta.Account, meta.TakenAt.UTC().Format(time.RFC3339Nano), string(limitations), meta.Duration, meta.Snapshot); err != nil {
 		return err
 	}
 
@@ -207,8 +213,8 @@ func (s *Store) Load(ctx context.Context) (g *graph.Graph, meta Meta, err error)
 	defer tx.Rollback()
 
 	var takenAt, limitations string
-	err = tx.QueryRowContext(ctx, "SELECT provider, account, taken_at, limitations FROM meta").
-		Scan(&meta.Provider, &meta.Account, &takenAt, &limitations)
+	err = tx.QueryRowContext(ctx, "SELECT provider, account, taken_at, limitations, duration, snapshot FROM meta").
+		Scan(&meta.Provider, &meta.Account, &takenAt, &limitations, &meta.Duration, &meta.Snapshot)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, meta, ErrNoSnapshot
 	}

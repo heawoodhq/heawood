@@ -3,6 +3,7 @@ package aws
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
@@ -14,9 +15,7 @@ import (
 
 var _ provider.Provider = (*Provider)(nil)
 
-// Provider reads an AWS account. So far its graph holds identities, who can
-// assume which role, and what each workload runs as; network paths are not in
-// it yet.
+// Provider reads an AWS account.
 type Provider struct {
 	account   string
 	collector *collect.Collector
@@ -50,7 +49,11 @@ func (p *Provider) Collect(ctx context.Context) (provider.Result, error) {
 	if err != nil {
 		return provider.Result{}, fmt.Errorf("build graph: %w", err)
 	}
-	return provider.Result{Account: p.account, Graph: g, Limitations: limitations}, nil
+	raw, err := json.Marshal(s)
+	if err != nil {
+		return provider.Result{}, fmt.Errorf("keep what was read: %w", err)
+	}
+	return provider.Result{Account: p.account, Graph: g, Snapshot: raw, Limitations: limitations}, nil
 }
 
 func (p *Provider) read(ctx context.Context) (s snapshot, limitations []cloud.Limitation, err error) {
@@ -67,6 +70,11 @@ func (p *Provider) read(ctx context.Context) (s snapshot, limitations []cloud.Li
 		return s, nil, fmt.Errorf("read compute: %w", err)
 	}
 	s.Compute = compute
+	limitations = append(limitations, more...)
+	s.Network, more, err = p.collector.Network(ctx, regions)
+	if err != nil {
+		return s, nil, fmt.Errorf("read networks: %w", err)
+	}
 	limitations = append(limitations, more...)
 	s.Data, more, err = p.collector.Data(ctx, p.account, regions)
 	if err != nil {

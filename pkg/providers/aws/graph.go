@@ -13,6 +13,7 @@ import (
 type snapshot struct {
 	IAM     inventory.IAM     `json:"iam"`
 	Compute inventory.Compute `json:"compute"`
+	Network inventory.Network `json:"network"`
 	Data    inventory.Data    `json:"data"`
 	Agents  inventory.Agents  `json:"agents"`
 }

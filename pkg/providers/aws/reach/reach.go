@@ -281,9 +281,23 @@ func rulePorts(protocol string, from, to *int32) Ports {
 
 func fromAnywhere(r inventory.SecurityGroupRule, ipv6 bool) bool {
 	if ipv6 {
-		return r.IPv6CIDR == "::/0"
+		return Anywhere(r.IPv6CIDR)
 	}
-	return r.CIDR == "0.0.0.0/0"
+	return Anywhere(r.CIDR)
+}
+
+// Anywhere reports whether a source is, for practical purposes, the whole
+// internet: not only /0, but any block so wide that nobody chose who is in it,
+// such as the two halves 0.0.0.0/1 and 128.0.0.0/1.
+func Anywhere(cidr string) bool {
+	p, err := netip.ParsePrefix(cidr)
+	switch {
+	case err != nil:
+		return false
+	case p.Addr().Is4():
+		return p.Bits() <= 8 && !Contains("10.0.0.0/8", cidr)
+	}
+	return p.Bits() <= 16 && !Contains("fc00::/7", cidr)
 }
 
 // ---- kinds of workload -----------------------------------------------------

@@ -1,0 +1,286 @@
+{
+  "access": [
+    {
+      "arn": "arn:aws:iam::111122223333:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport",
+      "blastRadius": 100,
+      "admin": true,
+      "nearAdmin": false,
+      "serviceLinked": true,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/ops-admin",
+        "arn:aws:iam::111122223333:role/ops-jump",
+        "arn:aws:iam::111122223333:role/public-role"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/ops-admin",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/bounded-builder",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/dev-agent",
+      "blastRadius": 22,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [
+        "s3:DeleteBucket",
+        "s3:DeleteObject",
+        "s3:PutBucketPolicy"
+      ],
+      "sensitiveRead": [
+        "s3:GetObject"
+      ],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/github-deploy",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/github-deploy-scoped",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/ops-admin",
+      "blastRadius": 100,
+      "admin": true,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/ops-jump",
+        "arn:aws:iam::111122223333:role/public-role"
+      ],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/ops-jump",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/ops-admin",
+        "arn:aws:iam::111122223333:role/public-role"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/ops-admin",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/partner-with-external-id",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/public-role",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/vendor-audit",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/alice",
+      "blastRadius": 100,
+      "admin": true,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/ops-admin",
+        "arn:aws:iam::111122223333:role/ops-jump",
+        "arn:aws:iam::111122223333:role/public-role"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/ops-admin",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/analyst",
+      "blastRadius": 8,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [
+        "s3:GetObject",
+        "secretsmanager:GetSecretValue"
+      ],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/bob",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": true,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [
+        "s3:DeleteBucket",
+        "s3:DeleteObject",
+        "s3:PutBucketPolicy",
+        "rds:DeleteDBInstance",
+        "rds:DeleteDBCluster",
+        "dynamodb:DeleteTable",
+        "ec2:TerminateInstances",
+        "ec2:DeleteVolume",
+        "ec2:DeleteSnapshot",
+        "kms:ScheduleKeyDeletion",
+        "lambda:DeleteFunction",
+        "secretsmanager:DeleteSecret",
+        "logs:DeleteLogGroup",
+        "cloudtrail:DeleteTrail",
+        "cloudtrail:StopLogging",
+        "backup:DeleteRecoveryPoint",
+        "eks:DeleteCluster"
+      ],
+      "sensitiveRead": [
+        "s3:GetObject",
+        "secretsmanager:GetSecretValue",
+        "ssm:GetParameter",
+        "kms:Decrypt",
+        "dynamodb:Scan",
+        "rds-db:connect"
+      ],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/ops-admin",
+        "arn:aws:iam::111122223333:role/ops-jump",
+        "arn:aws:iam::111122223333:role/public-role"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/ops-admin",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/carol",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/ops-admin",
+        "arn:aws:iam::111122223333:role/ops-jump",
+        "arn:aws:iam::111122223333:role/public-role"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/ops-admin",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/service/ci-deployer",
+      "blastRadius": 90,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "passrole-lambda"
+      ],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    }
+  ],
+  "edges": [
+    "arn:aws:iam::111122223333:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport \u003E arn:aws:iam::111122223333:role/ops-jump",
+    "arn:aws:iam::111122223333:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport \u003E arn:aws:iam::111122223333:role/public-role",
+    "arn:aws:iam::111122223333:role/ops-admin \u003E arn:aws:iam::111122223333:role/ops-jump",
+    "arn:aws:iam::111122223333:role/ops-admin \u003E arn:aws:iam::111122223333:role/public-role",
+    "arn:aws:iam::111122223333:role/ops-jump \u003E arn:aws:iam::111122223333:role/ops-admin",
+    "arn:aws:iam::111122223333:user/alice \u003E arn:aws:iam::111122223333:role/ops-jump",
+    "arn:aws:iam::111122223333:user/alice \u003E arn:aws:iam::111122223333:role/public-role",
+    "arn:aws:iam::111122223333:user/bob \u003E arn:aws:iam::111122223333:role/ops-jump",
+    "arn:aws:iam::111122223333:user/bob \u003E arn:aws:iam::111122223333:role/public-role",
+    "arn:aws:iam::111122223333:user/carol \u003E arn:aws:iam::111122223333:role/ops-jump"
+  ],
+  "decisions": [
+    "arn:aws:iam::111122223333:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1",
+    "arn:aws:iam::111122223333:role/bounded-builder I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/dev-agent A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/github-deploy I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/github-deploy-scoped I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/ops-admin A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1",
+    "arn:aws:iam::111122223333:role/ops-jump I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/partner-with-external-id I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/public-role I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/vendor-audit I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/alice A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1",
+    "arn:aws:iam::111122223333:user/analyst A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/bob A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1",
+    "arn:aws:iam::111122223333:user/carol I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/service/ci-deployer I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0"
+  ]
+}

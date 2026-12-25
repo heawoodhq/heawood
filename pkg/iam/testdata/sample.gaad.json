@@ -1,0 +1,211 @@
+{
+  "UserDetailList": [
+    {
+      "Path": "/", "UserName": "alice", "Arn": "arn:aws:iam::111122223333:user/alice", "CreateDate": "2024-02-01T10:00:00Z",
+      "GroupList": ["Admins"], "AttachedManagedPolicies": [], "UserPolicyList": []
+    },
+    {
+      "Path": "/", "UserName": "bob", "Arn": "arn:aws:iam::111122223333:user/bob", "CreateDate": "2024-03-01T10:00:00Z",
+      "GroupList": [],
+      "AttachedManagedPolicies": [{ "PolicyName": "LegacyPowerUser", "PolicyArn": "arn:aws:iam::111122223333:policy/LegacyPowerUser" }],
+      "UserPolicyList": []
+    },
+    {
+      "Path": "/service/", "UserName": "ci-deployer", "Arn": "arn:aws:iam::111122223333:user/service/ci-deployer", "CreateDate": "2025-06-01T10:00:00Z",
+      "GroupList": [], "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "deploy-lambdas",
+          "PolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%5B%22lambda%3ACreateFunction%22%2C%22lambda%3AUpdateFunctionCode%22%2C%22lambda%3AInvokeFunction%22%5D%2C%22Resource%22%3A%22*%22%7D%2C%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%22iam%3APassRole%22%2C%22Resource%22%3A%22*%22%7D%5D%7D"
+        }
+      ]
+    },
+    {
+      "Path": "/", "UserName": "analyst", "Arn": "arn:aws:iam::111122223333:user/analyst", "CreateDate": "2025-01-01T10:00:00Z",
+      "GroupList": [],
+      "AttachedManagedPolicies": [{ "PolicyName": "AnalystRead", "PolicyArn": "arn:aws:iam::111122223333:policy/AnalystRead" }],
+      "UserPolicyList": []
+    },
+    {
+      "Path": "/", "UserName": "carol", "Arn": "arn:aws:iam::111122223333:user/carol", "CreateDate": "2025-01-01T10:00:00Z",
+      "GroupList": [], "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "reports-and-jump",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              { "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::reports-bucket/*" },
+              { "Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "arn:aws:iam::111122223333:role/ops-jump" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [
+    {
+      "Path": "/", "GroupName": "Admins", "Arn": "arn:aws:iam::111122223333:group/Admins",
+      "AttachedManagedPolicies": [{ "PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess" }],
+      "GroupPolicyList": []
+    }
+  ],
+  "RoleDetailList": [
+    {
+      "Path": "/", "RoleName": "dev-agent", "Arn": "arn:aws:iam::111122223333:role/dev-agent", "CreateDate": "2026-05-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{ "Effect": "Allow", "Principal": { "Service": "ecs-tasks.amazonaws.com" }, "Action": "sts:AssumeRole" }]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "agent-storage",
+          "PolicyDocument": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "Action": "s3:*", "Resource": "*" }] }
+        }
+      ],
+      "RoleLastUsed": { "LastUsedDate": "2026-10-19T08:00:00Z", "Region": "us-east-1" }
+    },
+    {
+      "Path": "/", "RoleName": "ops-jump", "Arn": "arn:aws:iam::111122223333:role/ops-jump", "CreateDate": "2025-01-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{ "Effect": "Allow", "Principal": { "AWS": "arn:aws:iam::111122223333:root" }, "Action": "sts:AssumeRole" }]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "jump",
+          "PolicyDocument": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "arn:aws:iam::111122223333:role/ops-admin" }] }
+        }
+      ],
+      "RoleLastUsed": { "LastUsedDate": "2026-10-01T08:00:00Z", "Region": "us-east-1" }
+    },
+    {
+      "Path": "/", "RoleName": "ops-admin", "Arn": "arn:aws:iam::111122223333:role/ops-admin", "CreateDate": "2025-01-01T10:00:00Z",
+      "InstanceProfileList": [{"InstanceProfileName": "ops-admin", "Arn": "arn:aws:iam::111122223333:instance-profile/ops-admin"}],
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{ "Effect": "Allow", "Principal": { "AWS": "arn:aws:iam::111122223333:role/ops-jump" }, "Action": "sts:AssumeRole" }]
+      },
+      "AttachedManagedPolicies": [{ "PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess" }],
+      "RolePolicyList": [],
+      "RoleLastUsed": { "LastUsedDate": "2026-04-03T08:00:00Z", "Region": "us-east-1" }
+    },
+    {
+      "Path": "/", "RoleName": "github-deploy", "Arn": "arn:aws:iam::111122223333:role/github-deploy", "CreateDate": "2026-01-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{
+          "Effect": "Allow",
+          "Principal": { "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com" },
+          "Action": "sts:AssumeRoleWithWebIdentity",
+          "Condition": { "StringEquals": { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" } }
+        }]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "publish-site",
+          "PolicyDocument": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "Action": "s3:PutObject", "Resource": "arn:aws:s3:::marketing-site/*" }] }
+        }
+      ],
+      "RoleLastUsed": { "LastUsedDate": "2026-10-18T08:00:00Z", "Region": "us-east-1" }
+    },
+    {
+      "Path": "/", "RoleName": "github-deploy-scoped", "Arn": "arn:aws:iam::111122223333:role/github-deploy-scoped", "CreateDate": "2026-01-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{
+          "Effect": "Allow",
+          "Principal": { "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com" },
+          "Action": "sts:AssumeRoleWithWebIdentity",
+          "Condition": {
+            "StringEquals": { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
+            "StringLike": { "token.actions.githubusercontent.com:sub": "repo:acme/site:ref:refs/heads/main" }
+          }
+        }]
+      },
+      "AttachedManagedPolicies": [], "RolePolicyList": [],
+      "RoleLastUsed": { "LastUsedDate": "2026-10-18T08:00:00Z", "Region": "us-east-1" }
+    },
+    {
+      "Path": "/", "RoleName": "vendor-audit", "Arn": "arn:aws:iam::111122223333:role/vendor-audit", "CreateDate": "2025-01-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{ "Effect": "Allow", "Principal": { "AWS": "arn:aws:iam::999988887777:root" }, "Action": "sts:AssumeRole" }]
+      },
+      "AttachedManagedPolicies": [], "RolePolicyList": [],
+      "RoleLastUsed": { "LastUsedDate": "2026-10-10T08:00:00Z", "Region": "us-east-1" }
+    },
+    {
+      "Path": "/", "RoleName": "partner-with-external-id", "Arn": "arn:aws:iam::111122223333:role/partner-with-external-id", "CreateDate": "2025-01-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{
+          "Effect": "Allow", "Principal": { "AWS": "arn:aws:iam::444455556666:root" }, "Action": "sts:AssumeRole",
+          "Condition": { "StringEquals": { "sts:ExternalId": "hw-abc123" } }
+        }]
+      },
+      "AttachedManagedPolicies": [], "RolePolicyList": [],
+      "RoleLastUsed": { "LastUsedDate": "2026-10-10T08:00:00Z", "Region": "us-east-1" }
+    },
+    {
+      "Path": "/", "RoleName": "public-role", "Arn": "arn:aws:iam::111122223333:role/public-role", "CreateDate": "2025-01-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{ "Effect": "Allow", "Principal": { "AWS": "*" }, "Action": "sts:AssumeRole" }]
+      },
+      "AttachedManagedPolicies": [], "RolePolicyList": [],
+      "RoleLastUsed": {}
+    },
+    {
+      "Path": "/", "RoleName": "bounded-builder", "Arn": "arn:aws:iam::111122223333:role/bounded-builder", "CreateDate": "2025-01-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{ "Effect": "Allow", "Principal": { "Service": "codebuild.amazonaws.com" }, "Action": "sts:AssumeRole" }]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "everything",
+          "PolicyDocument": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "Action": "*", "Resource": "*" }] }
+        }
+      ],
+      "PermissionsBoundary": { "PermissionsBoundaryType": "Policy", "PermissionsBoundaryArn": "arn:aws:iam::111122223333:policy/BuilderBoundary" },
+      "RoleLastUsed": { "LastUsedDate": "2026-10-19T08:00:00Z", "Region": "us-east-1" }
+    },
+    {
+      "Path": "/aws-service-role/support.amazonaws.com/", "RoleName": "AWSServiceRoleForSupport", "Arn": "arn:aws:iam::111122223333:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport", "CreateDate": "2024-01-01T10:00:00Z",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [{ "Effect": "Allow", "Principal": { "Service": "support.amazonaws.com" }, "Action": "sts:AssumeRole" }]
+      },
+      "AttachedManagedPolicies": [{ "PolicyName": "AWSSupportServiceRolePolicy", "PolicyArn": "arn:aws:iam::aws:policy/aws-service-role/AWSSupportServiceRolePolicy" }],
+      "RolePolicyList": [],
+      "RoleLastUsed": {}
+    }
+  ],
+  "Policies": [
+    {
+      "PolicyName": "AdministratorAccess", "Arn": "arn:aws:iam::aws:policy/AdministratorAccess", "Path": "/",
+      "PolicyVersionList": [{ "VersionId": "v1", "IsDefaultVersion": true, "Document": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "Action": "*", "Resource": "*" }] } }]
+    },
+    {
+      "PolicyName": "AWSSupportServiceRolePolicy", "Arn": "arn:aws:iam::aws:policy/aws-service-role/AWSSupportServiceRolePolicy", "Path": "/aws-service-role/",
+      "PolicyVersionList": [{ "VersionId": "v1", "IsDefaultVersion": true, "Document": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "Action": "*", "Resource": "*" }] } }]
+    },
+    {
+      "PolicyName": "LegacyPowerUser", "Arn": "arn:aws:iam::111122223333:policy/LegacyPowerUser", "Path": "/",
+      "PolicyVersionList": [{ "VersionId": "v2", "IsDefaultVersion": true, "Document": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "NotAction": "iam:*", "Resource": "*" }] } }]
+    },
+    {
+      "PolicyName": "AnalystRead", "Arn": "arn:aws:iam::111122223333:policy/AnalystRead", "Path": "/",
+      "PolicyVersionList": [{ "VersionId": "v1", "IsDefaultVersion": true, "Document": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "Action": ["s3:GetObject", "secretsmanager:GetSecretValue"], "Resource": "*" }] } }]
+    },
+    {
+      "PolicyName": "BuilderBoundary", "Arn": "arn:aws:iam::111122223333:policy/BuilderBoundary", "Path": "/",
+      "PolicyVersionList": [{ "VersionId": "v1", "IsDefaultVersion": true, "Document": { "Version": "2012-10-17", "Statement": [{ "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::builds/*" }] } }]
+    }
+  ]
+}

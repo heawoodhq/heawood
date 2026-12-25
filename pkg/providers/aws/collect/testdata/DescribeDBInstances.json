@@ -1,0 +1,3 @@
+[{"DBInstances":[{"DBInstanceArn":"arn:aws:rds:eu-west-1:111111111111:db:orders","DBInstanceIdentifier":"orders","Engine":"postgres",
+  "Endpoint":{"Port":5432},"PubliclyAccessible":true,"StorageEncrypted":false,
+  "DBSubnetGroup":{"Subnets":[{"SubnetIdentifier":"subnet-public"}]},"VpcSecurityGroups":[{"VpcSecurityGroupId":"sg-web"}]}]}]

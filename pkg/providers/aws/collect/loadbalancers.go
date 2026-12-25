@@ -1,4 +1,4 @@
-package aws
+package collect
 
 import (
 	"context"
@@ -7,7 +7,7 @@ import (
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	elbtypes "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2/types"
-	"github.com/heawoodhq/heawood/pkg/inventory"
+	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
 func (c *Collector) loadBalancers(ctx context.Context, region string, lim *limitations) ([]inventory.LoadBalancer, []inventory.TargetGroup) {

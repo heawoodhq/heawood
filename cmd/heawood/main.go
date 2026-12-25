@@ -1,4 +1,4 @@
-// Command heawood finds attack paths in an AWS account.
+// Command heawood finds attack paths in cloud accounts. AWS comes first.
 package main
 
 import (
@@ -32,7 +32,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 func newRootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:           "heawood",
-		Short:         "Find attack paths in your AWS account",
+		Short:         "Find attack paths in your cloud accounts",
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}

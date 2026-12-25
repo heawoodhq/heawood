@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/heawoodhq/heawood/pkg/inventory"
+	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
 func TestMatch(t *testing.T) {

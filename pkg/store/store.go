@@ -1,7 +1,7 @@
 // Package store saves and loads snapshots of the graph on the local machine.
 //
 // A database holds one snapshot: saving replaces the one before it. It describes
-// an AWS account, so the file is readable only by its owner.
+// cloud accounts, so the file is readable only by its owner.
 package store
 
 import (
@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/heawoodhq/heawood/pkg/cloud"
 	"github.com/heawoodhq/heawood/pkg/graph"
 	_ "modernc.org/sqlite" // pure Go SQLite driver
 )
@@ -32,8 +33,9 @@ var (
 
 // Meta describes a snapshot.
 type Meta struct {
-	Account string
-	TakenAt time.Time
+	Provider cloud.Name
+	Account  string
+	TakenAt  time.Time
 	// Limitations lists what could not be read, so that a missing resource isn't
 	// taken for one that doesn't exist.
 	Limitations []string
@@ -111,11 +113,11 @@ func migrate(ctx context.Context, db *sql.DB) error {
 		BEGIN;
 		CREATE TABLE IF NOT EXISTS meta (
 			id INTEGER PRIMARY KEY CHECK (id = 1),
-			account TEXT NOT NULL, taken_at TEXT NOT NULL, limitations TEXT NOT NULL
+			provider TEXT NOT NULL, account TEXT NOT NULL, taken_at TEXT NOT NULL, limitations TEXT NOT NULL
 		);
 		CREATE TABLE IF NOT EXISTS nodes (
 			id TEXT PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL,
-			account TEXT NOT NULL, region TEXT NOT NULL, props TEXT
+			provider TEXT NOT NULL, account TEXT NOT NULL, region TEXT NOT NULL, props TEXT
 		) WITHOUT ROWID;
 		CREATE TABLE IF NOT EXISTS edges (
 			src TEXT NOT NULL, dst TEXT NOT NULL, kind TEXT NOT NULL, props TEXT,
@@ -151,12 +153,12 @@ func (s *Store) Save(ctx context.Context, g *graph.Graph, meta Meta) (err error)
 	if err != nil {
 		return err
 	}
-	if _, err := tx.ExecContext(ctx, "INSERT INTO meta VALUES (1, ?, ?, ?)",
-		meta.Account, meta.TakenAt.UTC().Format(time.RFC3339Nano), string(limitations)); err != nil {
+	if _, err := tx.ExecContext(ctx, "INSERT INTO meta VALUES (1, ?, ?, ?, ?)",
+		meta.Provider, meta.Account, meta.TakenAt.UTC().Format(time.RFC3339Nano), string(limitations)); err != nil {
 		return err
 	}
 
-	insertNode, err := tx.PrepareContext(ctx, "INSERT INTO nodes VALUES (?, ?, ?, ?, ?, ?)")
+	insertNode, err := tx.PrepareContext(ctx, "INSERT INTO nodes VALUES (?, ?, ?, ?, ?, ?, ?)")
 	if err != nil {
 		return err
 	}
@@ -166,7 +168,7 @@ func (s *Store) Save(ctx context.Context, g *graph.Graph, meta Meta) (err error)
 		if err != nil {
 			return err
 		}
-		if _, err := insertNode.ExecContext(ctx, n.ID, n.Kind, n.Name, n.Account, n.Region, props); err != nil {
+		if _, err := insertNode.ExecContext(ctx, n.ID, n.Kind, n.Name, n.Provider, n.Account, n.Region, props); err != nil {
 			return fmt.Errorf("node %q: %w", n.ID, err)
 		}
 	}
@@ -205,8 +207,8 @@ func (s *Store) Load(ctx context.Context) (g *graph.Graph, meta Meta, err error)
 	defer tx.Rollback()
 
 	var takenAt, limitations string
-	err = tx.QueryRowContext(ctx, "SELECT account, taken_at, limitations FROM meta").
-		Scan(&meta.Account, &takenAt, &limitations)
+	err = tx.QueryRowContext(ctx, "SELECT provider, account, taken_at, limitations FROM meta").
+		Scan(&meta.Provider, &meta.Account, &takenAt, &limitations)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, meta, ErrNoSnapshot
 	}
@@ -224,11 +226,11 @@ func (s *Store) Load(ctx context.Context) (g *graph.Graph, meta Meta, err error)
 	}
 
 	g = graph.New()
-	err = each(ctx, tx, "SELECT id, kind, name, account, region, props FROM nodes ORDER BY id",
+	err = each(ctx, tx, "SELECT id, kind, name, provider, account, region, props FROM nodes ORDER BY id",
 		func(rows *sql.Rows) error {
 			var n graph.Node
 			var props sql.NullString
-			if err := rows.Scan(&n.ID, &n.Kind, &n.Name, &n.Account, &n.Region, &props); err != nil {
+			if err := rows.Scan(&n.ID, &n.Kind, &n.Name, &n.Provider, &n.Account, &n.Region, &props); err != nil {
 				return err
 			}
 			if n.Props, err = decodeProps(props); err != nil {

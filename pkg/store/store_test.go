@@ -13,10 +13,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/heawoodhq/heawood/pkg/cloud"
 	"github.com/heawoodhq/heawood/pkg/graph"
 )
 
 var meta = Meta{
+	Provider:    cloud.AWS,
 	Account:     "111111111111",
 	TakenAt:     time.Date(2027, 1, 2, 3, 4, 5, 6, time.UTC),
 	Limitations: []string{"eu-west-3: access denied"},
@@ -46,7 +48,7 @@ func sample(t testing.TB) *graph.Graph {
 	must(t, g.AddNode(graph.Node{ID: graph.Internet, Kind: graph.KindInternet}))
 	must(t, g.AddNode(graph.Node{
 		ID: "arn:aws:iam::111111111111:role/app", Kind: graph.KindRole, Name: `app "prod" 'ü'`,
-		Account: "111111111111", Props: map[string]string{"tag:team": "a;b\n\"c\""},
+		Provider: cloud.AWS, Account: "111111111111", Props: map[string]string{"tag:team": "a;b\n\"c\""},
 	}))
 	must(t, g.AddNode(graph.Node{ID: "arn:aws:s3:::data", Kind: graph.KindBucket, Region: "eu-west-1"}))
 	for _, e := range []graph.Edge{

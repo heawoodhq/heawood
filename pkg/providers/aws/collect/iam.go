@@ -1,9 +1,10 @@
-package aws
+package collect
 
 import (
 	"cmp"
 	"context"
 	"errors"
+	"github.com/heawoodhq/heawood/pkg/cloud"
 	"net/url"
 	"slices"
 	"strings"
@@ -11,7 +12,7 @@ import (
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	iamtypes "github.com/aws/aws-sdk-go-v2/service/iam/types"
-	"github.com/heawoodhq/heawood/pkg/inventory"
+	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
 // IAMAPI is the part of IAM the collector uses.
@@ -25,7 +26,7 @@ const global = "global"
 // IAM reads the account's users, groups, roles and policies. As with Network, a
 // failure is reported as a limitation, what was read is kept, and the error is
 // non-nil only if ctx is done.
-func (c *Collector) IAM(ctx context.Context) (inventory.IAM, []inventory.Limitation, error) {
+func (c *Collector) IAM(ctx context.Context) (inventory.IAM, []cloud.Limitation, error) {
 	var (
 		out inventory.IAM
 		lim limitations

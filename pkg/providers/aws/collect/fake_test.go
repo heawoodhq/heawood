@@ -1,4 +1,4 @@
-package aws
+package collect
 
 import (
 	"bytes"

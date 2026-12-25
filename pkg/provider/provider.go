@@ -42,3 +42,25 @@ type Analysis struct {
 	Graph    *graph.Graph
 	Findings []rules.Finding
 }
+
+// Change is something a person or agent is about to do. One field is set.
+type Change struct {
+	// TerraformPlan is the JSON of a saved plan (terraform show -json).
+	TerraformPlan []byte
+	// Command is a cloud command line, split into arguments.
+	Command []string
+}
+
+// Preview is an account before and after a change.
+type Preview struct {
+	Before, After Analysis
+	// Unchecked lists parts of the change whose effect could not be worked out.
+	Unchecked []string
+}
+
+// Planner works out what a change would do, from a saved snapshot. It makes no
+// calls and changes nothing.
+type Planner interface {
+	Analyzer
+	Preview(account string, snapshot []byte, change Change) (Preview, error)
+}

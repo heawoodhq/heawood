@@ -29,6 +29,13 @@ heawood audit --json --fail-on critical
 
 `audit` works offline, from the snapshot.
 
+## Check a change before you make it
+
+```bash
+terraform plan -out tfplan && terraform show -json tfplan > tfplan.json
+heawood diff --plan tfplan.json   # only what the plan would newly open
+```
+
 ## Build
 
 ```bash

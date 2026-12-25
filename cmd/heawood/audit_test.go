@@ -123,3 +123,26 @@ func TestNamesCannotControlTheTerminal(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+func TestDiff(t *testing.T) {
+	db := saved(t, "plan/account.json")
+	out, code := heawood("diff", "--plan", "../../pkg/providers/aws/testdata/plan/plan.json", "--db", db)
+	if code != 1 {
+		t.Fatal("a critical change must exit 1:", code, out)
+	}
+	for _, want := range []string{"Newly opened paths:", "internet", "acme-customer-data (bucket)", "HW-EXP-011"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output lacks %q:\n%s", want, out)
+		}
+	}
+	empty := filepath.Join(t.TempDir(), "empty.json")
+	if err := os.WriteFile(empty, []byte(`{"format_version":"1.2"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out, code := heawood("diff", "--plan", empty, "--db", db); code != 0 || !strings.Contains(out, "no new path") {
+		t.Error(code, out)
+	}
+	if out, code := heawood("diff", "--db", db); code != 2 {
+		t.Error("diff without a plan:", code, out)
+	}
+}

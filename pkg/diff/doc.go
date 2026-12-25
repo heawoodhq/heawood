@@ -1,2 +1,2 @@
-// Package diff applies a proposed change to a copy of the graph and reports new paths.
+// Package diff compares an account before and after a proposed change.
 package diff

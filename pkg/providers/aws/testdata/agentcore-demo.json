@@ -1,0 +1,110 @@
+{
+  "iam": {
+    "roles": [
+      {
+        "arn": "arn:aws:iam::111111111111:role/demo-agent-runtime",
+        "name": "demo-agent-runtime",
+        "inlinePolicies": [
+          {
+            "name": "runtime",
+            "document": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"bedrock-agentcore:InvokeGateway\", \"Resource\": \"arn:aws:bedrock-agentcore:us-east-1:111111111111:gateway/demo-gateway-1\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:GetObjectVersion\"], \"Resource\": \"arn:aws:s3:::demo-artifacts-111111111111-us-east-1/agent/*\"}, {\"Effect\": \"Allow\", \"Action\": \"s3:*\", \"Resource\": [\"arn:aws:s3:::demo-customer-exports-111111111111-us-east-1\", \"arn:aws:s3:::demo-customer-exports-111111111111-us-east-1/*\"]}, {\"Effect\": \"Allow\", \"Action\": [\"bedrock:InvokeModel\"], \"Resource\": \"arn:aws:bedrock:*::foundation-model/amazon.nova-2-lite-v1:0\"}]}"
+          }
+        ]
+      },
+      {
+        "arn": "arn:aws:iam::111111111111:role/demo-gateway",
+        "name": "demo-gateway",
+        "inlinePolicies": [
+          {
+            "name": "invoke",
+            "document": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"arn:aws:lambda:us-east-1:111111111111:function:demo-support-tools\"}]}"
+          }
+        ]
+      },
+      {
+        "arn": "arn:aws:iam::111111111111:role/demo-tools",
+        "name": "demo-tools",
+        "inlinePolicies": [
+          {
+            "name": "logs",
+            "document": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"logs:CreateLogStream\", \"logs:PutLogEvents\"], \"Resource\": \"*\"}]}"
+          }
+        ]
+      }
+    ]
+  },
+  "compute": {
+    "functions": [
+      {
+        "region": "us-east-1",
+        "arn": "arn:aws:lambda:us-east-1:111111111111:function:demo-support-tools",
+        "name": "demo-support-tools",
+        "runtime": "python3.13",
+        "roleArn": "arn:aws:iam::111111111111:role/demo-tools"
+      }
+    ]
+  },
+  "data": {
+    "buckets": [
+      {
+        "name": "demo-artifacts-111111111111-us-east-1",
+        "arn": "arn:aws:s3:::demo-artifacts-111111111111-us-east-1",
+        "region": "us-east-1",
+        "publicAccessBlock": {
+          "blockPublicAcls": true,
+          "ignorePublicAcls": true,
+          "blockPublicPolicy": true,
+          "restrictPublicBuckets": true
+        }
+      },
+      {
+        "name": "demo-customer-exports-111111111111-us-east-1",
+        "arn": "arn:aws:s3:::demo-customer-exports-111111111111-us-east-1",
+        "region": "us-east-1",
+        "publicAccessBlock": {
+          "blockPublicAcls": true,
+          "ignorePublicAcls": true,
+          "blockPublicPolicy": true,
+          "restrictPublicBuckets": true
+        }
+      }
+    ]
+  },
+  "agents": {
+    "runtimes": [
+      {
+        "region": "us-east-1",
+        "arn": "arn:aws:bedrock-agentcore:us-east-1:111111111111:runtime/demo_support_agent-1",
+        "id": "demo_support_agent-1",
+        "name": "demo_support_agent",
+        "roleArn": "arn:aws:iam::111111111111:role/demo-agent-runtime",
+        "networkMode": "PUBLIC",
+        "authorizer": "AWS_IAM"
+      }
+    ],
+    "gateways": [
+      {
+        "region": "us-east-1",
+        "arn": "arn:aws:bedrock-agentcore:us-east-1:111111111111:gateway/demo-gateway-1",
+        "id": "demo-gateway-1",
+        "name": "demo-gateway",
+        "roleArn": "arn:aws:iam::111111111111:role/demo-gateway",
+        "authorizer": "AWS_IAM",
+        "targets": [
+          {
+            "id": "T1",
+            "name": "support-tools",
+            "type": "lambda",
+            "lambdaArn": "arn:aws:lambda:us-east-1:111111111111:function:demo-support-tools",
+            "tools": [
+              "lookup_customer",
+              "export_customers",
+              "delete_records",
+              "send_email"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

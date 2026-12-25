@@ -1,0 +1,129 @@
+package aws
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"strconv"
+	"sync"
+	"testing"
+
+	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
+	"github.com/aws/smithy-go"
+)
+
+// fixtures answers AWS calls from testdata. A file holds an operation's pages; a
+// page's NextToken or NextMarker is "p<n>", naming the page that follows.
+type fixtures struct {
+	t *testing.T
+	// fail returns an error for a call, or nil. page counts from 1.
+	fail func(region, operation string, page int) error
+
+	mu    sync.Mutex
+	calls map[string]int
+}
+
+func denied() error {
+	return &smithy.GenericAPIError{Code: "UnauthorizedOperation", Message: "secret detail"}
+}
+
+func answer[Out any](f *fixtures, region, operation string, token *string) (*Out, error) {
+	page := 1
+	if token != nil && *token != "" {
+		n, err := strconv.Atoi((*token)[1:])
+		if err != nil {
+			return nil, fmt.Errorf("bad token %q", *token)
+		}
+		page = n
+	}
+	f.mu.Lock()
+	f.calls[region+" "+operation]++
+	f.mu.Unlock()
+	if f.fail != nil {
+		if err := f.fail(region, operation, page); err != nil {
+			return nil, err
+		}
+	}
+
+	data, err := os.ReadFile("testdata/" + operation + ".json")
+	if err != nil {
+		return nil, err
+	}
+	var pages []*Out
+	d := json.NewDecoder(bytes.NewReader(data))
+	d.DisallowUnknownFields() // a misspelt field would silently test nothing
+	if err := d.Decode(&pages); err != nil {
+		f.t.Errorf("%s: %v", operation, err)
+		return nil, err
+	}
+	return pages[page-1], nil
+}
+
+type fakeEC2 struct {
+	f      *fixtures
+	region string
+}
+
+func (c fakeEC2) DescribeVpcs(_ context.Context, in *ec2.DescribeVpcsInput, _ ...func(*ec2.Options)) (*ec2.DescribeVpcsOutput, error) {
+	return answer[ec2.DescribeVpcsOutput](c.f, c.region, "DescribeVpcs", in.NextToken)
+}
+func (c fakeEC2) DescribeSubnets(_ context.Context, in *ec2.DescribeSubnetsInput, _ ...func(*ec2.Options)) (*ec2.DescribeSubnetsOutput, error) {
+	return answer[ec2.DescribeSubnetsOutput](c.f, c.region, "DescribeSubnets", in.NextToken)
+}
+func (c fakeEC2) DescribeRouteTables(_ context.Context, in *ec2.DescribeRouteTablesInput, _ ...func(*ec2.Options)) (*ec2.DescribeRouteTablesOutput, error) {
+	return answer[ec2.DescribeRouteTablesOutput](c.f, c.region, "DescribeRouteTables", in.NextToken)
+}
+func (c fakeEC2) DescribeInternetGateways(_ context.Context, in *ec2.DescribeInternetGatewaysInput, _ ...func(*ec2.Options)) (*ec2.DescribeInternetGatewaysOutput, error) {
+	return answer[ec2.DescribeInternetGatewaysOutput](c.f, c.region, "DescribeInternetGateways", in.NextToken)
+}
+func (c fakeEC2) DescribeEgressOnlyInternetGateways(_ context.Context, in *ec2.DescribeEgressOnlyInternetGatewaysInput, _ ...func(*ec2.Options)) (*ec2.DescribeEgressOnlyInternetGatewaysOutput, error) {
+	return answer[ec2.DescribeEgressOnlyInternetGatewaysOutput](c.f, c.region, "DescribeEgressOnlyInternetGateways", in.NextToken)
+}
+func (c fakeEC2) DescribeNatGateways(_ context.Context, in *ec2.DescribeNatGatewaysInput, _ ...func(*ec2.Options)) (*ec2.DescribeNatGatewaysOutput, error) {
+	return answer[ec2.DescribeNatGatewaysOutput](c.f, c.region, "DescribeNatGateways", in.NextToken)
+}
+func (c fakeEC2) DescribeSecurityGroups(_ context.Context, in *ec2.DescribeSecurityGroupsInput, _ ...func(*ec2.Options)) (*ec2.DescribeSecurityGroupsOutput, error) {
+	return answer[ec2.DescribeSecurityGroupsOutput](c.f, c.region, "DescribeSecurityGroups", in.NextToken)
+}
+func (c fakeEC2) DescribeNetworkAcls(_ context.Context, in *ec2.DescribeNetworkAclsInput, _ ...func(*ec2.Options)) (*ec2.DescribeNetworkAclsOutput, error) {
+	return answer[ec2.DescribeNetworkAclsOutput](c.f, c.region, "DescribeNetworkAcls", in.NextToken)
+}
+func (c fakeEC2) DescribeNetworkInterfaces(_ context.Context, in *ec2.DescribeNetworkInterfacesInput, _ ...func(*ec2.Options)) (*ec2.DescribeNetworkInterfacesOutput, error) {
+	return answer[ec2.DescribeNetworkInterfacesOutput](c.f, c.region, "DescribeNetworkInterfaces", in.NextToken)
+}
+
+type fakeELB struct {
+	f      *fixtures
+	region string
+}
+
+func (c fakeELB) DescribeLoadBalancers(_ context.Context, in *elb.DescribeLoadBalancersInput, _ ...func(*elb.Options)) (*elb.DescribeLoadBalancersOutput, error) {
+	return answer[elb.DescribeLoadBalancersOutput](c.f, c.region, "DescribeLoadBalancers", in.Marker)
+}
+func (c fakeELB) DescribeListeners(_ context.Context, in *elb.DescribeListenersInput, _ ...func(*elb.Options)) (*elb.DescribeListenersOutput, error) {
+	// Only the first load balancer in the fixtures has a listener.
+	if *in.LoadBalancerArn != "arn:aws:elasticloadbalancing:eu-west-1:111111111111:loadbalancer/app/web/1" {
+		return &elb.DescribeListenersOutput{}, nil
+	}
+	return answer[elb.DescribeListenersOutput](c.f, c.region, "DescribeListeners", in.Marker)
+}
+func (c fakeELB) DescribeRules(_ context.Context, in *elb.DescribeRulesInput, _ ...func(*elb.Options)) (*elb.DescribeRulesOutput, error) {
+	return answer[elb.DescribeRulesOutput](c.f, c.region, "DescribeRules", in.Marker)
+}
+func (c fakeELB) DescribeTargetGroups(_ context.Context, in *elb.DescribeTargetGroupsInput, _ ...func(*elb.Options)) (*elb.DescribeTargetGroupsOutput, error) {
+	return answer[elb.DescribeTargetGroupsOutput](c.f, c.region, "DescribeTargetGroups", in.Marker)
+}
+func (c fakeELB) DescribeTargetHealth(_ context.Context, _ *elb.DescribeTargetHealthInput, _ ...func(*elb.Options)) (*elb.DescribeTargetHealthOutput, error) {
+	return answer[elb.DescribeTargetHealthOutput](c.f, c.region, "DescribeTargetHealth", nil)
+}
+
+func fake(t *testing.T, fail func(region, operation string, page int) error) (*Collector, *fixtures) {
+	f := &fixtures{t: t, fail: fail, calls: map[string]int{}}
+	return &Collector{
+		EC2: func(region string) EC2API { return fakeEC2{f, region} },
+		ELB: func(region string) ELBAPI { return fakeELB{f, region} },
+	}, f
+}

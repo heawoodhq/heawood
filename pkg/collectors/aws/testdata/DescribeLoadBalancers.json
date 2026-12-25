@@ -1,0 +1,4 @@
+[{"LoadBalancers": [
+  {"LoadBalancerArn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:loadbalancer/app/web/1", "LoadBalancerName": "web", "Type": "application", "Scheme": "internet-facing",
+   "DNSName": "web.example.test", "VpcId": "vpc-a", "AvailabilityZones": [{"SubnetId": "subnet-public"}], "SecurityGroups": ["sg-web"]},
+  {"LoadBalancerArn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:loadbalancer/net/tcp/2", "LoadBalancerName": "tcp", "Type": "network", "Scheme": "internal"}]}]

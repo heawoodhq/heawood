@@ -1,0 +1,14 @@
+[{"RouteTables": [{"RouteTableId": "rtb-1", "VpcId": "vpc-a",
+  "Associations": [{"Main": true}, {"Main": false, "SubnetId": "subnet-public"}],
+  "Routes": [
+    {"DestinationCidrBlock": "10.0.0.0/16", "GatewayId": "local", "State": "active"},
+    {"DestinationCidrBlock": "0.0.0.0/0", "GatewayId": "igw-1", "State": "active"},
+    {"DestinationIpv6CidrBlock": "::/0", "EgressOnlyInternetGatewayId": "eigw-1"},
+    {"DestinationCidrBlock": "10.2.0.0/16", "NatGatewayId": "nat-1"},
+    {"DestinationCidrBlock": "10.3.0.0/16", "TransitGatewayId": "tgw-1"},
+    {"DestinationCidrBlock": "10.4.0.0/16", "VpcPeeringConnectionId": "pcx-1"},
+    {"DestinationCidrBlock": "10.5.0.0/16", "InstanceId": "i-1", "NetworkInterfaceId": "eni-1"},
+    {"DestinationCidrBlock": "10.6.0.0/16", "NetworkInterfaceId": "eni-1", "State": "blackhole"},
+    {"DestinationPrefixListId": "pl-1", "GatewayId": "vpce-1"},
+    {"DestinationCidrBlock": "10.7.0.0/16", "GatewayId": "vgw-1"},
+    {"DestinationCidrBlock": "10.8.0.0/16", "CarrierGatewayId": "cagw-1"}]}]}]

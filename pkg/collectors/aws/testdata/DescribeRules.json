@@ -1,0 +1,4 @@
+[
+ {"NextMarker": "p2", "Rules": [{"IsDefault": true, "Actions": [{"Type": "forward", "TargetGroupArn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/a/1"}]}]},
+ {"Rules": [{"IsDefault": false, "Actions": [{"Type": "forward", "TargetGroupArn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/admin/3"}]}]}
+]

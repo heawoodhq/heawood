@@ -1,0 +1,9 @@
+[
+ {"NextToken": "p2", "Vpcs": [{"VpcId": "vpc-b", "CidrBlock": "10.1.0.0/16"}]},
+ {"Vpcs": [{"VpcId": "vpc-a", "IsDefault": true,
+   "CidrBlockAssociationSet": [
+     {"CidrBlock": "10.0.0.0/16", "CidrBlockState": {"State": "associated"}},
+     {"CidrBlock": "10.9.0.0/16", "CidrBlockState": {"State": "disassociated"}}],
+   "Ipv6CidrBlockAssociationSet": [{"Ipv6CidrBlock": "2001:db8::/56", "Ipv6CidrBlockState": {"State": "associated"}}],
+   "Tags": [{"Key": "Name", "Value": "main"}]}]}
+]

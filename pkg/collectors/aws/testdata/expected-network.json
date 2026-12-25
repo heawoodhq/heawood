@@ -1,0 +1,308 @@
+{
+  "vpcs": [
+    {
+      "region": "eu-west-1",
+      "id": "vpc-a",
+      "isDefault": true,
+      "cidrBlocks": [
+        "10.0.0.0/16"
+      ],
+      "ipv6CidrBlocks": [
+        "2001:db8::/56"
+      ],
+      "tags": {
+        "Name": "main"
+      }
+    },
+    {
+      "region": "eu-west-1",
+      "id": "vpc-b",
+      "cidrBlocks": [
+        "10.1.0.0/16"
+      ]
+    }
+  ],
+  "subnets": [
+    {
+      "region": "eu-west-1",
+      "id": "subnet-public",
+      "vpcId": "vpc-a",
+      "availabilityZone": "eu-west-1a",
+      "cidrBlock": "10.0.1.0/24",
+      "ipv6CidrBlocks": [
+        "2001:db8:0:1::/64"
+      ],
+      "mapPublicIpOnLaunch": true,
+      "assignIpv6AddressOnCreation": true
+    }
+  ],
+  "routeTables": [
+    {
+      "region": "eu-west-1",
+      "id": "rtb-1",
+      "vpcId": "vpc-a",
+      "isMain": true,
+      "subnetIds": [
+        "subnet-public"
+      ],
+      "routes": [
+        {
+          "destinationCidr": "10.0.0.0/16",
+          "targetType": "local",
+          "targetId": "local",
+          "state": "active"
+        },
+        {
+          "destinationCidr": "0.0.0.0/0",
+          "targetType": "igw",
+          "targetId": "igw-1",
+          "state": "active"
+        },
+        {
+          "destinationIpv6Cidr": "::/0",
+          "targetType": "eigw",
+          "targetId": "eigw-1"
+        },
+        {
+          "destinationCidr": "10.2.0.0/16",
+          "targetType": "nat",
+          "targetId": "nat-1"
+        },
+        {
+          "destinationCidr": "10.3.0.0/16",
+          "targetType": "tgw",
+          "targetId": "tgw-1"
+        },
+        {
+          "destinationCidr": "10.4.0.0/16",
+          "targetType": "pcx",
+          "targetId": "pcx-1"
+        },
+        {
+          "destinationCidr": "10.5.0.0/16",
+          "targetType": "instance",
+          "targetId": "i-1"
+        },
+        {
+          "destinationCidr": "10.6.0.0/16",
+          "targetType": "eni",
+          "targetId": "eni-1",
+          "state": "blackhole"
+        },
+        {
+          "destinationPrefixListId": "pl-1",
+          "targetType": "vpce",
+          "targetId": "vpce-1"
+        },
+        {
+          "destinationCidr": "10.7.0.0/16",
+          "targetType": "vgw",
+          "targetId": "vgw-1"
+        },
+        {
+          "destinationCidr": "10.8.0.0/16",
+          "targetType": "other"
+        }
+      ]
+    }
+  ],
+  "internetGateways": [
+    {
+      "region": "eu-west-1",
+      "id": "igw-1",
+      "vpcIds": [
+        "vpc-a"
+      ]
+    }
+  ],
+  "egressOnlyInternetGateways": [
+    {
+      "region": "eu-west-1",
+      "id": "eigw-1",
+      "vpcIds": [
+        "vpc-a"
+      ]
+    }
+  ],
+  "natGateways": [
+    {
+      "region": "eu-west-1",
+      "id": "nat-1",
+      "vpcId": "vpc-a",
+      "subnetId": "subnet-public",
+      "state": "available",
+      "connectivityType": "public",
+      "publicIps": [
+        "198.51.100.7"
+      ]
+    }
+  ],
+  "securityGroups": [
+    {
+      "region": "eu-west-1",
+      "id": "sg-web",
+      "name": "web",
+      "vpcId": "vpc-a",
+      "ingress": [
+        {
+          "protocol": "tcp",
+          "fromPort": 443,
+          "toPort": 443,
+          "cidr": "0.0.0.0/0"
+        },
+        {
+          "protocol": "tcp",
+          "fromPort": 443,
+          "toPort": 443,
+          "cidr": "203.0.113.0/24"
+        },
+        {
+          "protocol": "tcp",
+          "fromPort": 443,
+          "toPort": 443,
+          "ipv6Cidr": "::/0"
+        },
+        {
+          "protocol": "tcp",
+          "fromPort": 5432,
+          "toPort": 5432,
+          "groupId": "sg-app"
+        },
+        {
+          "protocol": "tcp",
+          "fromPort": 22,
+          "toPort": 22,
+          "prefixListId": "pl-office"
+        }
+      ],
+      "egress": [
+        {
+          "protocol": "-1",
+          "cidr": "0.0.0.0/0"
+        }
+      ]
+    }
+  ],
+  "networkAcls": [
+    {
+      "region": "eu-west-1",
+      "id": "acl-1",
+      "vpcId": "vpc-a",
+      "isDefault": true,
+      "subnetIds": [
+        "subnet-public"
+      ],
+      "entries": [
+        {
+          "ruleNumber": 100,
+          "action": "allow",
+          "protocol": "6",
+          "cidr": "0.0.0.0/0",
+          "fromPort": 443,
+          "toPort": 443
+        },
+        {
+          "ruleNumber": 100,
+          "egress": true,
+          "action": "allow",
+          "protocol": "-1",
+          "ipv6Cidr": "::/0"
+        },
+        {
+          "ruleNumber": 32767,
+          "action": "deny",
+          "protocol": "-1",
+          "cidr": "0.0.0.0/0"
+        }
+      ]
+    }
+  ],
+  "networkInterfaces": [
+    {
+      "region": "eu-west-1",
+      "id": "eni-1",
+      "type": "interface",
+      "vpcId": "vpc-a",
+      "subnetId": "subnet-public",
+      "privateIp": "10.0.1.10",
+      "publicIp": "198.51.100.8",
+      "ipv6Addresses": [
+        "2001:db8:0:1::10"
+      ],
+      "securityGroupIds": [
+        "sg-web"
+      ],
+      "instanceId": "i-1",
+      "requesterId": "amazon-elb"
+    }
+  ],
+  "loadBalancers": [
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:loadbalancer/app/web/1",
+      "name": "web",
+      "type": "application",
+      "scheme": "internet-facing",
+      "dnsName": "web.example.test",
+      "vpcId": "vpc-a",
+      "subnetIds": [
+        "subnet-public"
+      ],
+      "securityGroupIds": [
+        "sg-web"
+      ],
+      "listeners": [
+        {
+          "arn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:listener/1",
+          "protocol": "HTTPS",
+          "port": 443,
+          "defaultActions": [
+            {
+              "type": "forward",
+              "targetGroupArns": [
+                "arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/a/1",
+                "arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/b/2"
+              ]
+            }
+          ],
+          "ruleActions": [
+            {
+              "type": "forward",
+              "targetGroupArns": [
+                "arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/admin/3"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:loadbalancer/net/tcp/2",
+      "name": "tcp",
+      "type": "network",
+      "scheme": "internal"
+    }
+  ],
+  "targetGroups": [
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/a/1",
+      "name": "a",
+      "protocol": "HTTP",
+      "port": 8080,
+      "targetType": "instance",
+      "vpcId": "vpc-a",
+      "loadBalancerArns": [
+        "arn:aws:elasticloadbalancing:eu-west-1:111111111111:loadbalancer/app/web/1"
+      ],
+      "targets": [
+        {
+          "id": "i-1",
+          "port": 8080,
+          "health": "healthy"
+        }
+      ]
+    }
+  ]
+}

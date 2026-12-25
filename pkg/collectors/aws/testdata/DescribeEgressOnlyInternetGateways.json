@@ -1,0 +1,1 @@
+[{"EgressOnlyInternetGateways": [{"EgressOnlyInternetGatewayId": "eigw-1", "Attachments": [{"VpcId": "vpc-a"}]}]}]

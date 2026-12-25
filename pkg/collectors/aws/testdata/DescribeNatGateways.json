@@ -1,0 +1,2 @@
+[{"NatGateways": [{"NatGatewayId": "nat-1", "VpcId": "vpc-a", "SubnetId": "subnet-public", "State": "available",
+  "ConnectivityType": "public", "NatGatewayAddresses": [{"PublicIp": "198.51.100.7"}]}]}]

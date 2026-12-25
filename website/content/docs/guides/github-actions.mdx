@@ -3,7 +3,7 @@ title: GitHub Actions
 description: Report what a pull request's plan would expose, in GitHub's code scanning.
 ---
 
-The action builds Heawood, reads the account with the job's AWS credentials, then checks the plan. It writes the result as
+The action installs Heawood, reads the account with the job's AWS credentials, then checks the plan. It writes the result as
 SARIF, which GitHub shows on the pull request.
 
 ```yaml title=".github/workflows/heawood.yml"
@@ -47,6 +47,10 @@ jobs:
 | `plan` | The plan as JSON, from terraform show -json. Required. |  |
 | `regions` | The regions to read, separated by spaces. | every enabled region |
 | `fail-on` | Fail on a new finding this bad or worse. One of `low`, `medium`, `high` or `critical`. | `critical` |
+| `version` | The Heawood release to use, such as `0.1.0`. | the latest release |
+
+If you pin the action to a version tag instead of `main`, it uses that release. On Windows runners it builds Heawood from
+source, which takes several minutes, and `version` has no effect.
 
 Its one output, `sarif`, is the path of the report: `heawood.sarif`.
 

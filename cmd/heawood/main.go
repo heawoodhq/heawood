@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -22,7 +23,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	cmd.SetArgs(args)
 	cmd.SetOut(stdout)
 	cmd.SetErr(stderr)
-	if err := cmd.Execute(); err != nil {
+	switch err := cmd.Execute(); {
+	case errors.Is(err, errFound):
+		return 1
+	case err != nil:
 		fmt.Fprintf(stderr, "heawood: %v\n", err)
 		return 2
 	}
@@ -36,7 +40,7 @@ func newRootCmd() *cobra.Command {
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
-	root.AddCommand(newVersionCmd(), newSyncCmd(openProvider))
+	root.AddCommand(newVersionCmd(), newSyncCmd(openProvider), newAuditCmd())
 	return root
 }
 

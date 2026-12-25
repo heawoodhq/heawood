@@ -19,6 +19,16 @@ heawood sync --profile my-profile
 This saves a snapshot to `~/.heawood/state.db`, readable only by you. Sign in
 with a read-only role. `--region` limits what is read.
 
+## See what is wrong
+
+```bash
+heawood audit              # findings, each with its attack path and a fix
+heawood audit --agents     # what each AI agent can reach
+heawood audit --json --fail-on critical
+```
+
+`audit` works offline, from the snapshot.
+
 ## Build
 
 ```bash

@@ -8,8 +8,8 @@ import (
 
 // Path is a chain of edges. Nodes has one more entry than Edges.
 type Path struct {
-	Nodes []Node
-	Edges []Edge
+	Nodes []Node `json:"nodes"`
+	Edges []Edge `json:"edges"`
 }
 
 // Query describes a path search.

@@ -1,0 +1,178 @@
+package render
+
+import (
+	"fmt"
+	"io"
+	"slices"
+	"strings"
+	"unicode"
+
+	"github.com/heawoodhq/heawood/pkg/graph"
+	"github.com/heawoodhq/heawood/pkg/rules"
+)
+
+var verbs = map[graph.EdgeKind]string{
+	graph.EdgeReaches: "reaches", graph.EdgeRunsAs: "runs as", graph.EdgeCanAssume: "can assume", graph.EdgeInvokes: "calls",
+	graph.EdgeCanRead: "read", graph.EdgeCanWrite: "write", graph.EdgeCanDelete: "delete",
+}
+
+// Clean removes control characters, so that a name chosen by someone else can't
+// move the cursor or recolour the terminal.
+func Clean(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) {
+			return '?'
+		}
+		return r
+	}, s)
+}
+
+// Label names a node and says what it is.
+func Label(n graph.Node) string {
+	if n.Kind == graph.KindInternet {
+		return "internet"
+	}
+	name := n.Name
+	if name == "" {
+		name = string(n.ID)
+	}
+	return Clean(name) + " (" + strings.ReplaceAll(string(n.Kind), "_", " ") + ")"
+}
+
+// verb says what an edge lets its source do, including ports.
+func verb(e graph.Edge) string {
+	v := verbs[e.Kind]
+	if e.Kind == graph.EdgeCanRead || e.Kind == graph.EdgeCanWrite || e.Kind == graph.EdgeCanDelete {
+		v = "can " + v
+	}
+	if ports := e.Props["ports"]; ports != "" {
+		v += " on " + ports
+	}
+	if e.Props["conditional"] == "true" {
+		v += " (with conditions)"
+	}
+	return Clean(v)
+}
+
+// Path writes a path one step to a line, indented under its start.
+func Path(w io.Writer, indent string, p graph.Path) {
+	for i, n := range p.Nodes {
+		if i == 0 {
+			fmt.Fprintf(w, "%s%s\n", indent, Label(n))
+			continue
+		}
+		fmt.Fprintf(w, "%s%s└─ %s ─▶ %s\n", indent, strings.Repeat("   ", i-1), verb(p.Edges[i-1]), Label(n))
+	}
+}
+
+// Findings writes each finding with its path and fix.
+func Findings(w io.Writer, findings []rules.Finding) {
+	for _, f := range findings {
+		fmt.Fprintf(w, "%-8s  %s  %s\n", strings.ToUpper(f.Severity.String()), f.Rule, f.Title)
+		fmt.Fprintf(w, "  %s\n", Clean(f.Name))
+		if f.Detail != "" {
+			fmt.Fprintf(w, "  %s\n", Clean(f.Detail))
+		}
+		if f.Path != nil {
+			Path(w, "    ", *f.Path)
+		}
+		fmt.Fprintf(w, "  Fix: %s\n", Clean(f.Fix.Summary))
+		for _, c := range f.Fix.Commands {
+			fmt.Fprintf(w, "    %s\n", Clean(c))
+		}
+		fmt.Fprintln(w)
+	}
+}
+
+// Summary counts findings by severity, worst first.
+func Summary(findings []rules.Finding) string {
+	counts := map[rules.Severity]int{}
+	for _, f := range findings {
+		counts[f.Severity]++
+	}
+	var parts []string
+	for s := rules.Critical; s >= rules.Info; s-- {
+		if counts[s] > 0 {
+			parts = append(parts, fmt.Sprintf("%d %s", counts[s], s))
+		}
+	}
+	if len(parts) == 0 {
+		return "No findings."
+	}
+	noun := "findings"
+	if len(findings) == 1 {
+		noun = "finding"
+	}
+	return fmt.Sprintf("%d %s: %s.", len(findings), noun, strings.Join(parts, ", "))
+}
+
+// tree is the paths from one start, with shared steps joined.
+type tree struct {
+	node     graph.Node
+	from     graph.NodeID
+	children []*tree
+}
+
+// Tree draws paths that share a start as one tree. The graph supplies every way
+// each step is possible, not only the one the path took.
+func Tree(w io.Writer, g *graph.Graph, paths []graph.Path) {
+	var roots []*tree
+	child := func(list *[]*tree, n graph.Node, from graph.NodeID) *tree {
+		if i := slices.IndexFunc(*list, func(t *tree) bool { return t.node.ID == n.ID }); i >= 0 {
+			return (*list)[i]
+		}
+		t := &tree{node: n, from: from}
+		*list = append(*list, t)
+		return t
+	}
+	for _, p := range paths {
+		t := child(&roots, p.Nodes[0], "")
+		for _, n := range p.Nodes[1:] {
+			t = child(&t.children, n, t.node.ID)
+		}
+	}
+	var draw func(t *tree, prefix string)
+	draw = func(t *tree, prefix string) {
+		for i, c := range t.children {
+			branch, next := "├─ ", "│  "
+			if i == len(t.children)-1 {
+				branch, next = "└─ ", "   "
+			}
+			fmt.Fprintf(w, "%s%s%s %s", prefix, branch, stepVerbs(g, c.from, c.node.ID), Label(c.node))
+			if tools := c.node.Props["tools"]; tools != "" {
+				fmt.Fprintf(w, ": %s", Clean(tools))
+			}
+			fmt.Fprintln(w)
+			draw(c, prefix+next)
+		}
+	}
+	for _, r := range roots {
+		fmt.Fprintln(w, Label(r.node))
+		draw(r, "")
+		fmt.Fprintln(w)
+	}
+}
+
+// stepVerbs says everything from can do to to, such as "can read, delete".
+func stepVerbs(g *graph.Graph, from, to graph.NodeID) string {
+	var data, other []string
+	for _, e := range g.Out(from) {
+		if e.To != to {
+			continue
+		}
+		switch e.Kind {
+		case graph.EdgeCanRead, graph.EdgeCanWrite, graph.EdgeCanDelete:
+			data = append(data, verbs[e.Kind])
+		case graph.EdgeReaches:
+		default:
+			other = append(other, verb(e))
+		}
+	}
+	// Read, write, delete reads better than alphabetical.
+	order := []string{"read", "write", "delete"}
+	slices.SortFunc(data, func(a, b string) int { return slices.Index(order, a) - slices.Index(order, b) })
+	if len(data) > 0 {
+		other = append(other, "can "+strings.Join(data, ", "))
+	}
+	return strings.Join(other, ", ")
+}

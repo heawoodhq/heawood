@@ -1,0 +1,1963 @@
+{
+ "UserDetailList": [
+  {
+   "UserName": "u0",
+   "Arn": "arn:aws:iam::111122223333:user/u0",
+   "Path": "/",
+   "GroupList": [],
+   "AttachedManagedPolicies": [],
+   "UserPolicyList": [
+    {
+     "PolicyName": "hop",
+     "PolicyDocument": {
+      "Statement": {
+       "Effect": "Allow",
+       "Action": "sts:AssumeRole",
+       "Resource": "arn:aws:iam::111122223333:role/r1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "UserName": "u1",
+   "Arn": "arn:aws:iam::111122223333:user/u1",
+   "Path": "/",
+   "GroupList": [
+    "g2",
+    "gone"
+   ],
+   "AttachedManagedPolicies": [],
+   "UserPolicyList": [],
+   "PermissionsBoundary": {
+    "PermissionsBoundaryArn": "arn:aws:iam::111122223333:policy/p6"
+   }
+  },
+  {
+   "UserName": "u2",
+   "Arn": "arn:aws:iam::111122223333:user/u2",
+   "Path": "/",
+   "GroupList": [
+    "g3"
+   ],
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p6",
+     "PolicyName": "p6"
+    }
+   ],
+   "UserPolicyList": []
+  },
+  {
+   "UserName": "u3",
+   "Arn": "arn:aws:iam::111122223333:user/u3",
+   "Path": "/",
+   "GroupList": [
+    "g3"
+   ],
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p9",
+     "PolicyName": "p9"
+    },
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p6",
+     "PolicyName": "p6"
+    }
+   ],
+   "UserPolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "NotAction": [
+         "iam:*"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:DeleteObject",
+         "ecs:RegisterTaskDefinition"
+        ],
+        "Resource": "*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "UserName": "u4",
+   "Arn": "arn:aws:iam::111122223333:user/u4",
+   "Path": "/",
+   "GroupList": [
+    "g1"
+   ],
+   "AttachedManagedPolicies": [],
+   "UserPolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": {
+       "Effect": "Deny",
+       "NotAction": [
+        "sts:AssumeRole"
+       ],
+       "Resource": "*"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "UserName": "u5",
+   "Arn": "arn:aws:iam::111122223333:user/u5",
+   "Path": "/",
+   "GroupList": [
+    "g3"
+   ],
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p5",
+     "PolicyName": "p5"
+    }
+   ],
+   "UserPolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:*"
+        ],
+        "Resource": "arn:aws:s3:::Heawood-Probe-Bucket/*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": "sts:*",
+        "Resource": [
+         "arn:aws:s3:::data/*",
+         "arn:aws:iam::*:user/*",
+         "*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "iam:PutRolePolicy",
+        "Resource": [
+         "arn:aws:s3:::*"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "PermissionsBoundary": {
+    "PermissionsBoundaryArn": "arn:aws:iam::111122223333:policy/p8"
+   }
+  },
+  {
+   "UserName": "u6",
+   "Arn": "arn:aws:iam::111122223333:user/u6",
+   "Path": "/",
+   "GroupList": [
+    "gone",
+    "g2"
+   ],
+   "AttachedManagedPolicies": [],
+   "UserPolicyList": [],
+   "PermissionsBoundary": {
+    "PermissionsBoundaryArn": "arn:aws:iam::111122223333:policy/p0"
+   }
+  },
+  {
+   "UserName": "u7",
+   "Arn": "arn:aws:iam::111122223333:user/u7",
+   "Path": "/",
+   "GroupList": [
+    "g1",
+    "g3"
+   ],
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p0",
+     "PolicyName": "p0"
+    }
+   ],
+   "UserPolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "s3:Get*",
+        "Resource": "arn:aws:*:us-east-1:*:*"
+       }
+      ]
+     }
+    }
+   ],
+   "PermissionsBoundary": {
+    "PermissionsBoundaryArn": "arn:aws:iam::111122223333:policy/p10"
+   }
+  },
+  {
+   "UserName": "u8",
+   "Arn": "arn:aws:iam::111122223333:user/u8",
+   "Path": "/",
+   "GroupList": [
+    "g0"
+   ],
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p3",
+     "PolicyName": "p3"
+    }
+   ],
+   "UserPolicyList": []
+  },
+  {
+   "UserName": "u9",
+   "Arn": "arn:aws:iam::111122223333:user/u9",
+   "Path": "/",
+   "GroupList": [
+    "gone"
+   ],
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p9",
+     "PolicyName": "p9"
+    }
+   ],
+   "UserPolicyList": []
+  }
+ ],
+ "GroupDetailList": [
+  {
+   "GroupName": "g0",
+   "Arn": "arn:aws:iam::111122223333:group/g0",
+   "Path": "/",
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p3",
+     "PolicyName": "p3"
+    },
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p4",
+     "PolicyName": "p4"
+    }
+   ],
+   "GroupPolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": {
+       "Effect": "Allow",
+       "Action": [
+        "iam:*Policy"
+       ],
+       "Resource": [
+        "*",
+        "arn:aws:iam::111122223333:role/heawood-probe-role"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GroupName": "g1",
+   "Arn": "arn:aws:iam::111122223333:group/g1",
+   "Path": "/",
+   "AttachedManagedPolicies": [],
+   "GroupPolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "*",
+        "NotResource": [
+         "arn:aws:s3:::heawood-probe-bucket",
+         "arn:aws:iam::*:user/*",
+         "*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GroupName": "g2",
+   "Arn": "arn:aws:iam::111122223333:group/g2",
+   "Path": "/",
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p8",
+     "PolicyName": "p8"
+    }
+   ],
+   "GroupPolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Deny",
+        "Action": [
+         "ssm:GetParameter",
+         "ec2:RunInstances"
+        ],
+        "Resource": [
+         "arn:aws:s3:::data/*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*",
+         "arn:aws:iam::111122223333:role/r1*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "sts:*",
+        "Resource": [
+         "arn:aws:*:us-east-1:*:*",
+         "arn:aws:iam::111122223333:role/heawood-probe-role",
+         "arn:aws:s3:::*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "PolicyName": "i1",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "ssm:GetParameter",
+        "NotResource": [
+         "arn:aws:s3:::*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*",
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:CreateAccessKey",
+         "kms:?ecrypt"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "lambda:InvokeFunction"
+        ],
+        "Resource": [
+         "arn:aws:s3:::heawood-probe-bucket",
+         "*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GroupName": "g3",
+   "Arn": "arn:aws:iam::111122223333:group/g3",
+   "Path": "/",
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p0",
+     "PolicyName": "p0"
+    },
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p5",
+     "PolicyName": "p5"
+    }
+   ],
+   "GroupPolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "ec2:RunInstances"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role",
+         "*"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       },
+       {
+        "Effect": "Allow",
+        "Action": "iam:AttachUserPolicy",
+        "Resource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       },
+       {
+        "Effect": "Allow",
+        "Action": "kms:?ecrypt",
+        "NotResource": "arn:aws:s3:::Heawood-Probe-Bucket/*"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "RoleDetailList": [
+  {
+   "RoleName": "r0",
+   "Arn": "arn:aws:iam::111122223333:role/r0",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Statement": {
+     "Effect": "Allow",
+     "Principal": {
+      "AWS": "arn:aws:iam::111122223333:role/r1"
+     },
+     "Action": "sts:AssumeRole"
+    }
+   },
+   "AttachedManagedPolicies": [],
+   "RolePolicyList": [
+    {
+     "PolicyName": "admin",
+     "PolicyDocument": {
+      "Statement": {
+       "Effect": "Allow",
+       "Action": "*",
+       "Resource": "*"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r1",
+   "Arn": "arn:aws:iam::111122223333:role/r1",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Statement": {
+     "Effect": "Allow",
+     "Principal": {
+      "AWS": "111122223333"
+     },
+     "Action": "sts:AssumeRole"
+    }
+   },
+   "AttachedManagedPolicies": [],
+   "RolePolicyList": [
+    {
+     "PolicyName": "hop",
+     "PolicyDocument": {
+      "Statement": {
+       "Effect": "Allow",
+       "Action": "sts:AssumeRole",
+       "Resource": "arn:aws:iam::111122223333:role/r0"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r2",
+   "Arn": "arn:aws:iam::111122223333:role/r2",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:user/u9"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     },
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": "arn:aws:iam::111122223333:user/u1"
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [],
+   "RolePolicyList": []
+  },
+  {
+   "RoleName": "r3",
+   "Arn": "arn:aws:iam::111122223333:role/r3",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Deny",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:role/r3",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:root"
+       ]
+      },
+      "Action": "sts:TagSession"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p8",
+     "PolicyName": "p8"
+    }
+   ],
+   "RolePolicyList": []
+  },
+  {
+   "RoleName": "r4",
+   "Arn": "arn:aws:iam::111122223333:role/r4",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Deny",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:user/u6",
+        "arn:aws:iam::111122223333:user/u4"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     },
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "111122223333",
+        "arn:aws:iam::111122223333:root"
+       ]
+      },
+      "Action": "sts:*"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [],
+   "RolePolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "sts:*"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/heawood-probe-role"
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "ecs:RegisterTaskDefinition",
+         "kms:Decrypt",
+         "iam:*Policy"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/heawood-probe-role"
+       },
+       {
+        "Effect": "Allow",
+        "Action": "ecs:RegisterTaskDefinition",
+        "Resource": [
+         "*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*",
+         "arn:aws:s3:::data/*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r5",
+   "Arn": "arn:aws:iam::111122223333:role/r5",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Deny",
+      "Principal": {
+       "Service": "ec2.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+     },
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": "arn:aws:iam::111122223333:role/r7"
+      },
+      "Action": "sts:TagSession",
+      "Condition": {
+       "StringEquals": {
+        "sts:ExternalId": "x"
+       }
+      }
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [],
+   "RolePolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "lambda:InvokeFunction",
+        "Resource": [
+         "arn:aws:*:us-east-1:*:*",
+         "arn:aws:s3:::heawood-probe-bucket"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r6",
+   "Arn": "arn:aws:iam::111122223333:role/r6",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:user/u6"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p1",
+     "PolicyName": "p1"
+    }
+   ],
+   "RolePolicyList": []
+  },
+  {
+   "RoleName": "r7",
+   "Arn": "arn:aws:iam::111122223333:role/r7",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "111122223333"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p10",
+     "PolicyName": "p10"
+    }
+   ],
+   "RolePolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "ssm:GetParameter",
+         "s3:*"
+        ],
+        "Resource": "arn:aws:s3:::data/*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:getobject",
+         "kms:?ecrypt"
+        ],
+        "Resource": "*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "sts:*",
+         "iam:*Policy"
+        ],
+        "Resource": [
+         "arn:aws:s3:::*",
+         "arn:aws:iam::111122223333:role/r1*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r8",
+   "Arn": "arn:aws:iam::111122223333:role/r8",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:user/u4"
+       ]
+      },
+      "Action": "sts:*"
+     },
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "Service": "ec2.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p0",
+     "PolicyName": "p0"
+    },
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p8",
+     "PolicyName": "p8"
+    }
+   ],
+   "RolePolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "iam:PutRolePolicy",
+        "Resource": [
+         "arn:aws:s3:::*",
+         "arn:aws:iam::111122223333:role/*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "PolicyName": "i1",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "ssm:GetParameter",
+         "ec2:RunInstances",
+         "sts:*"
+        ],
+        "Resource": [
+         "arn:aws:s3:::Heawood-Probe-Bucket/*",
+         "arn:aws:iam::111122223333:role/heawood-probe-role",
+         "*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "kms:?ecrypt",
+        "Resource": [
+         "*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "kms:Decrypt",
+        "Resource": [
+         "arn:aws:s3:::*",
+         "arn:aws:iam::111122223333:role/heawood-probe-role",
+         "arn:aws:iam::111122223333:role/r1*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r9",
+   "Arn": "arn:aws:iam::111122223333:role/r9",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:user/u1"
+       ]
+      },
+      "Action": "sts:TagSession",
+      "Condition": {
+       "StringEquals": {
+        "sts:ExternalId": "x"
+       }
+      }
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p5",
+     "PolicyName": "p5"
+    }
+   ],
+   "RolePolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": {
+       "Effect": "Allow",
+       "Action": "iam:AttachUserPolicy",
+       "Resource": "arn:aws:s3:::heawood-probe-bucket",
+       "Condition": {
+        "Bool": {
+         "aws:MultiFactorAuthPresent": "true"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "PermissionsBoundary": {
+    "PermissionsBoundaryArn": "arn:aws:iam::111122223333:policy/p6"
+   }
+  },
+  {
+   "RoleName": "r10",
+   "Arn": "arn:aws:iam::111122223333:role/r10",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:role/r10",
+        "111122223333",
+        "999999999999"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p6",
+     "PolicyName": "p6"
+    }
+   ],
+   "RolePolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "kms:Decrypt",
+         "lambda:InvokeFunction"
+        ],
+        "Resource": [
+         "arn:aws:s3:::heawood-probe-bucket",
+         "arn:aws:s3:::*"
+        ]
+       },
+       {
+        "Effect": "Deny",
+        "Action": [
+         "s3:getobject",
+         "s3:DeleteObject",
+         "iam:PassRole"
+        ],
+        "NotResource": [
+         "arn:aws:s3:::heawood-probe-bucket",
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "ec2:*",
+        "Resource": [
+         "*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "PolicyName": "i1",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "*",
+         "kms:?ecrypt",
+         "iam:*Policy"
+        ],
+        "Resource": "*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:CreateAccessKey",
+         "iam:AttachUserPolicy"
+        ],
+        "Resource": [
+         "*"
+        ]
+       },
+       {
+        "Effect": "Deny",
+        "Action": [
+         "s3:DeleteBucket",
+         "iam:PutRolePolicy",
+         "iam:*Policy"
+        ],
+        "Resource": [
+         "*",
+         "arn:aws:iam::111122223333:role/heawood-probe-role",
+         "arn:aws:*:us-east-1:*:*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r11",
+   "Arn": "arn:aws:iam::111122223333:role/r11",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "Service": "ec2.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+     },
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": "arn:aws:iam::111122223333:root"
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [],
+   "RolePolicyList": []
+  },
+  {
+   "RoleName": "r12",
+   "Arn": "arn:aws:iam::111122223333:role/r12",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": "arn:aws:iam::111122223333:user/u4"
+      },
+      "Action": "sts:*"
+     },
+     {
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "sts:*"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p4",
+     "PolicyName": "p4"
+    }
+   ],
+   "RolePolicyList": []
+  },
+  {
+   "RoleName": "r13",
+   "Arn": "arn:aws:iam::111122223333:role/r13",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "999999999999",
+        "111122223333",
+        "arn:aws:iam::111122223333:role/r9"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [],
+   "RolePolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "kms:Decrypt",
+        "Resource": [
+         "arn:aws:iam::*:user/*",
+         "*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "ecs:RunTask",
+        "Resource": [
+         "arn:aws:s3:::Heawood-Probe-Bucket/*",
+         "arn:aws:iam::111122223333:role/*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r14",
+   "Arn": "arn:aws:iam::111122223333:role/r14",
+   "Path": "/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": "111122223333"
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [],
+   "RolePolicyList": [
+    {
+     "PolicyName": "i0",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "s3:DeleteBucket",
+        "Resource": "arn:aws:s3:::heawood-probe-bucket"
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "sts:*"
+        ],
+        "Resource": [
+         "arn:aws:s3:::*",
+         "arn:aws:s3:::data/*",
+         "*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "r15",
+   "Arn": "arn:aws:iam::111122223333:role/r15",
+   "Path": "/aws-service-role/x.amazonaws.com/",
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:user/u2",
+        "arn:aws:iam::111122223333:role/r8"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     },
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::111122223333:root",
+        "arn:aws:iam::111122223333:user/u8"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "AttachedManagedPolicies": [
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p1",
+     "PolicyName": "p1"
+    },
+    {
+     "PolicyArn": "arn:aws:iam::111122223333:policy/p10",
+     "PolicyName": "p10"
+    }
+   ],
+   "RolePolicyList": []
+  }
+ ],
+ "Policies": [
+  {
+   "PolicyName": "p0",
+   "Arn": "arn:aws:iam::111122223333:policy/p0",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": {
+       "Effect": "Allow",
+       "Action": "iam:PutRolePolicy",
+       "Resource": [
+        "arn:aws:iam::*:user/*",
+        "arn:aws:s3:::data/*"
+       ],
+       "Condition": {
+        "Bool": {
+         "aws:MultiFactorAuthPresent": "true"
+        }
+       }
+      }
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "ssm:GetParameter",
+        "Resource": [
+         "arn:aws:iam::111122223333:role/r1*"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       },
+       {
+        "Effect": "Deny",
+        "Action": [
+         "*",
+         "lambda:CreateFunction",
+         "ecs:RunTask"
+        ],
+        "Resource": [
+         "arn:aws:*:us-east-1:*:*",
+         "*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p1",
+   "Arn": "arn:aws:iam::111122223333:policy/p1",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:PassRole"
+        ],
+        "Resource": "*"
+       },
+       {
+        "Effect": "Deny",
+        "Action": [
+         "s3:getobject"
+        ],
+        "Resource": [
+         "arn:aws:s3:::data/*",
+         "arn:aws:iam::111122223333:role/heawood-probe-role",
+         "arn:aws:s3:::*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "lambda:CreateFunction",
+         "kms:Decrypt",
+         "s3:*"
+        ],
+        "Resource": [
+         "arn:aws:s3:::data/*",
+         "arn:aws:iam::*:user/*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "s3:Get*",
+        "Resource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p2",
+   "Arn": "arn:aws:iam::111122223333:policy/p2",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Deny",
+        "Action": [
+         "kms:Decrypt",
+         "lambda:CreateFunction",
+         "ecs:RegisterTaskDefinition"
+        ],
+        "Resource": [
+         "arn:aws:s3:::*",
+         "*",
+         "arn:aws:*:us-east-1:*:*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:AttachUserPolicy",
+         "kms:Decrypt",
+         "ec2:RunInstances"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/r1*",
+         "*",
+         "arn:aws:s3:::data/*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "sts:AssumeRole"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:AttachUserPolicy",
+         "lambda:InvokeFunction"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role",
+         "arn:aws:iam::111122223333:role/r1*",
+         "arn:aws:iam::*:user/*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "sts:*"
+        ],
+        "Resource": [
+         "arn:aws:s3:::heawood-probe-bucket",
+         "*",
+         "*"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p3",
+   "Arn": "arn:aws:iam::111122223333:policy/p3",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "iam:PassRole",
+        "Resource": "arn:aws:s3:::Heawood-Probe-Bucket/*"
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "ec2:RunInstances"
+        ],
+        "Resource": "*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "sts:AssumeRole"
+        ],
+        "NotResource": [
+         "*",
+         "arn:aws:s3:::*"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "ec2:RunInstances"
+        ],
+        "Resource": [
+         "arn:aws:s3:::*",
+         "arn:aws:iam::*:user/*",
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p4",
+   "Arn": "arn:aws:iam::111122223333:policy/p4",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:CreateAccessKey",
+         "ecs:RunTask",
+         "ecs:RegisterTaskDefinition"
+        ],
+        "Resource": [
+         "*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "s3:DeleteObject",
+        "NotResource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "ec2:RunInstances",
+         "s3:DeleteObject",
+         "ssm:GetParameter"
+        ],
+        "Resource": "arn:aws:s3:::data/*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p5",
+   "Arn": "arn:aws:iam::111122223333:policy/p5",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:getobject",
+         "ecs:RunTask"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/*",
+         "*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:*"
+        ],
+        "Resource": [
+         "*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*",
+         "arn:aws:s3:::data/*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "ecs:RunTask"
+        ],
+        "Resource": [
+         "arn:aws:s3:::*",
+         "*",
+         "*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:PutRolePolicy"
+        ],
+        "Resource": "arn:aws:s3:::Heawood-Probe-Bucket/*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p6",
+   "Arn": "arn:aws:iam::111122223333:policy/p6",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:DeleteBucket",
+         "kms:Decrypt"
+        ],
+        "NotResource": "arn:aws:s3:::Heawood-Probe-Bucket/*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": "iam:CreateAccessKey",
+        "Resource": [
+         "*",
+         "arn:aws:iam::111122223333:role/r1*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "iam:*Policy"
+        ],
+        "Resource": [
+         "arn:aws:s3:::heawood-probe-bucket",
+         "*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": {
+       "Effect": "Allow",
+       "Action": "s3:Get*",
+       "Resource": "arn:aws:s3:::*"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p7",
+   "Arn": "arn:aws:iam::111122223333:policy/p7",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": {
+       "Effect": "Allow",
+       "Action": "s3:getobject",
+       "Resource": [
+        "arn:aws:s3:::heawood-probe-bucket",
+        "arn:aws:iam::111122223333:role/heawood-probe-role",
+        "arn:aws:*:us-east-1:*:*"
+       ]
+      }
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Deny",
+        "Action": [
+         "iam:*Policy"
+        ],
+        "NotResource": [
+         "arn:aws:s3:::Heawood-Probe-Bucket/*",
+         "arn:aws:s3:::data/*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:getobject",
+         "iam:PutRolePolicy"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role",
+         "arn:aws:iam::111122223333:role/*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p8",
+   "Arn": "arn:aws:iam::111122223333:policy/p8",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:Get*"
+        ],
+        "Resource": [
+         "*",
+         "arn:aws:iam::*:user/*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "s3:*",
+        "Resource": [
+         "arn:aws:s3:::heawood-probe-bucket",
+         "arn:aws:s3:::*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Deny",
+        "Action": [
+         "*"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       },
+       {
+        "Effect": "Deny",
+        "Action": "ec2:*",
+        "Resource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:DeleteBucket"
+        ],
+        "Resource": "arn:aws:s3:::heawood-probe-bucket"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p9",
+   "Arn": "arn:aws:iam::111122223333:policy/p9",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Deny",
+        "Action": [
+         "s3:DeleteBucket"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/r1*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "s3:DeleteObject",
+        "Resource": [
+         "arn:aws:*:us-east-1:*:*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "sts:*",
+         "iam:PutRolePolicy"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/*",
+         "*",
+         "arn:aws:s3:::data/*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "NotAction": [
+         "kms:Decrypt",
+         "*"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/r1*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "kms:Decrypt",
+         "lambda:CreateFunction"
+        ],
+        "Resource": "arn:aws:s3:::*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p10",
+   "Arn": "arn:aws:iam::111122223333:policy/p10",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "iam:PassRole",
+        "Resource": "arn:aws:*:us-east-1:*:*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": "ecs:RegisterTaskDefinition",
+        "Resource": [
+         "arn:aws:iam::*:user/*",
+         "arn:aws:s3:::Heawood-Probe-Bucket/*",
+         "*"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": "ssm:GetParameter",
+        "Resource": [
+         "arn:aws:*:us-east-1:*:*"
+        ],
+        "Condition": {
+         "Bool": {
+          "aws:MultiFactorAuthPresent": "true"
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "kms:Decrypt",
+         "lambda:CreateFunction",
+         "s3:DeleteObject"
+        ],
+        "Resource": [
+         "arn:aws:s3:::*",
+         "arn:aws:iam::111122223333:role/r1*"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "PolicyName": "p11",
+   "Arn": "arn:aws:iam::111122223333:policy/p11",
+   "Path": "/",
+   "PolicyVersionList": [
+    {
+     "VersionId": "v1",
+     "IsDefaultVersion": false,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": [
+         "lambda:CreateFunction"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/heawood-probe-role"
+        ]
+       },
+       {
+        "Effect": "Allow",
+        "Action": [
+         "s3:DeleteBucket"
+        ],
+        "Resource": [
+         "arn:aws:iam::111122223333:role/*"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "VersionId": "v2",
+     "IsDefaultVersion": true,
+     "Document": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Effect": "Allow",
+        "Action": "ec2:RunInstances",
+        "Resource": "*"
+       },
+       {
+        "Effect": "Allow",
+        "Action": "iam:PassRole",
+        "NotResource": "arn:aws:iam::111122223333:role/heawood-probe-role"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

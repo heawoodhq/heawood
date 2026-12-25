@@ -1,0 +1,81 @@
+{
+  "$comment": "Curated high-risk IAM actions. Probe resources use names no real resource would have, so an allow on the probe means the principal can act on arbitrary resources. {account} is replaced with the scanned account ID.",
+  "adminProbe": {
+    "action": "heawoodprobe:HeawoodAdminProbe",
+    "resource": "arn:aws:heawoodprobe:us-east-1:{account}:probe/heawood-admin-probe"
+  },
+  "iamAdminProbe": {
+    "action": "iam:PutRolePolicy",
+    "resource": "arn:aws:iam::{account}:role/heawood-probe-role"
+  },
+  "privilegeEscalation": [
+    { "id": "create-policy-version", "actions": ["iam:CreatePolicyVersion"], "description": "Create a new default version of a customer-managed policy, granting any permissions." },
+    { "id": "set-default-policy-version", "actions": ["iam:SetDefaultPolicyVersion"], "description": "Switch a policy to an older, more permissive version." },
+    { "id": "attach-user-policy", "actions": ["iam:AttachUserPolicy"], "description": "Attach AdministratorAccess to a user." },
+    { "id": "attach-group-policy", "actions": ["iam:AttachGroupPolicy"], "description": "Attach AdministratorAccess to a group." },
+    { "id": "attach-role-policy", "actions": ["iam:AttachRolePolicy"], "description": "Attach AdministratorAccess to a role." },
+    { "id": "put-user-policy", "actions": ["iam:PutUserPolicy"], "description": "Write an inline admin policy onto a user." },
+    { "id": "put-group-policy", "actions": ["iam:PutGroupPolicy"], "description": "Write an inline admin policy onto a group." },
+    { "id": "put-role-policy", "actions": ["iam:PutRolePolicy"], "description": "Write an inline admin policy onto a role." },
+    { "id": "create-access-key", "actions": ["iam:CreateAccessKey"], "description": "Mint access keys for another (possibly admin) user." },
+    { "id": "create-login-profile", "actions": ["iam:CreateLoginProfile"], "description": "Set a console password for another user." },
+    { "id": "update-login-profile", "actions": ["iam:UpdateLoginProfile"], "description": "Reset another user's console password." },
+    { "id": "add-user-to-group", "actions": ["iam:AddUserToGroup"], "description": "Join an admin group." },
+    { "id": "update-assume-role-policy", "actions": ["iam:UpdateAssumeRolePolicy"], "description": "Rewrite a privileged role's trust policy to allow yourself." },
+    { "id": "passrole-lambda", "actions": ["iam:PassRole", "lambda:CreateFunction", "lambda:InvokeFunction"], "description": "Run code as any role by passing it to a new Lambda function." },
+    { "id": "passrole-ec2", "actions": ["iam:PassRole", "ec2:RunInstances"], "description": "Launch an instance with any instance profile and use its credentials." },
+    { "id": "passrole-cloudformation", "actions": ["iam:PassRole", "cloudformation:CreateStack"], "description": "Create resources as any role through a CloudFormation stack." },
+    { "id": "passrole-glue", "actions": ["iam:PassRole", "glue:CreateDevEndpoint"], "description": "Run code as any role on a Glue dev endpoint." },
+    { "id": "passrole-ecs", "actions": ["iam:PassRole", "ecs:RegisterTaskDefinition", "ecs:RunTask"], "description": "Run a container as any task role." }
+  ],
+  "probeResources": {
+    "iam:PassRole": "arn:aws:iam::{account}:role/heawood-probe-role",
+    "iam:CreatePolicyVersion": "arn:aws:iam::{account}:policy/heawood-probe-policy",
+    "iam:SetDefaultPolicyVersion": "arn:aws:iam::{account}:policy/heawood-probe-policy",
+    "iam:AttachUserPolicy": "arn:aws:iam::{account}:user/heawood-probe-user",
+    "iam:PutUserPolicy": "arn:aws:iam::{account}:user/heawood-probe-user",
+    "iam:CreateAccessKey": "arn:aws:iam::{account}:user/heawood-probe-user",
+    "iam:CreateLoginProfile": "arn:aws:iam::{account}:user/heawood-probe-user",
+    "iam:UpdateLoginProfile": "arn:aws:iam::{account}:user/heawood-probe-user",
+    "iam:AttachGroupPolicy": "arn:aws:iam::{account}:group/heawood-probe-group",
+    "iam:PutGroupPolicy": "arn:aws:iam::{account}:group/heawood-probe-group",
+    "iam:AddUserToGroup": "arn:aws:iam::{account}:group/heawood-probe-group",
+    "iam:AttachRolePolicy": "arn:aws:iam::{account}:role/heawood-probe-role",
+    "iam:PutRolePolicy": "arn:aws:iam::{account}:role/heawood-probe-role",
+    "iam:UpdateAssumeRolePolicy": "arn:aws:iam::{account}:role/heawood-probe-role",
+    "lambda:CreateFunction": "arn:aws:lambda:us-east-1:{account}:function:heawood-probe-fn",
+    "lambda:InvokeFunction": "arn:aws:lambda:us-east-1:{account}:function:heawood-probe-fn",
+    "ec2:RunInstances": "arn:aws:ec2:us-east-1:{account}:instance/i-0heawoodprobe",
+    "cloudformation:CreateStack": "arn:aws:cloudformation:us-east-1:{account}:stack/heawood-probe-stack/0",
+    "glue:CreateDevEndpoint": "arn:aws:glue:us-east-1:{account}:devEndpoint/heawood-probe",
+    "ecs:RegisterTaskDefinition": "*",
+    "ecs:RunTask": "arn:aws:ecs:us-east-1:{account}:task-definition/heawood-probe:1"
+  },
+  "destructive": [
+    { "action": "s3:DeleteBucket", "resource": "arn:aws:s3:::heawood-probe-bucket" },
+    { "action": "s3:DeleteObject", "resource": "arn:aws:s3:::heawood-probe-bucket/heawood-probe-key" },
+    { "action": "s3:PutBucketPolicy", "resource": "arn:aws:s3:::heawood-probe-bucket" },
+    { "action": "rds:DeleteDBInstance", "resource": "arn:aws:rds:us-east-1:{account}:db:heawood-probe" },
+    { "action": "rds:DeleteDBCluster", "resource": "arn:aws:rds:us-east-1:{account}:cluster:heawood-probe" },
+    { "action": "dynamodb:DeleteTable", "resource": "arn:aws:dynamodb:us-east-1:{account}:table/heawood-probe" },
+    { "action": "ec2:TerminateInstances", "resource": "arn:aws:ec2:us-east-1:{account}:instance/i-0heawoodprobe" },
+    { "action": "ec2:DeleteVolume", "resource": "arn:aws:ec2:us-east-1:{account}:volume/vol-0heawoodprobe" },
+    { "action": "ec2:DeleteSnapshot", "resource": "arn:aws:ec2:us-east-1::snapshot/snap-0heawoodprobe" },
+    { "action": "kms:ScheduleKeyDeletion", "resource": "arn:aws:kms:us-east-1:{account}:key/00000000-heaw-0000-0000-000000000000" },
+    { "action": "lambda:DeleteFunction", "resource": "arn:aws:lambda:us-east-1:{account}:function:heawood-probe-fn" },
+    { "action": "secretsmanager:DeleteSecret", "resource": "arn:aws:secretsmanager:us-east-1:{account}:secret:heawood-probe-AbCdEf" },
+    { "action": "logs:DeleteLogGroup", "resource": "arn:aws:logs:us-east-1:{account}:log-group:heawood-probe" },
+    { "action": "cloudtrail:DeleteTrail", "resource": "arn:aws:cloudtrail:us-east-1:{account}:trail/heawood-probe" },
+    { "action": "cloudtrail:StopLogging", "resource": "arn:aws:cloudtrail:us-east-1:{account}:trail/heawood-probe" },
+    { "action": "backup:DeleteRecoveryPoint", "resource": "arn:aws:backup:us-east-1:{account}:recovery-point:heawood-probe" },
+    { "action": "eks:DeleteCluster", "resource": "arn:aws:eks:us-east-1:{account}:cluster/heawood-probe" }
+  ],
+  "sensitiveRead": [
+    { "action": "s3:GetObject", "resource": "arn:aws:s3:::heawood-probe-bucket/heawood-probe-key" },
+    { "action": "secretsmanager:GetSecretValue", "resource": "arn:aws:secretsmanager:us-east-1:{account}:secret:heawood-probe-AbCdEf" },
+    { "action": "ssm:GetParameter", "resource": "arn:aws:ssm:us-east-1:{account}:parameter/heawood-probe" },
+    { "action": "kms:Decrypt", "resource": "arn:aws:kms:us-east-1:{account}:key/00000000-heaw-0000-0000-000000000000" },
+    { "action": "dynamodb:Scan", "resource": "arn:aws:dynamodb:us-east-1:{account}:table/heawood-probe" },
+    { "action": "rds-db:connect", "resource": "arn:aws:rds-db:us-east-1:{account}:dbuser:db-HEAWOODPROBE/heawood" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "actions": [
+  "s3:GetObject",
+  "S3:GETOBJECT",
+  "s3:DeleteBucket",
+  "iam:PassRole",
+  "iam:PutRolePolicy",
+  "sts:AssumeRole",
+  "kms:Decrypt",
+  "ec2:RunInstances",
+  "dynamodb:Scan"
+ ],
+ "resources": [
+  "*",
+  "arn:aws:s3:::heawood-probe-bucket",
+  "arn:aws:s3:::data/x.csv",
+  "arn:aws:iam::111122223333:role/r1",
+  "arn:aws:iam::111122223333:role/r12",
+  "arn:aws:iam::111122223333:role/heawood-probe-role",
+  "arn:aws:iam::111122223333:user/u1"
+ ]
+}

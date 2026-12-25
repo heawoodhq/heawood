@@ -1,0 +1,564 @@
+{
+  "access": [
+    {
+      "arn": "arn:aws:iam::111122223333:role/r0",
+      "blastRadius": 100,
+      "admin": true,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r1",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r10",
+      "blastRadius": 14,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [
+        "s3:DeleteBucket"
+      ],
+      "sensitiveRead": [
+        "s3:GetObject",
+        "ssm:GetParameter"
+      ],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r11",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r12",
+      "blastRadius": 90,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "put-role-policy",
+        "create-access-key"
+      ],
+      "destructive": [],
+      "sensitiveRead": [
+        "s3:GetObject"
+      ],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r13",
+      "blastRadius": 22,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [
+        "s3:DeleteBucket",
+        "s3:DeleteObject",
+        "s3:PutBucketPolicy"
+      ],
+      "sensitiveRead": [
+        "s3:GetObject"
+      ],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r14",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r15",
+      "blastRadius": 90,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": true,
+      "escalations": [
+        "attach-user-policy",
+        "attach-role-policy",
+        "put-user-policy",
+        "put-role-policy",
+        "update-assume-role-policy"
+      ],
+      "destructive": [
+        "ec2:TerminateInstances",
+        "ec2:DeleteVolume",
+        "ec2:DeleteSnapshot"
+      ],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r2",
+      "blastRadius": 4,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [
+        "kms:Decrypt"
+      ],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r3",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "put-role-policy"
+      ],
+      "destructive": [
+        "s3:DeleteBucket",
+        "s3:DeleteObject",
+        "s3:PutBucketPolicy"
+      ],
+      "sensitiveRead": [
+        "s3:GetObject"
+      ],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r10",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r4",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r5",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r6",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "attach-user-policy",
+        "put-user-policy",
+        "create-access-key",
+        "create-login-profile",
+        "update-login-profile"
+      ],
+      "destructive": [
+        "s3:DeleteBucket"
+      ],
+      "sensitiveRead": [
+        "ssm:GetParameter"
+      ],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r7",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r8",
+      "blastRadius": 90,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "attach-user-policy",
+        "put-role-policy"
+      ],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:role/r9",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u0",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u1",
+      "blastRadius": 90,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "put-role-policy",
+        "passrole-lambda"
+      ],
+      "destructive": [
+        "s3:DeleteBucket",
+        "s3:DeleteObject",
+        "s3:PutBucketPolicy"
+      ],
+      "sensitiveRead": [
+        "s3:GetObject"
+      ],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u2",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "attach-user-policy"
+      ],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": [
+        "group/gone"
+      ]
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u3",
+      "blastRadius": 90,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "put-role-policy",
+        "passrole-ec2"
+      ],
+      "destructive": [
+        "ec2:TerminateInstances",
+        "ec2:DeleteVolume",
+        "ec2:DeleteSnapshot"
+      ],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u4",
+      "blastRadius": 90,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "create-policy-version",
+        "set-default-policy-version",
+        "attach-user-policy",
+        "attach-group-policy",
+        "attach-role-policy",
+        "put-user-policy",
+        "put-group-policy",
+        "put-role-policy",
+        "create-access-key",
+        "create-login-profile",
+        "update-login-profile",
+        "add-user-to-group",
+        "update-assume-role-policy"
+      ],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u5",
+      "blastRadius": 100,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "put-role-policy"
+      ],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r10",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": [
+        "group/gone"
+      ]
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u6",
+      "blastRadius": 90,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [
+        "passrole-ec2"
+      ],
+      "destructive": [
+        "ec2:TerminateInstances",
+        "ec2:DeleteVolume",
+        "ec2:DeleteSnapshot"
+      ],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u7",
+      "blastRadius": 0,
+      "admin": false,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [],
+      "adminVia": "",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u8",
+      "blastRadius": 100,
+      "admin": true,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": []
+    },
+    {
+      "arn": "arn:aws:iam::111122223333:user/u9",
+      "blastRadius": 100,
+      "admin": true,
+      "nearAdmin": false,
+      "serviceLinked": false,
+      "escalations": [],
+      "destructive": [],
+      "sensitiveRead": [],
+      "reachable": [
+        "arn:aws:iam::111122223333:role/r0",
+        "arn:aws:iam::111122223333:role/r1",
+        "arn:aws:iam::111122223333:role/r10",
+        "arn:aws:iam::111122223333:role/r13",
+        "arn:aws:iam::111122223333:role/r14",
+        "arn:aws:iam::111122223333:role/r15",
+        "arn:aws:iam::111122223333:role/r3"
+      ],
+      "adminVia": "arn:aws:iam::111122223333:role/r0",
+      "unresolved": [
+        "group/gone"
+      ]
+    }
+  ],
+  "edges": [
+    "arn:aws:iam::111122223333:role/r0 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:role/r0 \u003E arn:aws:iam::111122223333:role/r13",
+    "arn:aws:iam::111122223333:role/r0 \u003E arn:aws:iam::111122223333:role/r14",
+    "arn:aws:iam::111122223333:role/r0 \u003E arn:aws:iam::111122223333:role/r15",
+    "arn:aws:iam::111122223333:role/r1 \u003E arn:aws:iam::111122223333:role/r0",
+    "arn:aws:iam::111122223333:role/r14 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:role/r14 \u003E arn:aws:iam::111122223333:role/r13",
+    "arn:aws:iam::111122223333:role/r14 \u003E arn:aws:iam::111122223333:role/r15",
+    "arn:aws:iam::111122223333:role/r3 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:role/r3 \u003E arn:aws:iam::111122223333:role/r10",
+    "arn:aws:iam::111122223333:role/r3 \u003E arn:aws:iam::111122223333:role/r13",
+    "arn:aws:iam::111122223333:role/r3 \u003E arn:aws:iam::111122223333:role/r14",
+    "arn:aws:iam::111122223333:role/r3 \u003E arn:aws:iam::111122223333:role/r15",
+    "arn:aws:iam::111122223333:role/r6 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:role/r6 \u003E arn:aws:iam::111122223333:role/r13",
+    "arn:aws:iam::111122223333:role/r6 \u003E arn:aws:iam::111122223333:role/r14",
+    "arn:aws:iam::111122223333:role/r6 \u003E arn:aws:iam::111122223333:role/r15",
+    "arn:aws:iam::111122223333:user/u0 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:user/u2 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:user/u2 \u003E arn:aws:iam::111122223333:role/r13",
+    "arn:aws:iam::111122223333:user/u2 \u003E arn:aws:iam::111122223333:role/r14",
+    "arn:aws:iam::111122223333:user/u2 \u003E arn:aws:iam::111122223333:role/r15",
+    "arn:aws:iam::111122223333:user/u5 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:user/u5 \u003E arn:aws:iam::111122223333:role/r10",
+    "arn:aws:iam::111122223333:user/u5 \u003E arn:aws:iam::111122223333:role/r13",
+    "arn:aws:iam::111122223333:user/u5 \u003E arn:aws:iam::111122223333:role/r14",
+    "arn:aws:iam::111122223333:user/u5 \u003E arn:aws:iam::111122223333:role/r15",
+    "arn:aws:iam::111122223333:user/u8 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:user/u8 \u003E arn:aws:iam::111122223333:role/r13",
+    "arn:aws:iam::111122223333:user/u8 \u003E arn:aws:iam::111122223333:role/r14",
+    "arn:aws:iam::111122223333:user/u8 \u003E arn:aws:iam::111122223333:role/r15",
+    "arn:aws:iam::111122223333:user/u9 \u003E arn:aws:iam::111122223333:role/r1",
+    "arn:aws:iam::111122223333:user/u9 \u003E arn:aws:iam::111122223333:role/r13",
+    "arn:aws:iam::111122223333:user/u9 \u003E arn:aws:iam::111122223333:role/r14",
+    "arn:aws:iam::111122223333:user/u9 \u003E arn:aws:iam::111122223333:role/r15",
+    "arn:aws:iam::111122223333:user/u9 \u003E arn:aws:iam::111122223333:role/r3"
+  ],
+  "decisions": [
+    "arn:aws:iam::111122223333:role/r0 A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A2,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A2,A2,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1",
+    "arn:aws:iam::111122223333:role/r1 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r10 I0,A1,A1,I0,I0,I0,I0,I0,A1,A1,I0,I0,I0,I0,I0,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r11 I0,A1,I0,A1,A1,A1,I0,I0,A1,I0,A1,A1,A1,I0,I0,I0,I0,I0,I0,C1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r12 A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r13 I0,A2,A1,A1,A1,A1,A1,I0,A2,A1,A1,A1,A1,A1,I0,A1,A1,I0,I0,C1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,C1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r14 I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,C1,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,C1,I0,I0,I0,A1,A1,A1,I0",
+    "arn:aws:iam::111122223333:role/r15 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,A1,A1,A2,A2,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r2 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,C1,C1,C1,C1,C1,C1,C1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r3 I0,A1,A1,I0,I0,I0,A1,I0,A1,A1,I0,I0,I0,A1,I0,A1,A1,I0,I0,I0,A1,I0,I0,A1,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r4 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r5 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r6 I0,I0,I0,A1,A1,A1,A1,I0,I0,I0,A1,A1,A1,A1,I0,A1,I0,A1,A1,A1,A2,I0,I0,I0,A1,A1,A1,A1,I0,A1,A1,A1,A1,I0,A1,I0,A1,A1,A1,A1,A1,A1,I0,I0,I0,A1,A1,A1,A1,I0,I0,I0,A2,A2,A1,A2,I0,I0,I0,A1,A1,A1,A1",
+    "arn:aws:iam::111122223333:role/r7 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r8 I0,I0,A1,I0,I0,I0,I0,I0,I0,A1,I0,I0,I0,I0,C1,I0,A2,C1,C1,C1,C1,I0,I0,A1,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,I0,I0,I0,A2,I0,I0,I0,A1,I0,I0,A1,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,I0,I0,I0,A1,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:role/r9 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/u0 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/u1 I0,A1,A1,A1,A1,A1,A1,I0,A1,A1,A1,A1,A1,A1,I0,A1,A1,A1,A1,A1,A1,A1,A1,A2,A2,A2,A2,A1,I0,I0,I0,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,A1,I0,I0,I0,A1,A1,A1,I0,E1,E1,E1,E1,E1,E1,E1,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/u2 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/u3 I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,A1,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/u4 I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,I0,A1,A1,A1,A2,A2,A2,A1,A2,A2,A2,A3,A3,A4,A4,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,E1,E1,E1,E1,E1,E1,E1,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/u5 I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,C1,I0,I0,A1,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,C1,I0,I0,I0,A1,A1,A1,I0",
+    "arn:aws:iam::111122223333:user/u6 I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,I0,A1,A1,A1,A1,A1,A1,A1,I0,I0,I0,I0,I0,I0,I0",
+    "arn:aws:iam::111122223333:user/u7 E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1,E1",
+    "arn:aws:iam::111122223333:user/u8 A1,A2,A2,A1,A1,A1,A1,A1,A2,A2,A1,A1,A1,A1,A1,A4,A3,A1,A1,A1,A1,A1,A2,A2,A1,A1,A1,A1,A1,A3,A3,A1,A1,A1,A2,A1,A2,A2,A2,A2,A1,A1,A1,A2,A2,A2,A2,A2,A1,E1,E1,E1,E1,E1,E1,E1,A1,A2,A2,A1,A1,A1,A1",
+    "arn:aws:iam::111122223333:user/u9 A1,A1,A1,A2,A2,A2,A1,A1,A1,A1,A2,A2,A2,A1,A1,A2,A2,A2,A2,E1,A1,A1,A1,A1,A2,A2,A2,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A1,A2,A3,A3,A2,A2,A2,A2,A1,A1,A1,A1,A1,A1,A1"
+  ]
+}

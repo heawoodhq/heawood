@@ -17,7 +17,7 @@ Heawood has no service of its own and no telemetry.
 | When | What is sent, and to whom |
 |---|---|
 | `sync` | Calls to the AWS APIs, with your credentials. They only describe, list and get configuration |
-| `audit`, `diff` | Nothing |
+| `audit`, `diff`, `dashboard` | Nothing |
 | `hook`, `mcp` | Nothing by Heawood. But the agent that asked sends the answer to its model: resource names, the path, the finding and the advice |
 | `diff` or the hook on a saved Terraform plan | `terraform show` runs your providers, as `terraform apply` would |
 
@@ -42,6 +42,19 @@ heawood audit --json --fail-on critical
 ```
 
 `audit` works offline, from the snapshot.
+
+To read the results in a browser, or to share them:
+
+```bash
+heawood dashboard                  # http://127.0.0.1:7676, this machine only
+heawood audit --html report.html   # one file that fetches nothing
+```
+
+The dashboard has no sign-in, so it listens on `127.0.0.1` only. The report file
+describes your account: share it as you would the snapshot.
+
+Heawood keeps one snapshot: each `sync` replaces the last, and no history of
+findings is stored.
 
 ## Check a change before you make it
 

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{.Policy}}">
+<title>Heawood · {{.Account}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cstyle%3E.p%7Bfill:%231A212B%7D@media (prefers-color-scheme:dark)%7B.p%7Bfill:%23EEF1F4%7D%7D%3C/style%3E%3Crect class='p' x='6' y='6' width='88' height='88' rx='22'/%3E%3Crect x='35' y='35' width='30' height='30' rx='3' fill='%23E5484D' transform='rotate(45 50 50)'/%3E%3C/svg%3E">
+<style>
+/* The Command design tokens, as on the Heawood console. */
+:root { color-scheme: light dark;
+  --bg:oklch(0.972 0.004 250); --panel:oklch(0.997 0.002 250); --raise:oklch(0.95 0.005 250); --line:oklch(0.9 0.006 250); --strong:oklch(0.83 0.008 250);
+  --ink:oklch(0.22 0.015 250); --dim:oklch(0.43 0.015 250); --brand:oklch(0.52 0.11 220); --soft:oklch(0.94 0.03 215);
+  --critical:oklch(0.56 0.19 25); --high:oklch(0.62 0.15 55); --medium:oklch(0.68 0.13 85); --low:oklch(0.58 0.1 160); --info:oklch(0.56 0.012 250); }
+@media (prefers-color-scheme: dark) { :root {
+  --bg:oklch(0.16 0.012 250); --panel:oklch(0.2 0.012 250); --raise:oklch(0.24 0.013 250); --line:oklch(0.29 0.012 250); --strong:oklch(0.36 0.012 250);
+  --ink:oklch(0.95 0.005 250); --dim:oklch(0.72 0.012 250); --brand:oklch(0.74 0.12 210); --soft:oklch(0.3 0.05 215);
+  --critical:oklch(0.66 0.18 25); --high:oklch(0.74 0.15 60); --medium:oklch(0.82 0.13 95); --low:oklch(0.72 0.1 160); --info:oklch(0.58 0.012 250); } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+main { padding:8px clamp(16px,4vw,48px) 48px; }
+code, pre, .mono { font-family:"IBM Plex Mono", ui-monospace, Menlo, monospace; font-size:12.5px; }
+.top { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px clamp(16px,4vw,48px); background:var(--panel); border-bottom:1px solid var(--line); }
+.plate { fill:var(--ink); } .diamond { fill:#E5484D; }
+h1 { font-size:18px; margin:0; letter-spacing:-.01em; }
+.top .dim { margin-left:auto; }
+h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin:28px 0 8px; }
+.dim { color:var(--dim); }
+.panel, article { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:0 0 10px; }
+button { font:inherit; color:inherit; cursor:pointer; background:var(--panel); border:1px solid var(--strong); border-radius:6px; padding:3px 10px; }
+button[hidden], [hidden] { display:none !important; }
+:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.filters { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 0; }
+.filters input { position:absolute; opacity:0; }
+.filters label, .fact { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 18px; min-width:112px; }
+.filters label { cursor:pointer; border-top:3px solid currentColor; }
+.filters b, .fact b { display:block; font-size:26px; line-height:1.2; }
+.filters span, .fact span { color:var(--dim); }
+.fact { border-top-width:3px; }
+.filters input:checked + label { background:var(--raise); border-color:currentColor; }
+.filters input:focus-visible + label { outline:2px solid var(--brand); outline-offset:2px; }
+.critical { --c:var(--critical); } .high { --c:var(--high); } .medium { --c:var(--medium); } .low { --c:var(--low); } .info { --c:var(--info); }
+.filters label.critical, .filters label.high, .filters label.medium, .filters label.low, .filters label.info { color:var(--c); }
+.filters label.all { color:var(--brand); } .filters label b { color:var(--ink); }
+{{range .Counts}}body:has(#f-{{.Severity}}:checked) article:not([data-severity="{{.Severity}}"]) { display:none; }
+{{end}}
+.bar { display:grid; grid-template-columns:150px 1fr 32px; gap:10px; align-items:center; width:100%; border:0; background:none; padding:4px 6px; text-align:left; }
+.bar:hover, .bar[aria-pressed="true"] { background:var(--raise); }
+.track { display:flex; gap:2px; height:14px; }
+.seg { background:var(--c); min-width:3px; } .seg:last-child { border-radius:0 4px 4px 0; }
+.tools { display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+svg.graph { display:block; width:100%; max-height:70vh; touch-action:none; cursor:grab; user-select:none; }
+.node { cursor:pointer; }
+.node rect.box { fill:var(--raise); stroke:var(--strong); }
+.node rect.sev { fill:var(--c, transparent); }
+.node text { fill:var(--ink); font-size:12.5px; }
+.node text.kind { fill:var(--dim); font-size:10px; text-transform:uppercase; letter-spacing:.06em; }
+.node:hover rect.box, .node:focus-visible rect.box { stroke:var(--brand); stroke-width:2; }
+.node.internet rect.box { fill:var(--soft); stroke:var(--brand); }
+.edge path { fill:none; stroke:var(--strong); stroke-width:1.5; }
+.edge text { fill:var(--dim); font-size:10.5px; text-anchor:middle; paint-order:stroke; stroke:var(--panel); stroke-width:4px; opacity:0; }
+.edge:hover text, .edge.lit text { opacity:1; }
+.edge:hover path, .edge.lit path { stroke:var(--brand); stroke-width:2.5; }
+.focused .node:not(.lit), .focused .edge:not(.lit) { opacity:.22; }
+#selection { display:flex; gap:10px; align-items:center; background:var(--soft); border-radius:6px; padding:6px 12px; margin-bottom:10px; overflow-wrap:anywhere; }
+article { border-left:3px solid var(--c); }
+article.off { display:none; }
+article header { display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; }
+article .locate { margin-left:auto; font-size:12px; }
+.tag { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--c); border:1px solid currentColor; border-radius:4px; padding:0 6px; }
+article h3 { font-size:15px; margin:0; }
+article p { margin:6px 0; }
+ul.tree, ul.tree ul { list-style:none; margin:0; padding:0; }
+ul.tree ul { margin-left:7px; padding-left:16px; border-left:1px solid var(--line); }
+.verb { color:var(--dim); }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:8px 10px; overflow-x:auto; margin:6px 0 0; }
+.wrap { overflow-wrap:anywhere; }
+summary { cursor:pointer; }
+@media (max-width:560px) { .bar { grid-template-columns:110px 1fr 28px; } }
+</style>
+</head>
+<body>
+<header class="top">
+<svg viewBox="0 0 100 100" width="32" height="32" aria-hidden="true"><rect class="plate" x="6" y="6" width="88" height="88" rx="22"/><rect class="diamond" x="35" y="35" width="30" height="30" rx="3" transform="rotate(45 50 50)"/></svg>
+<h1>Heawood</h1>
+<div class="dim">{{.Cloud}} account <span class="mono">{{.Account}}</span> · read {{.Read}}</div>
+</header>
+<main>
+
+{{if .Limitations}}
+<details class="panel" style="margin-top:12px">
+<summary>{{len .Limitations}} things could not be read, so this may be incomplete.</summary>
+<ul class="wrap">{{range .Limitations}}<li>{{clean .}}</li>{{end}}</ul>
+</details>
+{{end}}
+
+<div class="filters" role="radiogroup" aria-label="Show findings">
+<input type="radio" name="severity" id="f-all" checked><label for="f-all" class="all"><b>{{len .Findings}}</b><span>findings</span></label>
+{{range .Counts}}<input type="radio" name="severity" id="f-{{.Severity}}"><label for="f-{{.Severity}}" class="{{.Severity}}"><b>{{.N}}</b><span>{{.Severity}}</span></label>
+{{end}}<div class="fact"><b>{{.Resources}}</b><span>resources</span></div>
+<div class="fact"><b>{{len .Agents}}</b><span>agents</span></div>
+</div>
+
+{{if .Areas}}
+<h2>Findings by area</h2>
+<div class="panel">
+{{range .Areas}}<button type="button" class="bar" data-area="{{.Name}}" aria-pressed="false" title="{{.Name}}:{{range .Segments}} {{.N}} {{.Severity}}{{end}}">
+<span>{{.Name}}</span><span class="track" style="width:{{.Percent}}%">{{range .Segments}}<span class="seg {{.Severity}}" style="flex:{{.N}}"></span>{{end}}</span><span class="mono">{{.Total}}</span>
+</button>
+{{end}}</div>
+{{end}}
+
+{{with .Drawing}}
+<section>
+<h2>Attack graph</h2>
+<div class="panel">
+<div class="tools"><button type="button" data-zoom="in" hidden>Zoom in</button><button type="button" data-zoom="out" hidden>Zoom out</button><button type="button" data-zoom="reset" hidden>Fit</button><span class="dim">Click a resource to follow its paths. Drag to move.</span></div>
+<svg id="graph" class="graph" viewBox="0 0 {{.Width}} {{.Height}}" style="height:{{.Height}}px" role="group" aria-label="Attack graph">
+{{range .Edges}}<g class="edge" data-from="{{.From}}" data-to="{{.To}}"><title>{{.Verb}}</title><path d="{{.Curve}}"/><text x="{{.LabelX}}" y="{{.LabelY}}">{{.Verb}}</text></g>
+{{end}}{{range .Nodes}}<g class="node {{.Severity}}{{if eq .Kind "internet"}} internet{{end}}" data-id="{{.ID}}" data-name="{{.Name}}" tabindex="0" role="button" aria-label="{{.Name}}, {{.Kind}}{{with .Severity}}, {{.}} finding{{end}}" transform="translate({{.X}},{{.Y}})"><title>{{.Name}} ({{.Kind}}){{with .Severity}}: {{.}}{{end}}</title><rect class="box" width="208" height="46" rx="8"/><rect class="sev" x="6" y="8" width="4" height="30" rx="2"/><text class="kind" x="18" y="18">{{.Kind}}{{with .Severity}} · {{.}}{{end}}</text><text x="18" y="35">{{.Short}}</text></g>
+{{end}}</svg>
+</div>
+</section>
+{{end}}
+
+{{if .Agents}}
+<h2>What each agent can reach</h2>
+{{range .Agents}}<div class="panel wrap"><ul class="tree"><li><strong>{{label .Node}}</strong>{{template "branches" .Children}}</li></ul></div>
+{{end}}
+{{end}}
+
+<h2>Findings</h2>
+<div id="selection" hidden><span></span><button type="button">Show all</button></div>
+{{range .Findings}}
+<article class="wrap {{.Severity}}" data-severity="{{.Severity}}" data-area="{{area .Rule}}" data-nodes="{{ids .}}">
+<header><span class="tag">{{.Severity}}</span><h3>{{.Title}}</h3><span class="mono dim">{{.Rule}}</span>{{if .Path}}<button type="button" class="locate" hidden>Show in graph</button>{{end}}</header>
+<div class="mono">{{clean .Name}}</div>
+{{with .Detail}}<p>{{clean .}}</p>{{end}}
+{{with .Path}}<ul class="tree">{{range $i, $s := steps .}}<li style="padding-left:calc({{$i}} * 18px)">{{if $s.Verb}}<span class="verb">└ {{$s.Verb}} →</span> {{end}}{{$s.Label}}</li>{{end}}</ul>{{end}}
+<p><strong>Fix:</strong> {{clean .Fix.Summary}}</p>
+{{with .Fix.Commands}}<pre>{{range .}}{{clean .}}
+{{end}}</pre>{{end}}
+</article>
+{{else}}
+<div class="panel">No findings.</div>
+{{end}}
+</main>
+<script>{{.Script}}</script>
+</body>
+</html>
+{{define "branches"}}{{with .}}<ul>{{range .}}<li><span class="verb">{{.Verbs}}</span> {{label .Node}}{{with .Node.Props.tools}}: <span class="mono">{{clean .}}</span>{{end}}{{template "branches" .Children}}</li>{{end}}</ul>{{end}}{{end}}

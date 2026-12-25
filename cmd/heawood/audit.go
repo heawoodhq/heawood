@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -29,7 +30,7 @@ type report struct {
 }
 
 func newAuditCmd() *cobra.Command {
-	var db, failOn string
+	var db, failOn, htmlFile string
 	var agents, asJSON bool
 	cmd := &cobra.Command{
 		Use:   "audit",
@@ -39,6 +40,16 @@ func newAuditCmd() *cobra.Command {
 			threshold, err := severity(failOn)
 			if err != nil {
 				return err
+			}
+			if htmlFile != "" {
+				page, err := htmlReport(cmd.Context(), db)
+				if err != nil {
+					return err
+				}
+				// It describes the account, as the snapshot does.
+				if err := os.WriteFile(htmlFile, page, 0o600); err != nil {
+					return err
+				}
 			}
 			s, err := loadSnapshot(cmd.Context(), db)
 			if err != nil {
@@ -80,6 +91,7 @@ func newAuditCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&agents, "agents", false, "show what each agent can reach, and agent findings only")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print JSON")
 	cmd.Flags().StringVar(&failOn, "fail-on", "", "exit with status 1 on a finding this bad or worse: low, medium, high or critical")
+	cmd.Flags().StringVar(&htmlFile, "html", "", "also write the whole report to this file as a web page")
 	return cmd
 }
 

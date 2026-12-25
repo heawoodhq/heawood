@@ -1,0 +1,7 @@
+/heawood
+/dist/
+*.db
+.env
+.DS_Store
+tfplan*
+*.tfstate*

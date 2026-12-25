@@ -181,6 +181,13 @@ CGO_ENABLED=0 go build ./cmd/heawood
 go test ./...
 ```
 
+Before you commit, turn on the git hooks. They stop a commit or a push that holds a secret, a real AWS account ID or
+details of your machine:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Licence
 
 Apache 2.0. See [LICENSE](LICENSE).

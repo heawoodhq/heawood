@@ -1,0 +1,143 @@
+#!/usr/bin/env perl
+# Looks for secrets, real AWS account IDs and details of this machine.
+#
+#   scripts/leak-scan --staged   what the next commit would add
+#   scripts/leak-scan --push     what a push would send (reads pre-push input)
+#   scripts/leak-scan --all      every file and message in the history
+#
+# Exits with 1 if it finds something, and 2 if it couldn't scan.
+# To accept a line that is safe, put "leak-scan:allow" on it.
+use strict;
+use warnings;
+use IPC::Open2;
+
+my $mode = shift // '';
+die_usage() unless $mode =~ /^--(staged|push|all)$/;
+
+# Account IDs that stand for nobody: examples and test data. Add others here.
+my %placeholder = map { $_ => 1 } qw(
+  000000000000 123456789012 111122223333 444455556666 999988887777
+);
+
+my @rules = (
+    [ 'AWS access key ID', qr/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/ ],
+    [ 'AWS secret or session key', qr{(?i:aws_?(?:secret_?access_?key|session_?token)|secretaccesskey|sessiontoken)["']?\s*[:=]\s*["']?[A-Za-z0-9/+=]{40,}} ],
+    [ 'private key', qr/-----BEGIN [A-Z ]*PRIVATE KEY/ ],
+    [ 'GitHub token', qr/\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,})/ ],
+    [ 'API key', qr/\b(?:sk-[A-Za-z0-9_-]{24,}|xox[abprs]-[\w-]{10,}|AIza[\w-]{35}|lin_api_\w{20,}|npm_[A-Za-z0-9]{36})/ ],
+    [ 'JSON web token', qr/\beyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]+/ ],
+    [ 'password in a URL', qr{://[^/\s:@"'<>\$\{]+:[^/\s@"'<>\$\{]{6,}@} ],
+    [ 'home folder', qr{/Users/[A-Za-z][\w.-]*/|/home/(?!runner/)[A-Za-z][\w.-]*/(?=[\w.-]+/)} ],
+);
+
+# Details of this machine are read when the scan runs, and never stored.
+push @rules, [ 'your home folder', qr/\Q$ENV{HOME}\E/ ] if length( $ENV{HOME} // '' ) > 5;
+chomp( my $email = `git config user.email` // '' );
+push @rules, [ 'your email address', qr/\Q$email\E/i ] if $email =~ /@/ && $email !~ /noreply/;
+my %mine;
+if ( open my $c, '<', $ENV{AWS_CONFIG_FILE} // ( ( $ENV{HOME} // '' ) . '/.aws/config' ) ) {
+    while (<$c>) { $mine{$1} = 1 while /\b(\d{12})\b/g }
+}
+
+my $secret_file = qr{(?:^|/)(?:\.env(?:\.(?!example$|sample$)[\w.-]+)?|\.aws/.*|id_(?:rsa|ed25519|ecdsa)|[^/]+\.(?:pem|p12|pfx|key|tfstate|tfstate\.backup|tfvars|db|db-wal|db-shm))$};
+
+my $found = 0;
+
+sub report {
+    my ( $where, $what, $text ) = @_;
+    $found++;
+    # The terminal may be shared or logged, so show only the start.
+    $text = length $text > 6 ? substr( $text, 0, 4 ) . '…' : '…';
+    print STDERR "  $where: $what ($text)\n";
+}
+
+sub scan_text {
+    my ( $where, $text ) = @_;
+    my $n = 0;
+    for my $line ( split /\n/, $text ) {
+        $n++;
+        next if index( $line, 'leak-scan:allow' ) >= 0;
+        for my $r (@rules) {
+            report( "$where:$n", $r->[0], $& ) if $line =~ $r->[1];
+        }
+        while ( $line =~ /(?<![0-9A-Za-z.])(\d{12})(?![0-9A-Za-z.])/g ) {
+            my ( $id, $before ) = ( $1, substr( $line, 0, $-[1] ) );
+            next if $placeholder{$id} || $id =~ /^(\d)\1{11}$/;
+            if ( $mine{$id} ) { report( "$where:$n", 'an AWS account ID from your AWS config', $id ) }
+            elsif ( $before =~ /arn:aws[\w-]*:[\w-]*:[\w-]*:$|account[\w ]*["']?\s*[:=]\s*["']?$/i ) {
+                report( "$where:$n", 'AWS account ID', $id );
+            }
+        }
+    }
+}
+
+sub scan_name { report( $_[0], 'a kind of file that holds secrets or account data', '' ) if $_[0] =~ $secret_file }
+
+sub git {
+    open my $p, '-|', 'git', @_ or fail("can't run git");
+    local $/;
+    my $out = <$p>;
+    close $p or fail("git $_[0] failed");
+    return $out // '';
+}
+
+sub fail { print STDERR "leak-scan: $_[0]\n"; exit 2 }
+sub die_usage { fail('use --staged, --push or --all') }
+
+# Scans every file version and message in the commits that these arguments select.
+sub scan_commits {
+    my @range = @_;
+    my ( @blobs, %path );
+    for ( split /\n/, git( 'rev-list', '--objects', @range ) ) {
+        my ( $id, $path ) = split / /, $_, 2;
+        next unless defined $path && length $path;
+        push @blobs, $id;
+        $path{$id} = $path;
+    }
+    if (@blobs) {
+        my $pid = open2( my $out, my $in, 'git', 'cat-file', '--batch' );
+        for my $id (@blobs) {
+            print $in "$id\n";
+            $in->flush;
+            my $head = <$out> // fail('git cat-file stopped');
+            my ( undef, $type, $size ) = split ' ', $head;
+            fail("can't read $id") unless defined $size;
+            read( $out, my $body, $size ) == $size or fail("can't read $id");
+            read( $out, my $newline, 1 );
+            next if $type ne 'blob';
+            scan_name( $path{$id} );
+            scan_text( $path{$id}, $body );
+        }
+        close $in;
+        waitpid $pid, 0;
+    }
+    for my $m ( split /\0/, git( 'log', '-z', '--format=%h%n%B', @range ) ) {
+        my ( $id, $text ) = split /\n/, $m, 2;
+        scan_text( "message of commit $id", $text // '' );
+    }
+}
+
+if ( $mode eq '--staged' ) {
+    for my $f ( split /\0/, git(qw(diff --cached --name-only -z --no-renames --diff-filter=ACMT)) ) {
+        scan_name($f);
+        next if git( 'ls-files', '-s', '--', ":(literal)$f" ) =~ /^160000/;
+        scan_text( $f, git( 'show', ":$f" ) );
+    }
+}
+elsif ( $mode eq '--push' ) {
+    while (<STDIN>) {
+        my ( $ref, $new ) = split;
+        next if !$new || $new =~ /^0+$/;    # a branch being deleted
+        scan_commits( $new, '--not', '--remotes' );
+    }
+}
+else { scan_commits('--all') }
+
+if ($found) {
+    print STDERR "\nleak-scan: $found to look at. ";
+    print STDERR $mode eq '--push'
+      ? "Nothing was pushed. Take it out of the commit that added it, since a later commit that deletes it still sends it.\n"
+      : "Remove it, or mark a safe line with leak-scan:allow.\n";
+    print STDERR "If it is a real secret, replace it too.\n";
+    exit 1;
+}

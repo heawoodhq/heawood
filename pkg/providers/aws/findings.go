@@ -116,7 +116,7 @@ func (f *found) exposedRole(p graph.Path, runsAs graph.Edge, imdsv1 map[graph.No
 			to = extend(to, e, data[0].Nodes[i+1])
 		}
 		f.add("HW-EXP-012", rules.High, target.ID, "Internet-exposed workload can read data",
-			fmt.Sprintf("Runs as %s, which can read %d data stores.", role.Name, len(data)), detach, command).Path = &to
+			fmt.Sprintf("Runs as %s, which can read %s.", role.Name, plural(len(data), "data store")), detach, command).Path = &to
 	}
 	if i, ok := imdsv1[target.ID]; ok && (powerful || len(data) > 0) {
 		f.add("HW-EXP-011", rules.Critical, target.ID, "Credential-theft path from the internet",
@@ -317,4 +317,11 @@ func (f *found) agents() {
 				"aws iam list-attached-role-policies --role-name "+last(r.RoleARN))
 		}
 	}
+}
+
+func plural(n int, noun string) string {
+	if n != 1 {
+		noun += "s"
+	}
+	return fmt.Sprintf("%d %s", n, noun)
 }

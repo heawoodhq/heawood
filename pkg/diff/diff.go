@@ -28,6 +28,9 @@ func Compare(before, after provider.Analysis) Result {
 	r := Result{Findings: []rules.Finding{}, Paths: []graph.Path{}}
 	for _, f := range after.Findings {
 		if !had[f.Key()] {
+			// The commands that fix a finding act on things that exist, and
+			// these don't yet: the fix is to change what is proposed.
+			f.Fix.Commands = nil
 			r.Findings = append(r.Findings, f)
 		}
 	}

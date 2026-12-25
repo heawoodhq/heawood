@@ -34,6 +34,7 @@ heawood audit --json --fail-on critical
 ```bash
 terraform plan -out tfplan && terraform show -json tfplan > tfplan.json
 heawood diff --plan tfplan.json   # only what the plan would newly open
+heawood diff -- aws ec2 authorize-security-group-ingress --group-id sg-0123 --port 22 --cidr 0.0.0.0/0
 ```
 
 ## Build

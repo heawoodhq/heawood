@@ -32,26 +32,31 @@ func newDiffCmd() *cobra.Command {
 	var db, plan, failOn string
 	var asJSON bool
 	cmd := &cobra.Command{
-		Use:   "diff --plan tfplan.json",
-		Short: "Show what a Terraform plan would newly expose",
-		Long: "Show what a Terraform plan would newly expose. Make the JSON with\n" +
+		Use:   "diff --plan tfplan.json | diff -- aws ...",
+		Short: "Show what a change would newly expose",
+		Long: "Show what a Terraform plan or an AWS command would newly expose.\n" +
+			"Nothing is run. Make the plan's JSON with\n" +
 			"  terraform plan -out tfplan && terraform show -json tfplan > tfplan.json\n" +
 			"It exits with status 1 if the plan adds a finding at or above --fail-on.",
-		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		RunE: func(cmd *cobra.Command, args []string) error {
 			threshold, err := severity(failOn)
 			if err != nil {
 				return err
 			}
-			data, err := os.ReadFile(plan)
-			if err != nil {
-				return err
+			change := provider.Change{Command: args, ReadFile: os.ReadFile}
+			switch {
+			case (plan == "") == (len(args) == 0):
+				return errors.New("give either --plan or a command after --")
+			case plan != "":
+				if change.TerraformPlan, err = os.ReadFile(plan); err != nil {
+					return err
+				}
 			}
 			s, err := loadSnapshot(cmd.Context(), db)
 			if err != nil {
 				return err
 			}
-			result, unchecked, err := preview(s, provider.Change{TerraformPlan: data})
+			result, unchecked, err := preview(s, change)
 			if err != nil {
 				return err
 			}
@@ -77,7 +82,6 @@ func newDiffCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&plan, "plan", "", "plan as JSON, from terraform show -json")
-	_ = cmd.MarkFlagRequired("plan")
 	cmd.Flags().StringVar(&db, "db", "", "snapshot file (default ~/.heawood/state.db)")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print JSON")
 	cmd.Flags().StringVar(&failOn, "fail-on", "critical", "exit with status 1 on a new finding this bad or worse")

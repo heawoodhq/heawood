@@ -49,6 +49,9 @@ type Change struct {
 	TerraformPlan []byte
 	// Command is a cloud command line, split into arguments.
 	Command []string
+	// ReadFile reads a file a command refers to, such as a policy document.
+	// Without it, what such a command does can't be checked.
+	ReadFile func(path string) ([]byte, error)
 }
 
 // Preview is an account before and after a change.

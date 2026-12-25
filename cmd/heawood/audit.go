@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"slices"
 	"strings"
@@ -41,6 +40,8 @@ func newAuditCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			done := working(cmd.ErrOrStderr(), "Working out what can reach what")
+			defer func() { done() }()
 			if htmlFile != "" {
 				page, err := htmlReport(cmd.Context(), db)
 				if err != nil {
@@ -55,6 +56,8 @@ func newAuditCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			done()
+			done = func() {}
 			findings := s.analysis.Findings
 			r := report{
 				Cloud: string(s.meta.Provider), Account: s.meta.Account, TakenAt: s.meta.TakenAt,
@@ -79,7 +82,7 @@ func newAuditCmd() *cobra.Command {
 					return err
 				}
 			} else {
-				printReport(cmd.OutOrStdout(), s.analysis.Graph, r, agents)
+				printReport(newScreen(cmd.OutOrStdout()), s.analysis.Graph, r, agents)
 			}
 			if failOn != "" && slices.ContainsFunc(r.Findings, func(f rules.Finding) bool { return f.Severity >= threshold }) {
 				return errFound
@@ -104,18 +107,23 @@ func severity(name string) (rules.Severity, error) {
 	return 0, fmt.Errorf("unknown severity %q", name)
 }
 
-func printReport(w io.Writer, g *graph.Graph, r report, agents bool) {
+func printReport(w screen, g *graph.Graph, r report, agents bool) {
+	title := "Audit"
+	if agents {
+		title = "What each agent can reach"
+	}
+	w.title(title)
 	fmt.Fprintf(w, "%s account %s, read %s\n", r.Cloud, r.Account, r.TakenAt.Local().Format("2006-01-02 15:04"))
 	if n := len(r.Limitations); n > 0 {
-		fmt.Fprintf(w, "%d things could not be read, so this may be incomplete.\n", n)
+		fmt.Fprintf(w, "%s%s\n", w.mark("!", w.Warn), render.Paint(w.Warn, fmt.Sprintf("%d things could not be read, so this may be incomplete.", n)))
 	}
 	fmt.Fprintln(w)
 	if agents {
 		if len(r.AgentPaths) == 0 {
 			fmt.Fprint(w, "No agent reaches a tool or data store.\n\n")
 		}
-		render.Tree(w, g, r.AgentPaths)
+		render.Tree(w, w.Style, g, r.AgentPaths)
 	}
-	render.Findings(w, r.Findings)
-	fmt.Fprintln(w, render.Summary(r.Findings))
+	render.Findings(w, w.Style, r.Findings)
+	fmt.Fprintln(w, render.Summary(w.Style, r.Findings))
 }

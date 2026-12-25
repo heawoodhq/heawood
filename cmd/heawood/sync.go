@@ -12,6 +12,7 @@ import (
 	"github.com/heawoodhq/heawood/pkg/cloud"
 	"github.com/heawoodhq/heawood/pkg/provider"
 	"github.com/heawoodhq/heawood/pkg/providers/aws"
+	"github.com/heawoodhq/heawood/pkg/render"
 	"github.com/heawoodhq/heawood/pkg/store"
 	"github.com/spf13/cobra"
 )
@@ -50,7 +51,7 @@ func newSyncCmd(open opener) *cobra.Command {
 			"Secret values and object contents are never read, and nothing is sent anywhere else.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			out := cmd.OutOrStdout()
+			out := newScreen(cmd.OutOrStdout())
 			// Ctrl-C ends the reading, so that the terminal is left as it was.
 			// A second one stops at once.
 			ctx, release := signal.NotifyContext(cmd.Context(), os.Interrupt)
@@ -88,11 +89,11 @@ func newSyncCmd(open opener) *cobra.Command {
 				return err
 			}
 
-			fmt.Fprintf(out, "Synced %s account %s in %s: %d resources, %d links.\n",
-				p.Cloud(), result.Account, took.Round(time.Second/10), result.Graph.NodeCount(), result.Graph.EdgeCount())
+			fmt.Fprintf(out, "%sSynced %s account %s in %s: %d resources, %d links.\n",
+				out.mark("✓", out.Good), p.Cloud(), result.Account, took.Round(time.Second/10), result.Graph.NodeCount(), result.Graph.EdgeCount())
 			fmt.Fprintf(out, "Saved to %s\n", path)
 			if len(meta.Limitations) > 0 {
-				fmt.Fprintf(out, "\nCould not read %d things, so results may be incomplete:\n", len(meta.Limitations))
+				fmt.Fprintf(out, "\n%s%s\n", out.mark("!", out.Warn), render.Paint(out.Warn, fmt.Sprintf("Could not read %d things, so results may be incomplete:", len(meta.Limitations))))
 				for _, l := range meta.Limitations {
 					fmt.Fprintf(out, "  %s\n", l)
 				}

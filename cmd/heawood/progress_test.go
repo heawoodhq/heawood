@@ -15,9 +15,9 @@ import (
 
 var escape = regexp.MustCompile("^\x1b\\[([?0-9;]*)([A-Za-z])")
 
-// screen shows what a terminal would after some output. It knows only the
+// emulate shows what a terminal would after some output. It knows only the
 // escape codes that progress uses, and fails on others.
-func screen(t *testing.T, output string) []string {
+func emulate(t *testing.T, output string) []string {
 	t.Helper()
 	var rows []string
 	row, col := 0, 0
@@ -91,7 +91,7 @@ func TestProgressRedrawsInPlace(t *testing.T) {
 			p.draw(p.lines(time.Now()))
 			p.frame++
 		}
-		got := strings.Join(screen(t, out.String()), "\n")
+		got := strings.Join(emulate(t, out.String()), "\n")
 		for _, want := range []string{"before\n", "Reading AWS account", "✓ Identity", "24 roles, 3 users", "Compute", " 8/17", "eu-west-1, bucket?[2J, us-east-1", "○ Network", "ctrl+c"} {
 			if strings.Count(got, want) != 1 {
 				t.Errorf("%s: %q is there %d times in\n%s", name, want, strings.Count(got, want), got)
@@ -107,7 +107,7 @@ func TestProgressRedrawsInPlace(t *testing.T) {
 		done[2] = provider.Step{Name: "Network", State: provider.Finished, Found: "none"}
 		p.update(done)
 		p.stop(true)
-		got = strings.Join(screen(t, out.String()), "\n")
+		got = strings.Join(emulate(t, out.String()), "\n")
 		if strings.Contains(got, "ctrl+c") || !strings.Contains(got, "! Compute") || !strings.Contains(got, "1 not readable") || !strings.HasSuffix(out.String(), "\x1b[?25h") {
 			t.Errorf("%s: at the end\n%s", name, got)
 		}
@@ -122,7 +122,7 @@ func TestProgressFitsTheTerminal(t *testing.T) {
 		for range 5 {
 			p.draw(p.lines(time.Now()))
 		}
-		rows := screen(t, out.String())
+		rows := emulate(t, out.String())
 		if len(rows) >= size[1] {
 			t.Errorf("%v: %d lines", size, len(rows))
 		}
@@ -143,7 +143,7 @@ func TestProgressAfterAFailure(t *testing.T) {
 		}
 		close(p.done)
 		p.stop(false)
-		if got := strings.Join(screen(t, out.String()), "\n"); !strings.Contains(got, "✗") {
+		if got := strings.Join(emulate(t, out.String()), "\n"); !strings.Contains(got, "✗") {
 			t.Errorf("no failure in\n%s", got)
 		}
 	}

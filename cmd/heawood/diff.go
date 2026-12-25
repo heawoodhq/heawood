@@ -1,10 +1,10 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -27,6 +27,15 @@ func preview(s snapshot, change provider.Change) (diff.Result, []string, error) 
 		return diff.Result{}, nil, err
 	}
 	return diff.Compare(p.Before, p.After), p.Unchecked, nil
+}
+
+// previewSaved does the same from the saved snapshot.
+func previewSaved(ctx context.Context, db string, change provider.Change) (diff.Result, []string, error) {
+	s, err := loadSnapshot(ctx, db)
+	if err != nil {
+		return diff.Result{}, nil, err
+	}
+	return preview(s, change)
 }
 
 func newDiffCmd() *cobra.Command {
@@ -56,11 +65,9 @@ func newDiffCmd() *cobra.Command {
 					return err
 				}
 			}
-			s, err := loadSnapshot(cmd.Context(), db)
-			if err != nil {
-				return err
-			}
-			result, unchecked, err := preview(s, change)
+			done := working(cmd.ErrOrStderr(), "Working out what the change would open")
+			result, unchecked, err := previewSaved(cmd.Context(), db, change)
+			done()
 			if err != nil {
 				return err
 			}
@@ -89,7 +96,7 @@ func newDiffCmd() *cobra.Command {
 					return err
 				}
 			} else {
-				printDiff(cmd.OutOrStdout(), result, unchecked)
+				printDiff(newScreen(cmd.OutOrStdout()), result, unchecked)
 			}
 			if slices.ContainsFunc(result.Findings, func(f rules.Finding) bool { return f.Severity >= threshold }) {
 				return errFound
@@ -106,23 +113,29 @@ func newDiffCmd() *cobra.Command {
 	return cmd
 }
 
-func printDiff(w io.Writer, result diff.Result, unchecked []string) {
+func printDiff(w screen, result diff.Result, unchecked []string) {
+	w.title("What this change would open")
 	if result.Empty() {
-		fmt.Fprintln(w, "This change opens no new path and adds no finding.")
+		// Not a tick when part of it could not be checked.
+		sign, style := "✓", w.Good
+		if len(unchecked) > 0 {
+			sign, style = "!", w.Warn
+		}
+		fmt.Fprintln(w, w.mark(sign, style)+"This change opens no new path and adds no finding.")
 	}
 	if len(result.Paths) > 0 {
-		fmt.Fprint(w, "Newly opened paths:\n\n")
+		fmt.Fprintf(w, "%s\n\n", render.Paint(w.Strong, "Newly opened paths:"))
 		for _, p := range result.Paths {
-			render.Path(w, "  ", p)
+			render.Path(w, w.Style, "  ", p)
 			fmt.Fprintln(w)
 		}
 	}
 	if len(result.Findings) > 0 {
-		render.Findings(w, result.Findings)
-		fmt.Fprintln(w, "New:", render.Summary(result.Findings))
+		render.Findings(w, w.Style, result.Findings)
+		fmt.Fprintln(w, "New:", render.Summary(w.Style, result.Findings))
 	}
 	if len(unchecked) > 0 {
-		fmt.Fprintf(w, "\nNot checked (%d):\n", len(unchecked))
+		fmt.Fprintf(w, "\n%s\n", render.Paint(w.Warn, fmt.Sprintf("Not checked (%d):", len(unchecked))))
 		for _, u := range unchecked {
 			fmt.Fprintf(w, "  %s\n", render.Clean(u))
 		}

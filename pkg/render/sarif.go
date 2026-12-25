@@ -60,7 +60,7 @@ func SARIF(w io.Writer, version, file string, findings []rules.Finding) error {
 		var message strings.Builder
 		message.WriteString(f.Title + ": " + Clean(f.Name) + ". " + Clean(f.Detail) + "\n")
 		if f.Path != nil {
-			Path(&message, "", *f.Path)
+			Path(&message, Plain, "", *f.Path)
 		}
 		message.WriteString("Fix: " + Clean(f.Fix.Summary))
 		location := sarifLocation{}

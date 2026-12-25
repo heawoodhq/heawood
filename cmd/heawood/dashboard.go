@@ -41,7 +41,10 @@ func newDashboardCmd() *cobra.Command {
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			// Say now that there is nothing to show, not on the first visit.
-			if _, err := htmlReport(cmd.Context(), db); err != nil {
+			done := working(cmd.ErrOrStderr(), "Working out what can reach what")
+			_, err := htmlReport(cmd.Context(), db)
+			done()
+			if err != nil {
 				return err
 			}
 			// Loopback only, and no flag to change that: the page describes the
@@ -60,7 +63,9 @@ func newDashboardCmd() *cobra.Command {
 				server.Close()
 			}()
 
-			fmt.Fprintf(cmd.OutOrStdout(), "Dashboard at http://%s (press Ctrl-C to stop)\n", address)
+			out := newScreen(cmd.OutOrStdout())
+			out.title("Dashboard, on this machine only")
+			fmt.Fprintf(out, "%sDashboard at %s %s\n", out.mark("✓", out.Good), render.Paint(out.Brand, "http://"+address), render.Paint(out.Dim, "(press Ctrl-C to stop)"))
 			if err := server.Serve(listener); !errors.Is(err, http.ErrServerClosed) {
 				return err
 			}

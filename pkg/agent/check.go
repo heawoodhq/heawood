@@ -85,6 +85,10 @@ func (c Checker) Check(ctx context.Context, line, dir string) Decision {
 	var files []command // those that read files, which must be trustworthy
 	var applies []apply
 	for _, cmd := range s.commands {
+		if via, ok := c.runThrough(cmd); ok {
+			out.add(Ask, "It changes cloud resources through "+render.Clean(via)+", which can change what it does or the account it is for, so it was not checked.")
+			continue
+		}
 		if a, ok := terraformApply(cmd); ok {
 			switch {
 			case a.other != "":
@@ -137,6 +141,21 @@ func (c Checker) Check(ctx context.Context, line, dir string) Decision {
 		out.add(Ask, fmt.Sprintf("The snapshot is %s old, so it may not show the account as it is now. Run heawood sync.", age.Round(time.Hour)))
 	}
 	return out.decision()
+}
+
+// runThrough returns the program that a command which changes something is run
+// by, if it is one that isn't understood.
+func (c Checker) runThrough(cmd command) (string, bool) {
+	inner := cmd.wrapped()
+	if cmd.via != "" {
+		inner = append(inner, cmd)
+	}
+	for _, i := range inner {
+		if _, applies := terraformApply(i); applies || c.Planner.Mutates(i.args) {
+			return i.via, true
+		}
+	}
+	return "", false
 }
 
 // judge turns what a change opens into a verdict.

@@ -17,6 +17,9 @@ type command struct {
 	// alone reports that nothing runs before it that could write a file it
 	// reads: only cd, and no redirection to a file.
 	alone bool
+	// via is a program that runs it and could change what it does, such as
+	// aws-vault. Empty if there is none.
+	via string
 }
 
 const maxDepth = 3
@@ -28,8 +31,25 @@ type script struct {
 	opaque []string
 }
 
-// Programs that run the command given as their arguments.
-var wrappers = []string{"command", "env", "exec", "nice", "nohup", "stdbuf", "sudo", "time", "timeout"}
+// Programs that run the command given as their arguments, as it is. Each has
+// the options that take their value as the next word: letters, then long names.
+var wrappers = map[string][]string{
+	"command": {""},
+	"env":     {"uCP", "--unset", "--chdir"},
+	"exec":    {"a"},
+	"nice":    {"n", "--adjustment"},
+	"nohup":   {""},
+	"stdbuf":  {"ioe", "--input", "--output", "--error"},
+	"sudo":    {"ugpCTURDrt", "--user", "--group", "--prompt", "--close-from", "--command-timeout", "--other-user", "--chroot", "--chdir", "--role", "--type"},
+	"time":    {"fo", "--format", "--output"},
+	"timeout": {"ks", "--kill-after", "--signal"},
+}
+
+// Programs whose arguments are text or names, even when they read like a command.
+var namers = []string{"echo", "printf", "grep", "egrep", "fgrep", "rg", "git", "gh", "man", "which", "ls", "cat", "cp", "mv", "rm", "mkdir", "touch", "ln", "tar", "diff", "wc", "brew", "apt", "apt-get", "pip"}
+
+// Programs that give their arguments to a shell, here or on another machine.
+var remotes = []string{"ssh", "su", "watch"}
 
 var shells = []string{"bash", "sh", "zsh", "dash"}
 
@@ -50,6 +70,7 @@ type parser struct {
 	script
 	dir   string
 	alone bool
+	via   string
 }
 
 func (p *parser) parse(text string, depth int) {
@@ -103,6 +124,8 @@ func (p *parser) call(words []string, text string, depth int) {
 		if mentionsCLI(text) {
 			p.opaque = append(p.opaque, "a program whose name is worked out by the shell")
 		}
+	case strings.ContainsAny(words[0], " \t\n") && mentionsCLI(words[0]):
+		p.opaque = append(p.opaque, "a command given as one piece of text") // env -S
 	case name == "cd":
 		p.dir = chdir(p.dir, words[1:])
 		return // moving about writes nothing
@@ -110,7 +133,7 @@ func (p *parser) call(words []string, text string, depth int) {
 		p.parse(strings.Join(words[1:], " "), depth+1)
 		return
 	case slices.Contains(shells, name):
-		if i := slices.IndexFunc(words, func(w string) bool { return strings.HasPrefix(w, "-") && strings.HasSuffix(w, "c") }); i > 0 && i+1 < len(words) {
+		if i := slices.IndexFunc(words, isScriptOption); i > 0 && i+1 < len(words) {
 			if strings.HasPrefix(words[i+1], provider.Unknown) {
 				p.opaque = append(p.opaque, "a script worked out by the shell")
 				return
@@ -123,25 +146,104 @@ func (p *parser) call(words []string, text string, depth int) {
 			p.opaque = append(p.opaque, "a script given to "+name)
 		}
 	case name == "xargs":
-		if slices.ContainsFunc(words[1:], func(w string) bool { return slices.Contains(clis, filepath.Base(w)) }) {
+		if slices.ContainsFunc(words[1:], func(w string) bool {
+			return slices.Contains(clis, filepath.Base(w)) || slices.Contains(shells, filepath.Base(w)) && mentionsCLI(text)
+		}) {
 			p.opaque = append(p.opaque, "arguments that come from xargs")
 		}
 	default:
-		p.commands = append(p.commands, command{args: words, dir: p.dir, alone: p.alone})
+		p.commands = append(p.commands, command{args: words, dir: p.dir, alone: p.alone, via: p.via})
+		p.within(name, words[1:], text, depth)
 	}
 	p.alone = false
 }
 
+// within looks for a script that a program is given to run, such as in
+// "aws-vault exec prod -- bash -c ...". Commands given word by word are left to
+// wrapped.
+func (p *parser) within(name string, args []string, text string, depth int) {
+	if slices.Contains(namers, name) || slices.Contains(clis, name) {
+		return
+	}
+	outer, dir := p.via, p.dir
+	p.via = name
+	defer func() { p.via, p.dir = outer, dir }()
+	for i, w := range args {
+		if slices.Contains(shells, filepath.Base(w)) && slices.ContainsFunc(args[i+1:], isScriptOption) && mentionsCLI(text) {
+			p.call(args[i:], text, depth+1)
+			return
+		}
+		if slices.Contains(remotes, name) && strings.ContainsAny(w, " \t\n") && mentionsCLI(w) {
+			p.parse(w, depth+1)
+		}
+	}
+}
+
+// wrapped returns the commands that c might run for another program: every way
+// to read the end of its arguments as one.
+func (c command) wrapped() []command {
+	name := filepath.Base(c.args[0])
+	if slices.Contains(namers, name) || slices.Contains(clis, name) {
+		return nil
+	}
+	first := 1
+	if name == "find" {
+		// The rest are tests, such as -name aws.
+		run := slices.IndexFunc(c.args, func(w string) bool { return slices.Contains([]string{"-exec", "-execdir", "-ok", "-okdir"}, w) })
+		if run < 0 {
+			return nil
+		}
+		first = run + 1
+	}
+	var out []command
+	for i := first; i < len(c.args); i++ {
+		if strings.Contains(c.args[i], "/") && !strings.Contains(c.args[i], "bin/") {
+			continue // a file, such as pkg/aws
+		}
+		out = append(out, command{args: c.args[i:], dir: c.dir, alone: c.alone, via: name})
+	}
+	return out
+}
+
+// isScriptOption reports whether a shell's option says that a script follows.
+func isScriptOption(w string) bool {
+	return strings.HasPrefix(w, "-") && strings.HasSuffix(w, "c")
+}
+
 // unwrap removes programs such as sudo and env from the front of a command.
 func unwrap(words []string) []string {
-	for len(words) > 1 && slices.Contains(wrappers, filepath.Base(words[0])) {
+	for len(words) > 1 {
+		options, ok := wrappers[filepath.Base(words[0])]
+		if !ok {
+			break
+		}
 		words = words[1:]
 		// Skip the wrapper's own options, settings and durations.
-		for len(words) > 1 && (strings.HasPrefix(words[0], "-") || strings.Contains(words[0], "=") || words[0] != "" && words[0][0] >= '0' && words[0][0] <= '9') {
+		for len(words) > 1 {
+			w := words[0]
+			if takesValue(w, options) && len(words) > 2 {
+				words = words[1:]
+			} else if !strings.HasPrefix(w, "-") && !strings.Contains(w, "=") && (w == "" || w[0] < '0' || w[0] > '9') {
+				break
+			}
 			words = words[1:]
 		}
 	}
 	return words
+}
+
+// takesValue reports whether the value of an option is the next word. Options
+// is what a wrapper has: letters, then long names.
+func takesValue(word string, options []string) bool {
+	if strings.HasPrefix(word, "--") {
+		return slices.Contains(options[1:], word)
+	}
+	if !strings.HasPrefix(word, "-") {
+		return false
+	}
+	// In -nu and -uroot, u takes what is left of the word, or else the next one.
+	i := strings.IndexAny(word[1:], options[0])
+	return i >= 0 && i == len(word)-2
 }
 
 func chdir(dir string, args []string) string {

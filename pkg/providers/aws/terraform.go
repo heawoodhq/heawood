@@ -90,27 +90,6 @@ type tfModule struct {
 	} `json:"module_calls"`
 }
 
-// references maps each resource's address to the references of each attribute.
-func (m tfModule) references(prefix string, into map[string]map[string][]string) {
-	for _, r := range m.Resources {
-		byAttr := map[string][]string{}
-		for name, raw := range r.Expressions {
-			var e struct {
-				References []string `json:"references"`
-			}
-			if json.Unmarshal(raw, &e) == nil {
-				for _, ref := range e.References {
-					byAttr[name] = append(byAttr[name], prefix+ref)
-				}
-			}
-		}
-		into[prefix+r.Address] = byAttr
-	}
-	for name, call := range m.ModuleCalls {
-		call.Module.references(prefix+"module."+name+".", into)
-	}
-}
-
 // unindexed drops count and for_each keys from an address.
 func unindexed(address string) string {
 	for {
@@ -144,7 +123,7 @@ var tfHarmless = []string{"aws_cloudwatch_", "aws_s3_bucket_versioning", "aws_s3
 type terraform struct {
 	*editor
 	region       string
-	refs         map[string]map[string][]string
+	refs         map[string]map[string]tfExpression
 	changes      []tfChange
 	subnetGroups map[string][]string
 }
@@ -154,7 +133,7 @@ func (e *editor) terraform(data []byte) error {
 	if err := json.Unmarshal(data, &plan); err != nil || plan.FormatVersion == "" {
 		return errors.New("not a Terraform plan in JSON: make one with terraform show -json <planfile>")
 	}
-	t := &terraform{editor: e, refs: map[string]map[string][]string{}, subnetGroups: map[string][]string{}}
+	t := &terraform{editor: e, refs: map[string]map[string]tfExpression{}, subnetGroups: map[string][]string{}}
 	plan.Configuration.RootModule.references("", t.refs)
 	for _, p := range plan.Configuration.ProviderConfig {
 		if p.Name == "aws" && t.region == "" {
@@ -234,63 +213,6 @@ func (t *terraform) identity(c tfChange) (id, name, arn string) {
 	}
 	id = cmp.Or(a.str("id"), "new:"+c.Address)
 	return id, cmp.Or(a.str("name"), id), cmp.Or(a.str("arn"), id)
-}
-
-// fill gives values to attributes that are unknown until apply because they
-// come from another resource in the plan.
-func (t *terraform) fill(c *tfChange) {
-	after := c.Change.After
-	if after == nil {
-		return
-	}
-	for key, unknown := range c.Change.AfterUnknown {
-		if unknown == false {
-			continue
-		}
-		var values []any
-		seen := map[string]bool{}
-		for _, ref := range t.refs[unindexed(c.Address)][key] {
-			target, attr := t.resolve(c.Module, ref)
-			if target == nil || seen[target.Address] {
-				continue
-			}
-			seen[target.Address] = true
-			id, name, arn := t.identity(*target)
-			switch attr {
-			case "arn":
-				values = append(values, arn)
-			case "name":
-				values = append(values, name)
-			default:
-				values = append(values, id)
-			}
-		}
-		switch {
-		case len(values) == 0:
-		case strings.HasSuffix(key, "_ids") || strings.HasSuffix(key, "_arns"):
-			after[key] = values
-		default:
-			after[key] = values[0]
-		}
-	}
-}
-
-// resolve finds the planned resource a reference names, and which attribute of
-// it is meant.
-func (t *terraform) resolve(module, ref string) (*tfChange, string) {
-	if module != "" && !strings.HasPrefix(ref, "module.") {
-		ref = unindexed(module) + "." + ref
-	}
-	for i := range t.changes {
-		address := unindexed(t.changes[i].Address)
-		if ref == address {
-			return &t.changes[i], ""
-		}
-		if attr, ok := strings.CutPrefix(ref, address+"."); ok {
-			return &t.changes[i], attr
-		}
-	}
-	return nil, ""
 }
 
 // apply edits the snapshot for one change.

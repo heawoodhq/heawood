@@ -99,6 +99,11 @@ or times out lets the command run.
 | `terraform apply` with a saved plan, on its own | Checks the plan with `terraform show -json` |
 | `terraform apply` without one, or after other commands in the same line | Denies, saying to plan first |
 | `terraform destroy` | Asks you |
+| A change run through another program, such as `aws-vault exec prod -- aws …` | Asks you |
+
+In a Terraform plan, some values are not known until it is applied, such as a
+bucket policy written with the ARN of a new bucket. When one of those could open
+a path, it is listed as not checked, and the hook asks you.
 
 It never approves a command. It looks at these AWS commands: security group
 ingress, instance groups, metadata options and profiles; IAM role and user

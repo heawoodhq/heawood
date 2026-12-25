@@ -59,37 +59,39 @@ func verb(e graph.Edge) string {
 }
 
 // Path writes a path one step to a line, indented under its start.
-func Path(w io.Writer, indent string, p graph.Path) {
+func Path(w io.Writer, st Style, indent string, p graph.Path) {
 	for i, n := range p.Nodes {
 		if i == 0 {
 			fmt.Fprintf(w, "%s%s\n", indent, Label(n))
 			continue
 		}
-		fmt.Fprintf(w, "%s%s└─ %s ─▶ %s\n", indent, strings.Repeat("   ", i-1), verb(p.Edges[i-1]), Label(n))
+		step := "└─ " + verb(p.Edges[i-1]) + " ─▶"
+		fmt.Fprintf(w, "%s%s%s %s\n", indent, strings.Repeat("   ", i-1), Paint(st.Dim, step), Label(n))
 	}
 }
 
 // Findings writes each finding with its path and fix.
-func Findings(w io.Writer, findings []rules.Finding) {
+func Findings(w io.Writer, st Style, findings []rules.Finding) {
 	for _, f := range findings {
-		fmt.Fprintf(w, "%-8s  %s  %s\n", strings.ToUpper(f.Severity.String()), f.Rule, f.Title)
+		severity := strings.ToUpper(f.Severity.String())
+		fmt.Fprintf(w, "%s%*s  %s  %s\n", Paint(st.Severities[f.Severity], severity), 8-len(severity), "", Paint(st.Dim, f.Rule), Paint(st.Strong, f.Title))
 		fmt.Fprintf(w, "  %s\n", Clean(f.Name))
 		if f.Detail != "" {
 			fmt.Fprintf(w, "  %s\n", Clean(f.Detail))
 		}
 		if f.Path != nil {
-			Path(w, "    ", *f.Path)
+			Path(w, st, "    ", *f.Path)
 		}
-		fmt.Fprintf(w, "  Fix: %s\n", Clean(f.Fix.Summary))
+		fmt.Fprintf(w, "  %s %s\n", Paint(st.Good, "Fix:"), Clean(f.Fix.Summary))
 		for _, c := range f.Fix.Commands {
-			fmt.Fprintf(w, "    %s\n", Clean(c))
+			fmt.Fprintf(w, "    %s\n", Paint(st.Dim, Clean(c)))
 		}
 		fmt.Fprintln(w)
 	}
 }
 
 // Summary counts findings by severity, worst first.
-func Summary(findings []rules.Finding) string {
+func Summary(st Style, findings []rules.Finding) string {
 	counts := map[rules.Severity]int{}
 	for _, f := range findings {
 		counts[f.Severity]++
@@ -97,11 +99,11 @@ func Summary(findings []rules.Finding) string {
 	var parts []string
 	for s := rules.Critical; s >= rules.Info; s-- {
 		if counts[s] > 0 {
-			parts = append(parts, fmt.Sprintf("%d %s", counts[s], s))
+			parts = append(parts, Paint(st.Severities[s], fmt.Sprintf("%d %s", counts[s], s)))
 		}
 	}
 	if len(parts) == 0 {
-		return "No findings."
+		return Paint(st.Good, "No findings.")
 	}
 	noun := "findings"
 	if len(findings) == 1 {
@@ -141,7 +143,7 @@ func Branches(g *graph.Graph, paths []graph.Path) []*Branch {
 }
 
 // Tree draws paths that share a start as one tree.
-func Tree(w io.Writer, g *graph.Graph, paths []graph.Path) {
+func Tree(w io.Writer, st Style, g *graph.Graph, paths []graph.Path) {
 	var draw func(b *Branch, prefix string)
 	draw = func(b *Branch, prefix string) {
 		for i, c := range b.Children {
@@ -149,7 +151,7 @@ func Tree(w io.Writer, g *graph.Graph, paths []graph.Path) {
 			if i == len(b.Children)-1 {
 				branch, next = "└─ ", "   "
 			}
-			fmt.Fprintf(w, "%s%s%s %s", prefix, branch, c.Verbs, Label(c.Node))
+			fmt.Fprintf(w, "%s %s", Paint(st.Dim, prefix+branch+c.Verbs), Label(c.Node))
 			if tools := c.Node.Props["tools"]; tools != "" {
 				fmt.Fprintf(w, ": %s", Clean(tools))
 			}
@@ -158,7 +160,7 @@ func Tree(w io.Writer, g *graph.Graph, paths []graph.Path) {
 		}
 	}
 	for _, r := range Branches(g, paths) {
-		fmt.Fprintln(w, Label(r.Node))
+		fmt.Fprintln(w, Paint(st.Strong, Label(r.Node)))
 		draw(r, "")
 		fmt.Fprintln(w)
 	}

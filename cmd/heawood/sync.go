@@ -2,12 +2,17 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"os"
+	"os/signal"
+	"strings"
 	"time"
 
 	"github.com/heawoodhq/heawood/pkg/cloud"
 	"github.com/heawoodhq/heawood/pkg/provider"
 	"github.com/heawoodhq/heawood/pkg/providers/aws"
+	"github.com/heawoodhq/heawood/pkg/render"
 	"github.com/heawoodhq/heawood/pkg/store"
 	"github.com/spf13/cobra"
 )
@@ -17,6 +22,8 @@ type signIn struct {
 	cloud   cloud.Name
 	profile string
 	regions []string
+	// progress, if set, is told how the reading is going.
+	progress func([]provider.Step)
 }
 
 type opener func(context.Context, signIn) (provider.Provider, error)
@@ -25,7 +32,7 @@ type opener func(context.Context, signIn) (provider.Provider, error)
 func openProvider(ctx context.Context, in signIn) (provider.Provider, error) {
 	switch in.cloud {
 	case cloud.AWS:
-		p, err := aws.Open(ctx, aws.Options{Profile: in.profile, Regions: in.regions})
+		p, err := aws.Open(ctx, aws.Options{Profile: in.profile, Regions: in.regions, Progress: in.progress})
 		if err != nil {
 			return nil, err
 		}
@@ -44,18 +51,26 @@ func newSyncCmd(open opener) *cobra.Command {
 			"Secret values and object contents are never read, and nothing is sent anywhere else.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			ctx, out := cmd.Context(), cmd.OutOrStdout()
+			out := newScreen(cmd.OutOrStdout())
+			// Ctrl-C ends the reading, so that the terminal is left as it was.
+			// A second one stops at once.
+			ctx, release := signal.NotifyContext(cmd.Context(), os.Interrupt)
+			defer release()
+			context.AfterFunc(ctx, release)
 			in.cloud = cloud.Name(name)
 			path, err := dbPath(db)
 			if err != nil {
 				return err
 			}
-			p, err := open(ctx, in)
-			if err != nil {
-				return err
+			show := newProgress(cmd.ErrOrStderr(), "Reading "+strings.ToUpper(string(in.cloud))+" account")
+			if show != nil {
+				in.progress = show.update
 			}
-			started := time.Now()
-			result, err := p.Collect(ctx)
+			p, started, result, err := read(ctx, open, in)
+			show.stop(err == nil)
+			if ctx.Err() != nil {
+				return errors.New("stopped, and nothing was saved")
+			}
 			if err != nil {
 				return err
 			}
@@ -74,11 +89,11 @@ func newSyncCmd(open opener) *cobra.Command {
 				return err
 			}
 
-			fmt.Fprintf(out, "Synced %s account %s in %s: %d resources, %d links.\n",
-				p.Cloud(), result.Account, took.Round(time.Second/10), result.Graph.NodeCount(), result.Graph.EdgeCount())
+			fmt.Fprintf(out, "%sSynced %s account %s in %s: %d resources, %d links.\n",
+				out.mark("✓", out.Good), p.Cloud(), result.Account, took.Round(time.Second/10), result.Graph.NodeCount(), result.Graph.EdgeCount())
 			fmt.Fprintf(out, "Saved to %s\n", path)
 			if len(meta.Limitations) > 0 {
-				fmt.Fprintf(out, "\nCould not read %d things, so results may be incomplete:\n", len(meta.Limitations))
+				fmt.Fprintf(out, "\n%s%s\n", out.mark("!", out.Warn), render.Paint(out.Warn, fmt.Sprintf("Could not read %d things, so results may be incomplete:", len(meta.Limitations))))
 				for _, l := range meta.Limitations {
 					fmt.Fprintf(out, "  %s\n", l)
 				}
@@ -91,6 +106,17 @@ func newSyncCmd(open opener) *cobra.Command {
 	cmd.Flags().StringSliceVar(&in.regions, "region", nil, "region to read; repeat for more (default every region)")
 	cmd.Flags().StringVar(&db, "db", "", "snapshot file (default ~/.heawood/state.db)")
 	return cmd
+}
+
+// read signs in and reads the account. It returns when the reading started.
+func read(ctx context.Context, open opener, in signIn) (provider.Provider, time.Time, provider.Result, error) {
+	p, err := open(ctx, in)
+	if err != nil {
+		return nil, time.Time{}, provider.Result{}, err
+	}
+	started := time.Now()
+	result, err := p.Collect(ctx)
+	return p, started, result, err
 }
 
 func dbPath(flag string) (string, error) {

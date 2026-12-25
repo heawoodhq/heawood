@@ -23,6 +23,12 @@ import (
 // Data reads the databases, secrets and parameters of the given regions, and
 // the account's buckets, with the same handling of failures as Network.
 func (c *Collector) Data(ctx context.Context, accountID string, regions []string) (inventory.Data, []cloud.Limitation, error) {
+	c.expect(len(regions))
+	// Buckets go first, so that how much there is to read is known early.
+	var out inventory.Data
+	var global limitations
+	out.Buckets = c.buckets(ctx, &global)
+	out.AccountPublicAccessBlock = c.accountBlock(ctx, accountID, &global)
 	parts, regional, err := perRegion(ctx, c, regions, func(region string, lim *limitations) inventory.Data {
 		var out inventory.Data
 		r := &reader{region: region, lim: lim}
@@ -44,17 +50,10 @@ func (c *Collector) Data(ctx context.Context, accountID string, regions []string
 	if err != nil {
 		return inventory.Data{}, nil, err
 	}
-	var out inventory.Data
 	for _, p := range parts {
 		out.Databases = append(out.Databases, p.Databases...)
 		out.Secrets = append(out.Secrets, p.Secrets...)
 		out.Parameters = append(out.Parameters, p.Parameters...)
-	}
-	var global limitations
-	out.Buckets = c.buckets(ctx, &global)
-	out.AccountPublicAccessBlock = c.accountBlock(ctx, accountID, &global)
-	if err := ctx.Err(); err != nil {
-		return inventory.Data{}, nil, err
 	}
 	by(out.Databases, func(v inventory.Database) (string, string) { return v.Region, v.ARN })
 	by(out.Secrets, func(v inventory.Secret) (string, string) { return v.Region, v.ARN })
@@ -129,8 +128,11 @@ func (c *Collector) buckets(ctx context.Context, lim *limitations) []inventory.B
 	if err != nil {
 		lim.add("global", "s3:ListBuckets", err)
 	}
+	c.expect(len(out))
 	for i := range out {
+		done := c.reading(out[i].Name)
 		c.bucket(ctx, &out[i], lim)
+		done()
 	}
 	return out
 }

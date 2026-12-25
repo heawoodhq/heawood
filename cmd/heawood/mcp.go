@@ -68,7 +68,7 @@ func blastRadius(ctx context.Context, db string, maxAge time.Duration, in blastI
 		if i == 0 {
 			b.WriteString("\n")
 		}
-		render.Path(&b, "", p)
+		render.Path(&b, render.Plain, "", p)
 	}
 	if extra := len(paths) - maxPaths; extra > 0 {
 		fmt.Fprintf(&b, "…and %d more.\n", extra)

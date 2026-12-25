@@ -19,6 +19,7 @@ import (
 // Compute reads the instances, functions and container services of the given
 // regions, with the same handling of failures as Network.
 func (c *Collector) Compute(ctx context.Context, regions []string) (inventory.Compute, []cloud.Limitation, error) {
+	c.expect(len(regions))
 	parts, limitations, err := perRegion(ctx, c, regions, func(region string, lim *limitations) inventory.Compute {
 		var out inventory.Compute
 		r := &reader{region: region, lim: lim}

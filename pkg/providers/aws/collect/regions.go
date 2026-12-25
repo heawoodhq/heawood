@@ -10,7 +10,8 @@ import (
 )
 
 // perRegion runs read for each region, a few at a time. The results are in the
-// order of the regions. The error is non-nil only if ctx is done.
+// order of the regions. The error is non-nil only if ctx is done. The caller
+// has to have called expect.
 func perRegion[T any](ctx context.Context, c *Collector, regions []string, read func(region string, lim *limitations) T) ([]T, []cloud.Limitation, error) {
 	limit := c.Concurrency
 	if limit <= 0 {
@@ -28,6 +29,7 @@ func perRegion[T any](ctx context.Context, c *Collector, regions []string, read 
 			defer wg.Done()
 			slots <- struct{}{}
 			defer func() { <-slots }()
+			defer c.reading(region)()
 			parts[i] = read(region, &lim)
 		}()
 	}

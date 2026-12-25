@@ -7,6 +7,7 @@ import (
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sts"
+	"github.com/heawoodhq/heawood/pkg/provider"
 )
 
 // Options say how to sign in and what to read.
@@ -16,6 +17,9 @@ type Options struct {
 	Profile string
 	// Regions limits what is read. Empty reads every region the account has.
 	Regions []string
+	// Progress, if set, is given every step whenever one of them changes. Calls
+	// do not overlap, and it must return quickly.
+	Progress func([]provider.Step)
 }
 
 // Open signs in and returns a provider for that account.
@@ -44,5 +48,6 @@ func Open(ctx context.Context, o Options) (*Provider, error) {
 	if len(o.Regions) > 0 {
 		p.regions = func(context.Context) ([]string, error) { return o.Regions, nil }
 	}
+	p.progress = o.Progress
 	return p, nil
 }

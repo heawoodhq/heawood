@@ -171,7 +171,7 @@ func (c Checker) judge(out *pending, result diff.Result, unchecked []string) {
 			break
 		}
 		b.WriteString("It would newly open this path:\n")
-		render.Path(&b, "  ", p)
+		render.Path(&b, render.Plain, "  ", p)
 	}
 	if len(result.Findings) > 0 {
 		// Without this, an agent reads them as true of the account today.

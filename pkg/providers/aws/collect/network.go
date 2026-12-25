@@ -17,6 +17,7 @@ import (
 // fails is reported as a limitation and the rest carry on; the error is non-nil
 // only if ctx is done.
 func (c *Collector) Network(ctx context.Context, regions []string) (inventory.Network, []cloud.Limitation, error) {
+	c.expect(len(regions))
 	parts, limitations, err := perRegion(ctx, c, regions, func(region string, lim *limitations) inventory.Network {
 		return c.regionNetwork(ctx, region, lim)
 	})

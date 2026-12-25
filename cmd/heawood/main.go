@@ -27,7 +27,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case errors.Is(err, errFound):
 		return 1
 	case err != nil:
-		fmt.Fprintf(stderr, "heawood: %v\n", err)
+		if s := newScreen(stderr); s.isTerminal() {
+			fmt.Fprintf(s, "%s%v\n", s.mark("✗", s.Bad), err)
+		} else {
+			fmt.Fprintf(stderr, "heawood: %v\n", err)
+		}
 		return 2
 	}
 	return 0
@@ -40,6 +44,7 @@ func newRootCmd() *cobra.Command {
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
+	root.SetHelpFunc(help)
 	root.AddCommand(newVersionCmd(), newSyncCmd(openProvider), newAuditCmd(), newDashboardCmd(), newDiffCmd(), newHookCmd(), newMCPCmd())
 	return root
 }
@@ -50,6 +55,10 @@ func newVersionCmd() *cobra.Command {
 		Short: "Print the version",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if s := newScreen(cmd.OutOrStdout()); s.isTerminal() {
+				s.title("version " + version)
+				return nil
+			}
 			_, err := fmt.Fprintf(cmd.OutOrStdout(), "heawood %s\n", version)
 			return err
 		},

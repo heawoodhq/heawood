@@ -19,6 +19,33 @@ type Provider interface {
 	Collect(ctx context.Context) (Result, error)
 }
 
+// Step is one part of reading an account.
+type Step struct {
+	Name  string
+	State StepState
+	// Done and Total count what is read, such as regions. Total is zero when
+	// there is nothing to count.
+	Done, Total int
+	// Reading lists what is being read now.
+	Reading []string
+	// Found sums up what a finished step read.
+	Found string
+	// Unread is how many kinds of read failed.
+	Unread int
+}
+
+// StepState is how far a step has got.
+type StepState int
+
+const (
+	// Waiting means the step has not started.
+	Waiting StepState = iota
+	// Running means it has started and not ended.
+	Running
+	// Finished means it has ended.
+	Finished
+)
+
 // Result is what one account looks like.
 type Result struct {
 	// Account is an AWS account, Azure subscription or GCP project.

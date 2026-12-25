@@ -1,0 +1,77 @@
+{
+  "users": [
+    {
+      "arn": "arn:aws:iam::111111111111:user/dev",
+      "name": "dev",
+      "path": "/",
+      "createdAt": "2026-01-02T03:04:05Z",
+      "attachedPolicyArns": [
+        "arn:aws:iam::111111111111:policy/z",
+        "arn:aws:iam::aws:policy/ReadOnlyAccess"
+      ],
+      "inlinePolicies": [
+        {
+          "name": "plus",
+          "document": "{\"Sid\":\"a+b c\",\"Statement\":[]}"
+        }
+      ],
+      "groupNames": [
+        "admins"
+      ],
+      "permissionsBoundaryArn": "arn:aws:iam::111111111111:policy/boundary"
+    }
+  ],
+  "groups": [
+    {
+      "arn": "arn:aws:iam::111111111111:group/admins",
+      "name": "admins",
+      "path": "/",
+      "inlinePolicies": [
+        {
+          "name": "all",
+          "document": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}"
+        }
+      ]
+    }
+  ],
+  "roles": [
+    {
+      "arn": "arn:aws:iam::111111111111:role/admin",
+      "name": "admin",
+      "path": "/",
+      "trustPolicy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111111111111:role/web\"},\"Action\":\"sts:AssumeRole\"}]}"
+    },
+    {
+      "arn": "arn:aws:iam::111111111111:role/web",
+      "name": "web",
+      "path": "/",
+      "createdAt": "2026-02-03T00:00:00Z",
+      "trustPolicy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}",
+      "attachedPolicyArns": [
+        "arn:aws:iam::111111111111:policy/read"
+      ],
+      "inlinePolicies": [
+        {
+          "name": "a",
+          "document": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sts:AssumeRole\",\"Resource\":\"arn:aws:iam::111111111111:role/admin\"}]}"
+        },
+        {
+          "name": "b",
+          "document": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::data/*\"}]}"
+        }
+      ],
+      "lastUsedAt": "2026-12-01T00:00:00Z",
+      "instanceProfileArns": [
+        "arn:aws:iam::111111111111:instance-profile/web"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "arn": "arn:aws:iam::111111111111:policy/read",
+      "name": "read",
+      "path": "/",
+      "document": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:Get*\",\"Resource\":\"*\"}]}"
+    }
+  ]
+}

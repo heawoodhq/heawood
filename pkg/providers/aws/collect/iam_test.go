@@ -1,14 +1,13 @@
-package aws
+package collect
 
 import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/heawoodhq/heawood/pkg/cloud"
 	"os"
 	"slices"
 	"testing"
-
-	"github.com/heawoodhq/heawood/pkg/inventory"
 )
 
 const goldenIAM = "testdata/expected-iam.json"
@@ -61,7 +60,7 @@ func TestIAMFailuresAreReported(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := []inventory.Limitation{{Region: "global", Operation: "iam:GetAccountAuthorizationDetails", Reason: "UnauthorizedOperation"}}
+		want := []cloud.Limitation{{Region: "global", Operation: "iam:GetAccountAuthorizationDetails", Reason: "UnauthorizedOperation"}}
 		if !slices.Equal(limits, want) || len(got.Users) != users {
 			t.Errorf("page %d: limitations %v, %d users", page, limits, len(got.Users))
 		}

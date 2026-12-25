@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/heawoodhq/heawood/pkg/inventory"
+	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
 // The *.gaad.json files are accounts in the shape of

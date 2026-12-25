@@ -1,12 +1,13 @@
-// Package aws reads an AWS account into an inventory. It only ever calls
+// Package collect reads an AWS account into an inventory. It only ever calls
 // operations that read configuration.
-package aws
+package collect
 
 import (
 	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"github.com/heawoodhq/heawood/pkg/cloud"
 	"slices"
 	"sync"
 
@@ -15,7 +16,6 @@ import (
 	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	"github.com/aws/smithy-go"
-	"github.com/heawoodhq/heawood/pkg/inventory"
 )
 
 // EC2API is the part of EC2 the collector uses.
@@ -87,7 +87,7 @@ func Regions(ctx context.Context, client interface {
 type limitations struct {
 	mu   sync.Mutex
 	seen map[[2]string]bool
-	list []inventory.Limitation
+	list []cloud.Limitation
 }
 
 func (l *limitations) add(region, operation string, err error) {
@@ -100,7 +100,7 @@ func (l *limitations) add(region, operation string, err error) {
 		l.seen = map[[2]string]bool{}
 	}
 	l.seen[[2]string{region, operation}] = true
-	l.list = append(l.list, inventory.Limitation{Region: region, Operation: operation, Reason: reason(err)})
+	l.list = append(l.list, cloud.Limitation{Region: region, Operation: operation, Reason: reason(err)})
 }
 
 // reason is AWS's error code where there is one: full messages can carry account

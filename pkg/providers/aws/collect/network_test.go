@@ -1,10 +1,11 @@
-package aws
+package collect
 
 import (
 	"context"
 	"encoding/json"
 	"errors"
 	"flag"
+	"github.com/heawoodhq/heawood/pkg/cloud"
 	"os"
 	"reflect"
 	"slices"
@@ -13,7 +14,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
-	"github.com/heawoodhq/heawood/pkg/inventory"
+	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
 var update = flag.Bool("update", false, "rewrite testdata/expected-network.json")
@@ -110,7 +111,7 @@ func TestPartialReads(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			want := []inventory.Limitation{{Region: "eu-west-1", Operation: tt.want, Reason: "connection reset"}}
+			want := []cloud.Limitation{{Region: "eu-west-1", Operation: tt.want, Reason: "connection reset"}}
 			if !slices.Equal(limits, want) {
 				t.Errorf("limitations %v", limits)
 			}

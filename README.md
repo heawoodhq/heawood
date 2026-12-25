@@ -1,12 +1,13 @@
 # Heawood
 
-Find attack paths in your AWS account from your terminal.
+Find attack paths in your cloud accounts from your terminal. AWS is the first
+provider; the [architecture](docs/architecture.md) leaves room for others.
 
 **Status: early development. Nothing is usable yet.**
 
 ## Principles
 
-- Read-only: Heawood never changes your AWS account.
+- Read-only: Heawood never changes your cloud accounts.
 - It never reads secret values or object contents.
 
 ## Build

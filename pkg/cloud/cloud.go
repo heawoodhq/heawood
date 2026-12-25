@@ -1,10 +1,17 @@
-// Package inventory describes what was read from a cloud account. It is plain
-// data with no cloud SDK, so that analysis can be tested without one.
-package inventory
+// Package cloud holds what every cloud provider has in common. Anything that is
+// particular to one provider belongs under pkg/providers.
+package cloud
+
+// Name identifies a cloud.
+type Name string
+
+// The clouds that are supported.
+const AWS Name = "aws"
 
 // Limitation records something that could not be read. Nothing in that scope can
 // be assumed absent.
 type Limitation struct {
+	// Region is the provider's region or location, or "global".
 	Region    string `json:"region"`
 	Operation string `json:"operation"` // for example ec2:DescribeVpcs
 	Reason    string `json:"reason"`

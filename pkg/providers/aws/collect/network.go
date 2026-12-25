@@ -1,8 +1,9 @@
-package aws
+package collect
 
 import (
 	"cmp"
 	"context"
+	"github.com/heawoodhq/heawood/pkg/cloud"
 	"slices"
 	"strings"
 	"sync"
@@ -10,13 +11,13 @@ import (
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	ec2types "github.com/aws/aws-sdk-go-v2/service/ec2/types"
-	"github.com/heawoodhq/heawood/pkg/inventory"
+	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
 // Network reads the network configuration of the given regions. A call that
 // fails is reported as a limitation and the rest carry on; the error is non-nil
 // only if ctx is done.
-func (c *Collector) Network(ctx context.Context, regions []string) (inventory.Network, []inventory.Limitation, error) {
+func (c *Collector) Network(ctx context.Context, regions []string) (inventory.Network, []cloud.Limitation, error) {
 	limit := c.Concurrency
 	if limit <= 0 {
 		limit = 4
@@ -56,7 +57,7 @@ func (c *Collector) Network(ctx context.Context, regions []string) (inventory.Ne
 		n.TargetGroups = append(n.TargetGroups, p.TargetGroups...)
 	}
 	sortNetwork(&n)
-	slices.SortFunc(lim.list, func(a, b inventory.Limitation) int {
+	slices.SortFunc(lim.list, func(a, b cloud.Limitation) int {
 		return cmp.Or(cmp.Compare(a.Region, b.Region), cmp.Compare(a.Operation, b.Operation))
 	})
 	return n, lim.list, nil

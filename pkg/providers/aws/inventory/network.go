@@ -1,3 +1,5 @@
+// Package inventory describes what was read from an AWS account. It is plain
+// data with no SDK, so that analysis can be tested without one.
 package inventory
 
 // Network is the network configuration of an account, across regions.

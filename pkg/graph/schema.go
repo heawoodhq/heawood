@@ -1,15 +1,17 @@
 // Package graph holds the node and edge model and finds paths through it.
 package graph
 
-// NodeID identifies a node. For AWS resources it is the ARN, so that it stays the
-// same from one snapshot to the next. Things with no ARN, such as the internet,
-// use a fixed name.
+import "github.com/heawoodhq/heawood/pkg/cloud"
+
+// NodeID identifies a node. It is the provider's globally unique name for the
+// resource, such as an AWS ARN, so that it stays the same from one snapshot to
+// the next. Things with no such name, such as the internet, use a fixed one.
 type NodeID string
 
 // Internet is the ID of the node that stands for anyone on the internet.
 const Internet NodeID = "internet"
 
-// NodeKind says what a node is.
+// NodeKind says what a node is, in terms that hold for any cloud.
 type NodeKind string
 
 const (
@@ -35,7 +37,7 @@ type EdgeKind string
 const (
 	EdgeReaches   EdgeKind = "reaches"    // can open a network connection to
 	EdgeRunsAs    EdgeKind = "runs_as"    // uses the permissions of
-	EdgeCanAssume EdgeKind = "can_assume" // can assume the role
+	EdgeCanAssume EdgeKind = "can_assume" // can take on the identity
 	EdgeInvokes   EdgeKind = "invokes"    // can call
 	EdgeCanRead   EdgeKind = "can_read"
 	EdgeCanWrite  EdgeKind = "can_write"
@@ -44,9 +46,12 @@ const (
 
 // Node is a resource or principal.
 type Node struct {
-	ID      NodeID
-	Kind    NodeKind
-	Name    string
+	ID   NodeID
+	Kind NodeKind
+	Name string
+	// Provider is empty for nodes that belong to no cloud, such as the internet.
+	Provider cloud.Name
+	// Account is an AWS account, Azure subscription or GCP project.
 	Account string
 	Region  string
 	Props   map[string]string

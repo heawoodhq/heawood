@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/heawoodhq/heawood/pkg/inventory"
+	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
 // Identity is a user or role with every statement that applies to it.

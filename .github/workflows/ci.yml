@@ -1,8 +1,12 @@
 name: CI
+# Tests the Go code. A change to only the website or the docs doesn't need it:
+# Vercel builds the website.
 on:
   push:
     branches: [main]
+    paths-ignore: ["website/**", "docs/**", "**.md"]
   pull_request:
+    paths-ignore: ["website/**", "docs/**", "**.md"]
 
 permissions:
   contents: read

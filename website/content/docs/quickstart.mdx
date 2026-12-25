@@ -1,23 +1,24 @@
 ---
 title: Quickstart
-description: Build Heawood, read an account and see your first findings.
+description: Install Heawood, read an account and see your first findings.
 ---
 
-You need [Go](https://go.dev/dl/) 1.24 or later, and an AWS profile that can read your account's configuration.
+You need an AWS profile that can read your account's configuration.
 
 <Steps>
 <Step>
 
-### Build it
+### Install it
 
-```bash
-git clone https://github.com/heawoodhq/heawood
-cd heawood
-CGO_ENABLED=0 go build ./cmd/heawood
+```bash tab="Homebrew"
+brew install heawoodhq/tap/heawood
 ```
 
-This makes one file, `heawood`. Move it to a folder on your `PATH`, or run it as `./heawood`. See
-[installation](/docs/installation) for more.
+```bash tab="Script"
+curl -fsSL https://www.heawoodhq.com/install.sh | sh
+```
+
+For Windows, or to build it yourself, see [installation](/docs/installation).
 
 </Step>
 <Step>

@@ -52,7 +52,7 @@ const allActions = `{"Statement":{"Effect":"Allow","Action":"*","Resource":"*"}}
 // run previews a command line given as words.
 func run(t *testing.T, snapshot string, words ...string) (diff.Result, []string) {
 	t.Helper()
-	p, err := Analyzer{}.Preview(account, []byte(snapshot), provider.Change{Command: words, ReadFile: os.ReadFile})
+	p, err := Analyzer{}.Preview(account, []byte(snapshot), provider.Change{Commands: [][]string{words}, ReadFile: os.ReadFile})
 	if err != nil {
 		t.Fatal(err)
 	}

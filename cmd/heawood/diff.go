@@ -43,7 +43,10 @@ func newDiffCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			change := provider.Change{Command: args, ReadFile: os.ReadFile}
+			change := provider.Change{ReadFile: os.ReadFile}
+			if len(args) > 0 {
+				change.Commands = [][]string{args}
+			}
 			switch {
 			case (plan == "") == (len(args) == 0):
 				return errors.New("give either --plan or a command after --")

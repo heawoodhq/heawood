@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/heawoodhq/heawood/pkg/provider"
 	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
@@ -74,10 +75,6 @@ func (c cli) text(flag string) (string, error) {
 			return string(data), err
 		}
 	}
-	// A variable or substitution has no value until the shell runs it.
-	if strings.HasPrefix(v, "$") || strings.HasPrefix(v, "`") {
-		return "", fmt.Errorf("the value of --%s is worked out by the shell", flag)
-	}
 	return v, nil
 }
 
@@ -86,6 +83,8 @@ var readPrefixes = []string{"get-", "list-", "describe-", "head-", "lookup-", "b
 
 func (c cli) readOnly() bool {
 	switch {
+	case unknown(c.service) || unknown(c.operation):
+		return false
 	case c.service == "" || c.service == "help" || c.operation == "" || c.operation == "help" || c.has("generate-cli-skeleton"):
 		return true
 	case c.service == "configure" || c.service == "sso":
@@ -120,10 +119,29 @@ var mutations = map[string]func(*editor, cli) error{
 	"lambda add-permission":                addFunctionPermission,
 }
 
+// unknown reports whether a word, or a flag's value, is worked out by the shell.
+func unknown(word string) bool {
+	_, value, _ := strings.Cut(word, "=")
+	return strings.HasPrefix(word, provider.Unknown) || strings.HasPrefix(word, "--") && strings.HasPrefix(value, provider.Unknown)
+}
+
+func forAWS(argv []string) bool {
+	return len(argv) > 0 && filepath.Base(argv[0]) == "aws"
+}
+
+// Mutates implements provider.Planner.
+func (Analyzer) Mutates(argv []string) bool {
+	if !forAWS(argv) {
+		return false
+	}
+	c := parseCLI(argv[1:])
+	return !c.readOnly() && !c.has("dry-run")
+}
+
 // command applies an AWS command line. Commands that only read, and commands
 // that are not for AWS, change nothing.
 func (e *editor) command(argv []string, readFile func(string) ([]byte, error)) {
-	if len(argv) == 0 || filepath.Base(argv[0]) != "aws" {
+	if !forAWS(argv) {
 		return
 	}
 	c := parseCLI(argv[1:])
@@ -139,6 +157,8 @@ func (e *editor) command(argv []string, readFile func(string) ([]byte, error)) {
 	case c.has("cli-input-json") || c.has("cli-input-yaml"):
 		e.skip("aws %s: its input comes from --cli-input", name)
 	case c.has("dry-run"):
+	case slices.ContainsFunc(argv, unknown):
+		e.skip("aws %s: part of it is worked out by the shell", name)
 	default:
 		if err := apply(e, c); err != nil {
 			e.skip("aws %s: %v", name, err)
@@ -321,12 +341,25 @@ func (e *editor) instanceByFlag(c cli) (*inventory.Instance, error) {
 	return i, nil
 }
 
+// haveGroups checks that the rules of every group named are known.
+func (e *editor) haveGroups(ids []string) error {
+	for _, id := range ids {
+		if find(e.s.Network.SecurityGroups, func(g inventory.SecurityGroup) bool { return g.ID == id }) == nil {
+			return fmt.Errorf("security group %q is not in the snapshot", id)
+		}
+	}
+	return nil
+}
+
 func modifyInstanceGroups(e *editor, c cli) error {
 	if !c.has("groups") {
 		return errors.New("only --groups is modelled")
 	}
 	i, err := e.instanceByFlag(c)
 	if err != nil {
+		return err
+	}
+	if err := e.haveGroups(c.flags["groups"]); err != nil {
 		return err
 	}
 	i.SecurityGroupIDs = c.flags["groups"]
@@ -536,6 +569,9 @@ func modifyDatabase(e *editor, c cli) error {
 		d.PubliclyAccessible = false
 	}
 	if ids := c.flags["vpc-security-group-ids"]; len(ids) > 0 {
+		if err := e.haveGroups(ids); err != nil {
+			return err
+		}
 		d.SecurityGroupIDs = ids
 	}
 	return nil

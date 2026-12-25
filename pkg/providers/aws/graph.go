@@ -67,9 +67,9 @@ func (p *Provider) build(s snapshot) (*graph.Graph, error) {
 	b.identities(s.IAM)
 	b.workloads(s)
 	b.stores(s.Data)
-	if len(s.Agents.Gateways) > 0 {
-		b.node(graph.Node{ID: graph.Internet, Kind: graph.KindInternet, Name: "internet"})
-	}
+	b.network(s)
+	b.publicBuckets(s.Data)
+	b.access(s.Data)
 	b.agents(s)
 	return b.g, b.err
 }

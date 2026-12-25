@@ -1,0 +1,48 @@
+version: 2
+project_name: heawood
+
+before:
+  hooks:
+    - go mod download
+
+builds:
+  - main: ./cmd/heawood
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    goos: [darwin, linux, windows]
+    goarch: [amd64, arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - name_template: "heawood_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [LICENSE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+# Needs the repository heawoodhq/homebrew-tap, and a token that can write to it.
+homebrew_casks:
+  - name: heawood
+    repository:
+      owner: heawoodhq
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    homepage: https://github.com/heawoodhq/heawood
+    description: Find the attack paths to your cloud data, and stop new ones
+    # The binaries are not signed or notarised by Apple.
+    hooks:
+      post:
+        install: |
+          if OS.mac?
+            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/heawood"]
+          end
+
+release:
+  draft: true

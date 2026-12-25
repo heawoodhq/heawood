@@ -146,3 +146,23 @@ func TestDiff(t *testing.T) {
 		t.Error("diff without a plan:", code, out)
 	}
 }
+
+func TestDiffSARIF(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"diff", "--sarif", "--plan", "../../pkg/providers/aws/testdata/plan/plan.json", "--db", saved(t, "plan/account.json")}, &stdout, &stderr)
+	var log struct {
+		Version string
+		Runs    []struct {
+			Results []struct {
+				RuleID, Level string
+				Locations     []any
+			}
+		}
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &log); err != nil || code != 1 {
+		t.Fatal(err, code, stderr.String())
+	}
+	if log.Version != "2.1.0" || len(log.Runs) != 1 || len(log.Runs[0].Results) != 5 || log.Runs[0].Results[0].Level != "error" || len(log.Runs[0].Results[0].Locations) != 1 {
+		t.Errorf("%+v", log)
+	}
+}

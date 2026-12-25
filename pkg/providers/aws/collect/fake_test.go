@@ -5,6 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/aws/aws-sdk-go-v2/service/rds"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3control"
+	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
+	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"os"
 	"strconv"
 	"sync"
@@ -173,13 +178,71 @@ func (c fakeECS) DescribeTaskDefinition(context.Context, *ecs.DescribeTaskDefini
 	return answer[ecs.DescribeTaskDefinitionOutput](c.f, c.region, "DescribeTaskDefinition", nil)
 }
 
+type fakeData struct {
+	f      *fixtures
+	region string
+}
+
+func (c fakeData) DescribeDBInstances(_ context.Context, in *rds.DescribeDBInstancesInput, _ ...func(*rds.Options)) (*rds.DescribeDBInstancesOutput, error) {
+	return answer[rds.DescribeDBInstancesOutput](c.f, c.region, "DescribeDBInstances", in.Marker)
+}
+func (c fakeData) ListSecrets(_ context.Context, in *secretsmanager.ListSecretsInput, _ ...func(*secretsmanager.Options)) (*secretsmanager.ListSecretsOutput, error) {
+	return answer[secretsmanager.ListSecretsOutput](c.f, c.region, "ListSecrets", in.NextToken)
+}
+func (c fakeData) DescribeParameters(_ context.Context, in *ssm.DescribeParametersInput, _ ...func(*ssm.Options)) (*ssm.DescribeParametersOutput, error) {
+	return answer[ssm.DescribeParametersOutput](c.f, c.region, "DescribeParameters", in.NextToken)
+}
+
+type fakeS3 struct {
+	f      *fixtures
+	region string
+}
+
+func (c fakeS3) ListBuckets(_ context.Context, in *s3.ListBucketsInput, _ ...func(*s3.Options)) (*s3.ListBucketsOutput, error) {
+	return answer[s3.ListBucketsOutput](c.f, c.region, "ListBuckets", in.ContinuationToken)
+}
+func (c fakeS3) GetBucketLocation(context.Context, *s3.GetBucketLocationInput, ...func(*s3.Options)) (*s3.GetBucketLocationOutput, error) {
+	return answer[s3.GetBucketLocationOutput](c.f, c.region, "GetBucketLocation", nil)
+}
+
+// The "site" bucket is shared with everyone; "logs" has nothing set.
+func (c fakeS3) GetPublicAccessBlock(_ context.Context, in *s3.GetPublicAccessBlockInput, _ ...func(*s3.Options)) (*s3.GetPublicAccessBlockOutput, error) {
+	if *in.Bucket != "site" {
+		return nil, &smithy.GenericAPIError{Code: "NoSuchPublicAccessBlockConfiguration"}
+	}
+	return answer[s3.GetPublicAccessBlockOutput](c.f, c.region, "GetPublicAccessBlock", nil)
+}
+func (c fakeS3) GetBucketPolicy(_ context.Context, in *s3.GetBucketPolicyInput, _ ...func(*s3.Options)) (*s3.GetBucketPolicyOutput, error) {
+	if *in.Bucket != "site" {
+		return nil, &smithy.GenericAPIError{Code: "NoSuchBucketPolicy"}
+	}
+	return answer[s3.GetBucketPolicyOutput](c.f, c.region, "GetBucketPolicy", nil)
+}
+func (c fakeS3) GetBucketAcl(_ context.Context, in *s3.GetBucketAclInput, _ ...func(*s3.Options)) (*s3.GetBucketAclOutput, error) {
+	if *in.Bucket != "site" {
+		return &s3.GetBucketAclOutput{}, nil
+	}
+	return answer[s3.GetBucketAclOutput](c.f, c.region, "GetBucketAcl", nil)
+}
+
+type fakeS3Account struct{ f *fixtures }
+
+func (c fakeS3Account) GetPublicAccessBlock(context.Context, *s3control.GetPublicAccessBlockInput, ...func(*s3control.Options)) (*s3control.GetPublicAccessBlockOutput, error) {
+	return answer[s3control.GetPublicAccessBlockOutput](c.f, "global", "GetAccountPublicAccessBlock", nil)
+}
+
 func fake(t *testing.T, fail func(region, operation string, page int) error) (*Collector, *fixtures) {
 	f := &fixtures{t: t, fail: fail, calls: map[string]int{}}
 	return &Collector{
-		EC2:      func(region string) EC2API { return fakeEC2{f, region} },
-		ELB:      func(region string) ELBAPI { return fakeELB{f, region} },
-		Identity: func() IAMAPI { return fakeIAM{f} },
-		Lambda:   func(region string) LambdaAPI { return fakeLambda{f, region} },
-		ECS:      func(region string) ECSAPI { return fakeECS{f, region} },
+		EC2:       func(region string) EC2API { return fakeEC2{f, region} },
+		ELB:       func(region string) ELBAPI { return fakeELB{f, region} },
+		Identity:  func() IAMAPI { return fakeIAM{f} },
+		Lambda:    func(region string) LambdaAPI { return fakeLambda{f, region} },
+		ECS:       func(region string) ECSAPI { return fakeECS{f, region} },
+		RDS:       func(region string) RDSAPI { return fakeData{f, region} },
+		Secrets:   func(region string) SecretsAPI { return fakeData{f, region} },
+		SSM:       func(region string) SSMAPI { return fakeData{f, region} },
+		S3:        func(region string) S3API { return fakeS3{f, region} },
+		S3Account: func() S3AccountAPI { return fakeS3Account{f} },
 	}, f
 }

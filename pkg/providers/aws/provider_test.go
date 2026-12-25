@@ -3,6 +3,8 @@ package aws
 import (
 	"context"
 	"errors"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3control"
 	"testing"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
@@ -18,6 +20,18 @@ const (
 	userARN = "arn:aws:iam::111111111111:user/dev"
 	roleARN = "arn:aws:iam::111111111111:role/admin"
 )
+
+type noBuckets struct{ collect.S3API }
+
+func (noBuckets) ListBuckets(context.Context, *s3.ListBucketsInput, ...func(*s3.Options)) (*s3.ListBucketsOutput, error) {
+	return &s3.ListBucketsOutput{}, nil
+}
+
+type noBlock struct{}
+
+func (noBlock) GetPublicAccessBlock(context.Context, *s3control.GetPublicAccessBlockInput, ...func(*s3control.Options)) (*s3control.GetPublicAccessBlockOutput, error) {
+	return &s3control.GetPublicAccessBlockOutput{}, nil
+}
 
 type fakeIAM struct{}
 
@@ -37,9 +51,13 @@ func (fakeIAM) GetAccountAuthorizationDetails(context.Context, *sdk.GetAccountAu
 
 func fake() *Provider {
 	return &Provider{
-		account:   "111111111111",
-		regions:   func(context.Context) ([]string, error) { return nil, nil }, // no regional resources
-		collector: &collect.Collector{Identity: func() collect.IAMAPI { return fakeIAM{} }},
+		account: "111111111111",
+		regions: func(context.Context) ([]string, error) { return nil, nil }, // no regional resources
+		collector: &collect.Collector{
+			Identity:  func() collect.IAMAPI { return fakeIAM{} },
+			S3:        func(string) collect.S3API { return noBuckets{} },
+			S3Account: func() collect.S3AccountAPI { return noBlock{} },
+		},
 	}
 }
 

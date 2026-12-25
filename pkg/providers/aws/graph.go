@@ -13,6 +13,7 @@ import (
 type snapshot struct {
 	IAM     inventory.IAM     `json:"iam"`
 	Compute inventory.Compute `json:"compute"`
+	Data    inventory.Data    `json:"data"`
 }
 
 // builder adds to a graph and remembers the first failure, so that the code
@@ -60,6 +61,7 @@ func (p *Provider) build(s snapshot) (*graph.Graph, error) {
 	b := &builder{g: graph.New(), account: p.account}
 	b.identities(s.IAM)
 	b.workloads(s)
+	b.stores(s.Data)
 	return b.g, b.err
 }
 
@@ -115,4 +117,20 @@ func (b *builder) workloads(s snapshot) {
 
 func (b *builder) instanceID(i inventory.Instance) graph.NodeID {
 	return graph.NodeID("arn:aws:ec2:" + i.Region + ":" + b.account + ":instance/" + i.ID)
+}
+
+// stores adds where data is kept.
+func (b *builder) stores(d inventory.Data) {
+	for _, s := range d.Buckets {
+		b.node(graph.Node{ID: graph.NodeID(s.ARN), Kind: graph.KindBucket, Name: s.Name, Region: s.Region})
+	}
+	for _, s := range d.Databases {
+		b.node(graph.Node{ID: graph.NodeID(s.ARN), Kind: graph.KindDatabase, Name: s.ID, Region: s.Region})
+	}
+	for _, s := range d.Secrets {
+		b.node(graph.Node{ID: graph.NodeID(s.ARN), Kind: graph.KindSecret, Name: s.Name, Region: s.Region})
+	}
+	for _, s := range d.Parameters {
+		b.node(graph.Node{ID: graph.NodeID(s.ARN), Kind: graph.KindParameter, Name: s.Name, Region: s.Region})
+	}
 }

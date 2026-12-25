@@ -67,5 +67,10 @@ func (p *Provider) read(ctx context.Context) (s snapshot, limitations []cloud.Li
 		return s, nil, fmt.Errorf("read compute: %w", err)
 	}
 	s.Compute = compute
+	limitations = append(limitations, more...)
+	s.Data, more, err = p.collector.Data(ctx, p.account, regions)
+	if err != nil {
+		return s, nil, fmt.Errorf("read data stores: %w", err)
+	}
 	return s, append(limitations, more...), nil
 }

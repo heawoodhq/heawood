@@ -11,6 +11,11 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2 v1.68.1
 	github.com/aws/aws-sdk-go-v2/service/iam v1.72.1
 	github.com/aws/aws-sdk-go-v2/service/lambda v1.122.0
+	github.com/aws/aws-sdk-go-v2/service/rds v1.139.0
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.1
+	github.com/aws/aws-sdk-go-v2/service/s3control v1.84.1
+	github.com/aws/aws-sdk-go-v2/service/secretsmanager v1.53.1
+	github.com/aws/aws-sdk-go-v2/service/ssm v1.86.1
 	github.com/aws/smithy-go v1.31.0
 	github.com/spf13/cobra v1.10.2
 	modernc.org/sqlite v1.46.1
@@ -20,8 +25,11 @@ require (
 	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.8.0 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.18 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.18 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.18 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.30 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.19 // indirect
 	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.18 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.0 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect

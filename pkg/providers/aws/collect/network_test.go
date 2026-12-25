@@ -144,7 +144,8 @@ func TestCancelledContextIsAnError(t *testing.T) {
 // The collector can only call what its interfaces list, so this keeps it
 // read-only.
 func TestOnlyReadOperationsAreAvailable(t *testing.T) {
-	for _, api := range []reflect.Type{reflect.TypeFor[EC2API](), reflect.TypeFor[ELBAPI](), reflect.TypeFor[IAMAPI](), reflect.TypeFor[LambdaAPI](), reflect.TypeFor[ECSAPI]()} {
+	for _, api := range []reflect.Type{reflect.TypeFor[EC2API](), reflect.TypeFor[ELBAPI](), reflect.TypeFor[IAMAPI](), reflect.TypeFor[LambdaAPI](), reflect.TypeFor[ECSAPI](),
+		reflect.TypeFor[RDSAPI](), reflect.TypeFor[S3API](), reflect.TypeFor[S3AccountAPI](), reflect.TypeFor[SecretsAPI](), reflect.TypeFor[SSMAPI]()} {
 		for i := range api.NumMethod() {
 			if name := api.Method(i).Name; !strings.HasPrefix(name, "Describe") && !strings.HasPrefix(name, "Get") && !strings.HasPrefix(name, "List") {
 				t.Errorf("%s has %s", api.Name(), name)
@@ -173,5 +174,18 @@ func TestRegions(t *testing.T) {
 	}
 	if _, err := Regions(context.Background(), regionList{}); err == nil {
 		t.Error("expected an error")
+	}
+}
+
+// Names starting Get or Describe are not enough: these also read data.
+func TestNoInterfaceCanReadData(t *testing.T) {
+	banned := []string{"GetObject", "GetSecretValue", "BatchGetSecretValue", "GetParameter", "GetParameters", "GetParametersByPath",
+		"GetParameterHistory", "GetItem", "GetRecords", "GetLogEvents"}
+	for _, api := range []reflect.Type{reflect.TypeFor[S3API](), reflect.TypeFor[SecretsAPI](), reflect.TypeFor[SSMAPI](), reflect.TypeFor[RDSAPI]()} {
+		for i := range api.NumMethod() {
+			if name := api.Method(i).Name; slices.Contains(banned, name) {
+				t.Errorf("%s can call %s", api.Name(), name)
+			}
+		}
 	}
 }

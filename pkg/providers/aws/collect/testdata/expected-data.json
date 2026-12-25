@@ -1,0 +1,53 @@
+{
+  "buckets": [
+    {
+      "name": "logs",
+      "arn": "arn:aws:s3:::logs",
+      "region": "eu-west-1"
+    },
+    {
+      "name": "site",
+      "arn": "arn:aws:s3:::site",
+      "region": "eu-west-1",
+      "publicAccessBlock": {},
+      "policy": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::site/*\"}]}",
+      "publicAcl": [
+        "READ"
+      ]
+    }
+  ],
+  "accountPublicAccessBlock": {
+    "restrictPublicBuckets": true
+  },
+  "databases": [
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:rds:eu-west-1:111111111111:db:orders",
+      "id": "orders",
+      "engine": "postgres",
+      "port": 5432,
+      "publiclyAccessible": true,
+      "subnetIds": [
+        "subnet-public"
+      ],
+      "securityGroupIds": [
+        "sg-web"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:secretsmanager:eu-west-1:111111111111:secret:db-AbC123",
+      "name": "db"
+    }
+  ],
+  "parameters": [
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:ssm:eu-west-1:111111111111:parameter/app/token",
+      "name": "/app/token",
+      "type": "SecureString"
+    }
+  ]
+}

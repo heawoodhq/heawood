@@ -17,6 +17,11 @@ import (
 	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
 	"github.com/aws/aws-sdk-go-v2/service/lambda"
+	"github.com/aws/aws-sdk-go-v2/service/rds"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3control"
+	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
+	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/smithy-go"
 )
 
@@ -49,6 +54,37 @@ type ECSAPI interface {
 	DescribeTaskDefinition(context.Context, *ecs.DescribeTaskDefinitionInput, ...func(*ecs.Options)) (*ecs.DescribeTaskDefinitionOutput, error)
 }
 
+// RDSAPI is the part of RDS the collector uses.
+type RDSAPI interface {
+	rds.DescribeDBInstancesAPIClient
+}
+
+// S3API is the part of S3 the collector uses. It has no way to read an object.
+type S3API interface {
+	s3.ListBucketsAPIClient
+	GetBucketLocation(context.Context, *s3.GetBucketLocationInput, ...func(*s3.Options)) (*s3.GetBucketLocationOutput, error)
+	GetPublicAccessBlock(context.Context, *s3.GetPublicAccessBlockInput, ...func(*s3.Options)) (*s3.GetPublicAccessBlockOutput, error)
+	GetBucketPolicy(context.Context, *s3.GetBucketPolicyInput, ...func(*s3.Options)) (*s3.GetBucketPolicyOutput, error)
+	GetBucketAcl(context.Context, *s3.GetBucketAclInput, ...func(*s3.Options)) (*s3.GetBucketAclOutput, error)
+}
+
+// S3AccountAPI is the part of S3 Control the collector uses.
+type S3AccountAPI interface {
+	GetPublicAccessBlock(context.Context, *s3control.GetPublicAccessBlockInput, ...func(*s3control.Options)) (*s3control.GetPublicAccessBlockOutput, error)
+}
+
+// SecretsAPI is the part of Secrets Manager the collector uses. It has no way
+// to read a secret's value.
+type SecretsAPI interface {
+	secretsmanager.ListSecretsAPIClient
+}
+
+// SSMAPI is the part of SSM the collector uses. It has no way to read a
+// parameter's value.
+type SSMAPI interface {
+	ssm.DescribeParametersAPIClient
+}
+
 // ELBAPI is the part of Elastic Load Balancing the collector uses.
 type ELBAPI interface {
 	elb.DescribeLoadBalancersAPIClient
@@ -61,10 +97,15 @@ type ELBAPI interface {
 // Collector reads an account.
 type Collector struct {
 	// EC2 and ELB return the client for a region.
-	EC2    func(region string) EC2API
-	ELB    func(region string) ELBAPI
-	Lambda func(region string) LambdaAPI
-	ECS    func(region string) ECSAPI
+	EC2       func(region string) EC2API
+	ELB       func(region string) ELBAPI
+	Lambda    func(region string) LambdaAPI
+	ECS       func(region string) ECSAPI
+	RDS       func(region string) RDSAPI
+	S3        func(region string) S3API
+	S3Account func() S3AccountAPI
+	Secrets   func(region string) SecretsAPI
+	SSM       func(region string) SSMAPI
 	// Identity returns the IAM client.
 	Identity func() IAMAPI
 	// Concurrency is how many regions are read at once. Zero means 4.
@@ -85,6 +126,25 @@ func New(cfg awssdk.Config) *Collector {
 		},
 		ECS: func(region string) ECSAPI {
 			return ecs.NewFromConfig(cfg, func(o *ecs.Options) { o.Region = region })
+		},
+		RDS: func(region string) RDSAPI {
+			return rds.NewFromConfig(cfg, func(o *rds.Options) { o.Region = region })
+		},
+		S3: func(region string) S3API {
+			return s3.NewFromConfig(cfg, func(o *s3.Options) { o.Region = region })
+		},
+		S3Account: func() S3AccountAPI {
+			return s3control.NewFromConfig(cfg, func(o *s3control.Options) {
+				if o.Region == "" {
+					o.Region = "us-east-1"
+				}
+			})
+		},
+		Secrets: func(region string) SecretsAPI {
+			return secretsmanager.NewFromConfig(cfg, func(o *secretsmanager.Options) { o.Region = region })
+		},
+		SSM: func(region string) SSMAPI {
+			return ssm.NewFromConfig(cfg, func(o *ssm.Options) { o.Region = region })
 		},
 		Identity: func() IAMAPI {
 			// IAM is global, but the SDK needs a region to sign for.

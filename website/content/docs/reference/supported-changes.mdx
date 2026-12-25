@@ -1,0 +1,38 @@
+---
+title: Supported changes
+description: The AWS commands and Terraform resources that diff, the hook and MCP can check.
+---
+
+Heawood models the changes that most often open a path. Anything else that changes AWS is reported as **not checked**, never
+as safe.
+
+## AWS commands
+
+| Service | Commands |
+|---|---|
+| EC2 | `authorize-security-group-ingress`, `modify-instance-attribute`, `modify-instance-metadata-options`, `associate-iam-instance-profile` |
+| IAM | `attach-role-policy`, `attach-user-policy`, `put-role-policy`, `put-user-policy`, `update-assume-role-policy` |
+| S3 | `s3api put-bucket-policy`, `s3api put-bucket-acl`, `s3api delete-public-access-block`, `s3control delete-public-access-block` |
+| RDS | `modify-db-instance` |
+| Lambda | `create-function-url-config`, `add-permission` |
+
+Commands that only read, and commands with `--dry-run`, pass.
+
+These can't be checked:
+
+- a command that takes its input from `--cli-input-json` or `--cli-input-yaml`
+- a command with a part that only the shell knows, such as `$ROLE`
+
+## Terraform resources
+
+| Area | Types |
+|---|---|
+| Network | `aws_internet_gateway`, `aws_nat_gateway`, `aws_subnet`, `aws_route_table`, `aws_route`, `aws_route_table_association` |
+| Security groups | `aws_security_group`, `aws_security_group_rule`, `aws_vpc_security_group_ingress_rule` |
+| IAM | `aws_iam_policy`, `aws_iam_role`, `aws_iam_user`, `aws_iam_instance_profile`, `aws_iam_role_policy`, `aws_iam_user_policy`, `aws_iam_role_policy_attachment`, `aws_iam_user_policy_attachment` |
+| S3 | `aws_s3_bucket`, `aws_s3_bucket_public_access_block`, `aws_s3_bucket_policy`, `aws_s3_bucket_acl`, `aws_s3_account_public_access_block` |
+| Databases | `aws_db_instance`, `aws_db_subnet_group` |
+| Compute | `aws_instance`, `aws_lambda_function`, `aws_lambda_function_url`, `aws_lambda_permission` |
+
+Types that can't open a path aren't mentioned: CloudWatch, bucket versioning, encryption, logging and lifecycle, S3 objects,
+ECR lifecycle policies and security group egress rules. Every other `aws_` type in the plan is listed as not checked.

@@ -1,0 +1,41 @@
+---
+title: heawood sync
+description: Read an account with read-only calls and save a snapshot of it on this machine.
+---
+
+```bash
+heawood sync --profile my-profile
+```
+
+`sync` reads the account that your credentials belong to. In a terminal it shows each step as it goes, with the regions
+being read. In a pipe or in CI, it prints plain text.
+
+## Flags
+
+| Flag | What it does | Default |
+|---|---|---|
+| `--profile` | The AWS profile to sign in with. Without it, the usual AWS credential chain is used. |  |
+| `--region` | A region to read. Repeat it for more. | every enabled region |
+| `--cloud` | The cloud to read. Only aws is supported. | `aws` |
+| `--db <file>` | Where to save the snapshot. | `~/.heawood/state.db` |
+
+## Read some regions only
+
+```bash
+heawood sync --profile my-profile --region us-east-1 --region eu-west-1
+```
+
+What is in other regions is then missing from every answer. IAM and the list of buckets are always read, because they
+belong to the whole account.
+
+## When something can't be read
+
+A sync doesn't fail because one region or service refused. It carries on, saves what it could read, and lists the rest:
+those are the snapshot's **limitations**. `audit`, the dashboard and the JSON output repeat them, so that a short list of
+findings isn't mistaken for a clean account.
+
+If you see limitations, compare your permissions with [the list that Heawood uses](/docs/guides/aws-access).
+
+## Stop it
+
+Ctrl-C stops the sync and saves nothing. Your last snapshot stays as it was.

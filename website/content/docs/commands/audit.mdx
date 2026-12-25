@@ -1,0 +1,69 @@
+---
+title: heawood audit
+description: Show what is wrong in the saved snapshot, with a path and a fix for each finding.
+---
+
+```bash
+heawood audit
+```
+
+`audit` runs every [rule](/docs/reference/rules) over the snapshot. It works offline and needs no credentials.
+
+```text
+CRITICAL  HW-EXP-011  Credential-theft path from the internet
+  web
+  The instance answers metadata requests with no token, so a request-forgery flaw in anything it serves gives away the credentials of web.
+    internet
+    └─ reaches on 22, 3389, 5432/tcp ─▶ web (instance)
+       └─ runs as ─▶ web (role)
+  Fix: Require IMDSv2.
+    aws ec2 modify-instance-metadata-options --instance-id i-web --http-tokens required --region eu-west-1
+```
+
+Each finding has its severity, rule and title, then the resource, why it matters, the path if there is one, and a fix.
+Heawood never runs the fix.
+
+## Flags
+
+| Flag | What it does | Default |
+|---|---|---|
+| `--agents` | Show what each AI agent can reach, and only the findings about agents. |  |
+| `--fail-on` | Exit with status 1 on a finding this bad or worse. One of `low`, `medium`, `high` or `critical`. |  |
+| `--html <file>` | Also write the whole report to this file as a web page. |  |
+| `--json` | Print JSON instead of text. |  |
+| `--db <file>` | The snapshot to read. | `~/.heawood/state.db` |
+
+## See what agents can reach
+
+```bash
+heawood audit --agents
+```
+
+```text
+demo_support_agent (agent)
+├─ calls demo-gateway (gateway)
+│  └─ calls support-tools (tool): lookup_customer, export_customers, delete_records, send_email
+└─ runs as demo-agent-runtime (role)
+   ├─ can read demo-artifacts-111111111111-us-east-1 (bucket)
+   └─ can read, write, delete demo-customer-exports-111111111111-us-east-1 (bucket)
+```
+
+The guide to [AI agents](/docs/guides/ai-agents) explains how to read this.
+
+## Share a report
+
+```bash
+heawood audit --html report.html
+```
+
+This writes the same page as the [dashboard](/docs/commands/dashboard) to one file. The file fetches nothing, so it opens
+anywhere. It describes your account, so share it as carefully as the snapshot.
+
+## Use it in a script
+
+```bash
+heawood audit --json --fail-on critical > findings.json
+```
+
+The JSON is described in [output formats](/docs/reference/output), and the statuses in
+[exit codes](/docs/reference/exit-codes).

@@ -1,0 +1,49 @@
+---
+title: heawood hook
+description: Check each command that Claude Code is about to run, and stop the ones that open a path.
+---
+
+`heawood hook claude-code` is a `PreToolUse` hook for Claude Code's Bash tool. Claude Code runs it: you don't. To set it up,
+follow the [Claude Code guide](/docs/guides/claude-code).
+
+It reads the event on standard input, checks the command against the snapshot, and answers in one of three ways.
+
+| Answer | What happens |
+|---|---|
+| Deny | The command doesn't run. The agent is told why, and what to do instead |
+| Ask | Claude Code asks you |
+| Nothing | Your usual permissions apply. Heawood never approves a command |
+
+## What it answers
+
+| The command | Answer |
+|---|---|
+| Doesn't change anything in AWS, such as `ls` or `aws s3 ls` | Nothing |
+| A checked change that opens nothing | Nothing, unless the snapshot is older than `--max-age`. Then it asks |
+| Opens a path to data, or adds a high or critical finding | Deny |
+| Adds only a smaller finding | Ask |
+| A change that isn't modelled, or has a part only the shell knows, such as `$ROLE` | Ask |
+| `terraform apply` with a saved plan, on its own | Checks the plan |
+| `terraform apply` with no plan, or after other commands on the same line | Deny, saying to plan first |
+| `terraform destroy` | Ask |
+| A change through another program, such as `aws-vault exec prod -- aws …` | Ask |
+| Any change, when there is no snapshot or the check fails | Ask |
+
+For example, opening SSH to everyone gets this answer:
+
+```text
+It has not run. If it did, these problems would be new:
+HIGH HW-NET-001: Security group opens SSH to the internet (default (sg-default)). Instead: Allow only the addresses that need it.
+```
+
+## Flags
+
+| Flag | What it does | Default |
+|---|---|---|
+| `--max-age` | Ask about any change when the snapshot is older than this. `0` means never. | `24h` |
+| `--db <file>` | The snapshot to check against. | `~/.heawood/state.db` |
+
+<Callout title="A guardrail, not a security boundary" type="warn">
+  The hook reads the command line only. It doesn't see what a script, a Makefile or a program using an SDK does. It is there to
+  catch mistakes. To limit what an agent can do, limit its AWS credentials.
+</Callout>

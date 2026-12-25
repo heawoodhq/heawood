@@ -1,0 +1,55 @@
+---
+title: Check Terraform plans
+description: See what a plan would newly expose before you apply it.
+---
+
+<Steps>
+<Step>
+
+### Read the account
+
+```bash
+heawood sync --profile my-profile
+```
+
+Use the account that the plan is for. The plan says what will change, and the snapshot says what it will be joined to.
+
+</Step>
+<Step>
+
+### Save the plan as JSON
+
+```bash
+terraform plan -out tfplan
+terraform show -json tfplan > tfplan.json
+```
+
+</Step>
+<Step>
+
+### Check it
+
+```bash
+heawood diff --plan tfplan.json
+```
+
+It exits with status 1 when the plan adds a critical finding. To be stricter, use `--fail-on high`.
+
+</Step>
+</Steps>
+
+<Callout title="Plans can hold secrets" type="warn">
+  Terraform writes sensitive values into the plan and its JSON. Delete `tfplan.json` when you are done, and don't commit it.
+</Callout>
+
+## Values that aren't known yet
+
+Terraform doesn't know some values until it applies the plan. If a new bucket's policy uses the bucket's ARN, the plan
+can't show the policy. When such a value could open a path, Heawood lists it under **Not checked** and says which one.
+
+To check it, look at the policy yourself, or apply in two steps so that the value is known in the second.
+
+## What is checked
+
+Heawood models the [resource types](/docs/reference/supported-changes#terraform-resources) that decide who can reach what.
+Other AWS types are listed as not checked, except for a few that can't open anything, such as log groups.

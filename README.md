@@ -3,7 +3,7 @@
 Find attack paths in your cloud accounts from your terminal. AWS is the first
 provider; the [architecture](docs/architecture.md) leaves room for others.
 
-**Status: early development, AWS only, and not yet tried on a large account.**
+**Status: alpha. Supports AWS today.**
 
 ## Principles
 

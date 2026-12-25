@@ -1,0 +1,69 @@
+---
+title: GitHub Actions
+description: Report what a pull request's plan would expose, in GitHub's code scanning.
+---
+
+The action builds Heawood, reads the account with the job's AWS credentials, then checks the plan. It writes the result as
+SARIF, which GitHub shows on the pull request.
+
+```yaml title=".github/workflows/heawood.yml"
+name: Heawood
+on: pull_request
+
+permissions:
+  contents: read
+  id-token: write          # to get AWS credentials
+  security-events: write   # to upload the report
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/heawood-read
+          aws-region: us-east-1
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: terraform init
+      - run: terraform plan -out=tfplan && terraform show -json tfplan > tfplan.json
+      - uses: heawoodhq/heawood@main
+        with:
+          plan: tfplan.json
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: heawood.sarif
+```
+
+`if: always()` uploads the report when the check fails, which is when you want it most.
+
+## Inputs
+
+| Input | What it does | Default |
+|---|---|---|
+| `plan` | The plan as JSON, from terraform show -json. Required. |  |
+| `regions` | The regions to read, separated by spaces. | every enabled region |
+| `fail-on` | Fail on a new finding this bad or worse. One of `low`, `medium`, `high` or `critical`. | `critical` |
+
+Its one output, `sarif`, is the path of the report: `heawood.sarif`.
+
+## Credentials
+
+The role needs [read access](/docs/guides/aws-access) for Heawood, and whatever your plan needs to refresh its state. Get it
+with OpenID Connect, as above, rather than a stored key.
+
+<Callout title="Don't upload the plan" type="warn">
+  A plan file can hold secrets. Don't save it as a workflow artifact.
+</Callout>
+
+## Other CI systems
+
+Run the same steps yourself. Heawood prints plain text when `CI` is set:
+
+```bash
+heawood sync --db heawood.db
+heawood diff --plan tfplan.json --db heawood.db --sarif > heawood.sarif
+```

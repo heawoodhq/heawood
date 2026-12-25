@@ -1,0 +1,80 @@
+---
+title: Quickstart
+description: Build Heawood, read an account and see your first findings.
+---
+
+You need [Go](https://go.dev/dl/) 1.24 or later, and an AWS profile that can read your account's configuration.
+
+<Steps>
+<Step>
+
+### Build it
+
+```bash
+git clone https://github.com/heawoodhq/heawood
+cd heawood
+CGO_ENABLED=0 go build ./cmd/heawood
+```
+
+This makes one file, `heawood`. Move it to a folder on your `PATH`, or run it as `./heawood`. See
+[installation](/docs/installation) for more.
+
+</Step>
+<Step>
+
+### Read an account
+
+```bash
+heawood sync --profile my-profile
+```
+
+Heawood reads every enabled region, which only takes read access. It saves a snapshot to `~/.heawood/state.db` that only
+you can read. If something can't be read, the sync carries on and lists what is missing.
+
+To try it on one region first, add `--region us-east-1`.
+
+</Step>
+<Step>
+
+### See what is wrong
+
+```bash
+heawood audit
+```
+
+This works offline, from the snapshot. Findings come worst first, each with its path and a fix:
+
+```text
+CRITICAL  HW-EXP-010  Internet-exposed workload can take over the account
+  web
+  Runs as web, which has or can reach administrator access.
+    internet
+    └─ reaches on 22, 3389, 5432/tcp ─▶ web (instance)
+       └─ runs as ─▶ web (role)
+  Fix: Give the workload a role with only what it needs, and close it to the internet.
+    aws iam list-attached-role-policies --role-name web
+```
+
+</Step>
+<Step>
+
+### Check a change before you make it
+
+```bash
+heawood diff -- aws ec2 authorize-security-group-ingress --group-id sg-0123 --protocol tcp --port 22 --cidr 0.0.0.0/0
+```
+
+Nothing is run. Heawood works out what the command would do to the account in the snapshot, and shows only what would be
+new.
+
+</Step>
+</Steps>
+
+## Where to go next
+
+<Cards>
+  <Card title="Check Terraform plans" href="/docs/guides/terraform" />
+  <Card title="Guard Claude Code" href="/docs/guides/claude-code" />
+  <Card title="Look at the graph" href="/docs/commands/dashboard" />
+  <Card title="Every rule" href="/docs/reference/rules" />
+</Cards>

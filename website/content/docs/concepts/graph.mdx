@@ -1,0 +1,53 @@
+---
+title: The graph
+description: The resources, identities and connections that make up a path.
+---
+
+Heawood's graph has nodes, which are things in your account, and edges, which say what one thing can do to another. An
+attack path is a walk along the edges.
+
+## Nodes
+
+| Kind | On AWS |
+|---|---|
+| `internet` | Anyone, anywhere |
+| `load_balancer` | Elastic Load Balancing |
+| `instance` | EC2 instance |
+| `function` | Lambda function |
+| `container` | ECS service |
+| `role` | IAM role |
+| `user` | IAM user |
+| `agent` | Bedrock AgentCore runtime |
+| `gateway` | Bedrock AgentCore gateway |
+| `tool` | A target of a gateway |
+| `bucket` | S3 bucket |
+| `database` | RDS instance |
+| `secret` | Secrets Manager secret. Its name only, never its value |
+| `parameter` | Systems Manager parameter. Its name only, never its value |
+
+## Edges
+
+| Kind | Shown as | Means |
+|---|---|---|
+| `reaches` | reaches on 22/tcp | A network connection can be opened on these ports |
+| `runs_as` | runs as | The workload has this role's permissions |
+| `can_assume` | can assume | The identity can take on this role |
+| `invokes` | calls | An agent or gateway calls this |
+| `can_read` | can read | Policies let the identity read the data |
+| `can_write` | can write | Policies let the identity change the data |
+| `can_delete` | can delete | Policies let the identity delete the data |
+
+## What counts as the internet
+
+A source counts as the internet when it is a public block of /8 or wider, or /16 or wider for IPv6. `0.0.0.0/0` counts,
+and an office address doesn't. A rule that lists many narrower blocks isn't caught.
+
+## The worst case
+
+Heawood asks what could happen, so it leans towards the worst case:
+
+- A policy statement that allows something under a condition counts as allowing it.
+- A statement that denies something under a condition is ignored.
+- A permissions boundary is honoured.
+
+Some policies aren't considered at all, such as service control policies. See [limits](/docs/security/limits).

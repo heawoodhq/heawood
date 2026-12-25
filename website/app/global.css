@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* The colours of a printed atlas: a pale sea by day and a deep one by night. */
+:root {
+  --sea: #d3e6ee;
+  --paper: #f6fafc;
+  --ink: #14233a;
+  --dim: #44566d;
+  --rule: #b4cbd7;
+  --code: #14233a;
+  --code-ink: #e4eef4;
+  --route: #c22f36;
+  --plate: #f4f8fa;
+  --zone: #bcd3df;
+  --subnet: #e2edf2;
+  --body: #ffffff;
+  --track: #7e9db1;
+}
+
+.dark {
+  --sea: #0f2038;
+  --paper: #0b182b;
+  --ink: #e9f1f6;
+  --dim: #a5b8c8;
+  --rule: #29405c;
+  --code: #071121;
+  --code-ink: #dbe8f0;
+  --route: #ff8085;
+  --plate: #1a3354;
+  --zone: #21406a;
+  --subnet: #2b4e7e;
+  --body: #e9f1f6;
+  --track: #6f94bf;
+}
+
+@theme inline {
+  --font-sans: var(--font-overpass), system-ui, sans-serif;
+  --font-mono: var(--font-overpass-mono), ui-monospace, monospace;
+}
+
+@theme {
+  --color-fd-background: #f6fafc;
+  --color-fd-foreground: #14233a;
+  --color-fd-muted: #e6f0f5;
+  --color-fd-muted-foreground: #44566d;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #14233a;
+  --color-fd-card: #edf4f8;
+  --color-fd-card-foreground: #14233a;
+  --color-fd-border: #cbdce5;
+  --color-fd-primary: #c22f36;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-secondary: #e0ecf2;
+  --color-fd-secondary-foreground: #14233a;
+  --color-fd-accent: #dbe9f0;
+  --color-fd-accent-foreground: #14233a;
+  --color-fd-ring: #c22f36;
+}
+
+.dark {
+  --color-fd-background: #0b182b;
+  --color-fd-foreground: #e9f1f6;
+  --color-fd-muted: #13263f;
+  --color-fd-muted-foreground: #a5b8c8;
+  --color-fd-popover: #10213a;
+  --color-fd-popover-foreground: #e9f1f6;
+  --color-fd-card: #10213a;
+  --color-fd-card-foreground: #e9f1f6;
+  --color-fd-border: #223853;
+  --color-fd-primary: #ff8085;
+  --color-fd-primary-foreground: #14233a;
+  --color-fd-secondary: #162b47;
+  --color-fd-secondary-foreground: #e9f1f6;
+  --color-fd-accent: #1a3150;
+  --color-fd-accent-foreground: #e9f1f6;
+  --color-fd-ring: #ff8085;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* The mono font joins ff and fi, which misspells commands. */
+code,
+pre {
+  font-variant-ligatures: none;
+}
+
+/* Rule IDs and flags stay in one piece. */
+td:first-child code {
+  white-space: nowrap;
+}

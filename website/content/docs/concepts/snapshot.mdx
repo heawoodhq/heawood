@@ -1,0 +1,38 @@
+---
+title: The snapshot
+description: What is saved on your machine, how long it stays true, and how to keep more than one.
+---
+
+`heawood sync` saves one account to one file: `~/.heawood/state.db`, a SQLite database. Every other command reads it.
+
+- **It is yours only.** The file's permissions let only you read and write it.
+- **It holds one account.** Each sync replaces the last. No history is kept.
+- **It is saved whole.** If you stop a sync with Ctrl-C, nothing is saved and the last snapshot stays.
+
+<Callout title="Treat it as sensitive" type="warn">
+  The snapshot describes your account, including its policies. It holds no secret values or bucket contents. Delete it when you
+  don't need it.
+</Callout>
+
+## Keep it fresh
+
+The answers are as old as the snapshot. After 24 hours, the [hook](/docs/commands/hook) asks you about any change instead
+of trusting it, and [`mcp`](/docs/commands/mcp) says that it is old. Change the limit with `--max-age`.
+
+## Use more than one account
+
+Give each account a file of its own with `--db`, which every command accepts:
+
+```bash
+heawood sync --profile staging --db ~/.heawood/staging.db
+heawood audit --db ~/.heawood/staging.db
+```
+
+<Callout>
+  Commands use the file you name, and can't tell that `--profile` in a checked command points at another account. Use the
+  snapshot of the account that the command is for.
+</Callout>
+
+## Files from a newer version
+
+If a newer Heawood wrote the file, an older one refuses to open it. Use the newer version, or sync to another file.

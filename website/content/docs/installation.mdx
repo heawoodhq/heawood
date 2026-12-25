@@ -1,0 +1,62 @@
+---
+title: Installation
+description: Build Heawood from source, and set up completion for your shell.
+---
+
+Heawood is one program with nothing to install beside it. There is no packaged release yet, so build it from source.
+
+## Build from source
+
+You need [Go](https://go.dev/dl/) 1.24 or later.
+
+```bash
+git clone https://github.com/heawoodhq/heawood
+cd heawood
+CGO_ENABLED=0 go build ./cmd/heawood
+```
+
+Then put it on your `PATH`, for example:
+
+```bash
+sudo install heawood /usr/local/bin/
+```
+
+Check that it runs:
+
+```bash
+heawood version
+```
+
+A build from source prints `heawood dev`.
+
+## Shell completion
+
+Heawood can write a completion script for your shell. `heawood completion <shell> --help` says how to load it for good.
+
+```bash tab="zsh"
+source <(heawood completion zsh)
+```
+
+```bash tab="bash"
+source <(heawood completion bash)
+```
+
+```bash tab="fish"
+heawood completion fish | source
+```
+
+```powershell tab="PowerShell"
+heawood completion powershell | Out-String | Invoke-Expression
+```
+
+## What else you may need
+
+| To use | You need |
+|---|---|
+| `sync` | AWS credentials that can [read your account](/docs/guides/aws-access) |
+| `diff --plan`, or the hook on a saved plan | Terraform |
+| `hook claude-code` | Claude Code, ideally 2.1.295 or later |
+
+## Remove it
+
+Delete the program and the folder `~/.heawood`, which holds the snapshot.

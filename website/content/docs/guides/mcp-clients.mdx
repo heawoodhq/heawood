@@ -1,0 +1,46 @@
+---
+title: Connect an MCP client
+description: Give any agent a tool that says what a command would expose.
+---
+
+First run `heawood sync`, so that there is a snapshot to answer from. Then add the server to your client.
+
+```bash tab="Claude Code"
+claude mcp add heawood -- heawood mcp
+```
+
+```json tab="JSON configuration"
+{
+  "mcpServers": {
+    "heawood": {
+      "command": "heawood",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+Many clients read a file like the JSON one. Look up where yours keeps it. If the client can't find `heawood`, give its full path.
+
+## Get the agent to use it
+
+An agent calls a tool only when it chooses to. Say so in its instructions:
+
+```text
+Before you run a command that changes AWS, call check_blast_radius with it.
+If the answer starts with "deny", don't run the command. Follow its advice instead.
+If it starts with "ask", ask me first.
+```
+
+## Questions it can answer
+
+- What would this command expose?
+- What data can the role `web` reach?
+- What can our support agent get to?
+
+The [`mcp` reference](/docs/commands/mcp) describes the tool's input and answers.
+
+## Hook or MCP?
+
+With Claude Code, use the [hook](/docs/guides/claude-code): it checks every command, whether or not the agent thinks to ask. You
+can add the MCP server as well, for questions about resources.

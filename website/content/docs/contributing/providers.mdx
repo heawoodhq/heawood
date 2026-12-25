@@ -1,0 +1,46 @@
+---
+title: Add a cloud provider
+description: What a new cloud has to implement, and what it gets in return.
+---
+
+AWS is the first provider. The core leaves room for others.
+
+<Steps>
+<Step>
+
+### Implement the interface
+
+Create `pkg/providers/<name>/` and implement `provider.Provider`:
+
+```go
+type Provider interface {
+	// Cloud says which cloud this is.
+	Cloud() cloud.Name
+	// Collect reads the account. What could not be read is listed in the
+	// result; the error is for when nothing useful can be returned.
+	Collect(ctx context.Context) (Result, error)
+}
+```
+
+`Collect` returns the account's graph and whatever couldn't be read.
+
+</Step>
+<Step>
+
+### Name the cloud
+
+Add the name to `pkg/cloud`, and choose the provider in `cmd/heawood`.
+
+</Step>
+<Step>
+
+### Keep its own model of access
+
+Give the provider its own inventory, collector and access evaluation. Don't reuse the AWS types: Azure role assignments and GCP
+IAM bindings work differently from AWS policies. What providers share is the graph they produce.
+
+</Step>
+</Steps>
+
+Path search, storage, comparison and drawing then work without change, because they only know about
+[the graph](/docs/concepts/graph).

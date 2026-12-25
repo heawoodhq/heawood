@@ -1,0 +1,55 @@
+---
+title: Architecture
+description: How the code is laid out, and the rules that keep the core free of any one cloud.
+---
+
+The core knows about a graph of resources and identities. Each cloud provider reads its own accounts and turns them into that
+graph.
+
+<Files>
+  <Folder name="cmd/heawood" defaultOpen>
+    <File name="the commands" />
+  </Folder>
+  <Folder name="pkg" defaultOpen>
+    <Folder name="cloud: names shared by every cloud" />
+    <Folder name="provider: the interface every cloud implements" />
+    <Folder name="graph: nodes, edges and path search" />
+    <Folder name="store: saves and loads the graph" />
+    <Folder name="diff, rules, render, agent: work on the graph only" />
+    <Folder name="providers/aws" defaultOpen>
+      <Folder name="inventory: what was read from an account" />
+      <Folder name="collect: read-only calls that fill the inventory" />
+      <Folder name="iam: policy evaluation and role assumption" />
+    </Folder>
+  </Folder>
+</Files>
+
+## Rules
+
+- Code outside `pkg/providers` and `cmd` never imports a provider or a cloud SDK. A test enforces this.
+- A provider doesn't import another provider.
+- A node's ID is the provider's globally unique name for the resource: an ARN on AWS.
+- Node and edge kinds describe what something does, not what one cloud calls it. A `bucket` is any object store.
+- Detail that only one provider has goes in `Props`.
+- Every provider is read-only.
+
+## Speed
+
+On a graph of 50,000 nodes and 182,000 edges, on an Apple M4 Pro, a path search takes about 13 ms, saving about 450 ms and
+loading about 210 ms.
+
+## Work on it
+
+```bash
+go vet ./...
+go test ./...
+CGO_ENABLED=0 go build ./cmd/heawood
+```
+
+The tests need no AWS account. This site is in `website/`:
+
+```bash
+cd website
+npm install
+npm run dev
+```

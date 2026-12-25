@@ -1,0 +1,34 @@
+---
+title: What leaves your machine
+description: Every case in which Heawood, or a program it works with, sends something.
+---
+
+Heawood has no service of its own and no telemetry.
+
+| When | What is sent, and to whom |
+|---|---|
+| `sync` | Calls to the AWS APIs, with your credentials. They only describe, list and get configuration |
+| `audit`, `diff`, `dashboard` | Nothing |
+| `hook`, `mcp` | Nothing by Heawood. But the agent that asked sends the answer to its model: resource names, the path, the finding and the advice |
+| The hook or MCP on a saved Terraform plan | `terraform show` runs your providers, as `terraform apply` would |
+
+## What it reads
+
+Heawood reads configuration: networks, workloads, identities, policies, and the names of buckets, databases, secrets and
+parameters. The [full list of permissions](/docs/guides/aws-access#the-permissions-it-uses) shows each call.
+
+It never reads:
+
+- the value of a secret or parameter
+- the objects in a bucket
+- the rows in a database
+- network traffic or logs
+
+## What it keeps
+
+The [snapshot](/docs/concepts/snapshot) stays in `~/.heawood/state.db`, readable only by you. A report from `audit --html` holds
+much the same information, and so does the dashboard while it runs.
+
+## What it changes
+
+Nothing in your account. A fix is text, and Heawood has no option to run it.

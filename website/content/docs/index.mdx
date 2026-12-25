@@ -1,0 +1,56 @@
+---
+title: Introduction
+description: Heawood finds the attack paths in your AWS account, and shows which ones a change would open.
+---
+
+Heawood is a command-line tool. It reads your AWS account with read-only calls, works out what can reach what, and shows
+the paths that matter: from the internet, or from an AI agent, to your data.
+
+A single setting is rarely the whole problem. An open port is one step, a role is another, and a bucket the role can read
+is a third. Heawood joins them up:
+
+```text
+internet
+└─ reaches on 22/tcp ─▶ web (instance)
+   └─ runs as ─▶ web (role)
+      └─ can read ─▶ acme-customer-data (bucket)
+```
+
+## What you can do with it
+
+<Cards>
+  <Card title="Find what is wrong now" href="/docs/commands/audit">
+    `heawood audit` lists each finding with its path and a fix.
+  </Card>
+  <Card title="Check a change first" href="/docs/commands/diff">
+    `heawood diff` shows only what a Terraform plan or an AWS command would newly open.
+  </Card>
+  <Card title="Stop a coding agent's mistake" href="/docs/guides/claude-code">
+    A Claude Code hook checks each command before it runs.
+  </Card>
+  <Card title="See what an AI agent can reach" href="/docs/guides/ai-agents">
+    `heawood audit --agents` follows each agent to its tools and data.
+  </Card>
+  <Card title="Look at the graph" href="/docs/commands/dashboard">
+    `heawood dashboard` draws the paths in your browser.
+  </Card>
+  <Card title="Fail a pull request" href="/docs/guides/github-actions">
+    A GitHub Action reports what a plan would expose.
+  </Card>
+</Cards>
+
+## What it never does
+
+- It never changes your account. Every fix is a command for you to look at and run.
+- It never reads secret values or what is inside your buckets.
+- It never sends your account to a Heawood service, because there isn't one. See
+  [what leaves your machine](/docs/security/what-leaves-your-machine).
+
+<Callout title="Alpha">
+  Heawood is in alpha and supports AWS today. Commands and output may change between versions. See
+  [what it covers](/docs/security/limits).
+</Callout>
+
+## Next
+
+Follow the [quickstart](/docs/quickstart) to check an account, or read [how it works](/docs/concepts/how-it-works).

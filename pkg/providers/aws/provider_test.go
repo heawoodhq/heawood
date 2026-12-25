@@ -98,7 +98,7 @@ func TestWorkloadsLinkToTheirRoles(t *testing.T) {
 
 func TestCollect(t *testing.T) {
 	got, err := fake().Collect(context.Background())
-	if err != nil || got.Account != "111111111111" || len(got.Limitations) != 0 {
+	if err != nil || got.Account != "111111111111" || len(got.Limitations) != 0 || len(got.Snapshot) == 0 {
 		t.Fatalf("%+v %v", got, err)
 	}
 	user, ok := got.Graph.Node(userARN)

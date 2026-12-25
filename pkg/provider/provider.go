@@ -21,7 +21,10 @@ type Provider interface {
 // Result is what one account looks like.
 type Result struct {
 	// Account is an AWS account, Azure subscription or GCP project.
-	Account     string
-	Graph       *graph.Graph
+	Account string
+	Graph   *graph.Graph
+	// Snapshot is what was read, in the provider's own form. Only the same
+	// provider can make sense of it, to work out what a change would do.
+	Snapshot    []byte
 	Limitations []cloud.Limitation
 }

@@ -22,6 +22,8 @@ var meta = Meta{
 	Account:     "111111111111",
 	TakenAt:     time.Date(2027, 1, 2, 3, 4, 5, 6, time.UTC),
 	Limitations: []string{"eu-west-3: access denied"},
+	Duration:    90 * time.Second,
+	Snapshot:    []byte(`{"iam":{}}`),
 }
 
 func open(t testing.TB, path string) *Store {

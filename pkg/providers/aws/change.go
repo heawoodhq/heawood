@@ -37,8 +37,10 @@ func (Analyzer) Preview(account string, raw []byte, change provider.Change) (pro
 		if err := e.terraform(change.TerraformPlan); err != nil {
 			return provider.Preview{}, err
 		}
-	case len(change.Command) > 0:
-		e.command(change.Command, change.ReadFile)
+	case len(change.Commands) > 0:
+		for _, argv := range change.Commands {
+			e.command(argv, change.ReadFile)
+		}
 	default:
 		return provider.Preview{}, errors.New("nothing to preview")
 	}

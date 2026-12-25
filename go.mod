@@ -22,6 +22,7 @@ require (
 	github.com/aws/smithy-go v1.31.0
 	github.com/spf13/cobra v1.10.2
 	modernc.org/sqlite v1.46.1
+	mvdan.cc/sh/v3 v3.12.0
 )
 
 require (

@@ -43,12 +43,17 @@ type Analysis struct {
 	Findings []rules.Finding
 }
 
+// Unknown starts an argument whose value the shell only works out when the
+// command runs, such as a variable.
+const Unknown = "$"
+
 // Change is something a person or agent is about to do. One field is set.
 type Change struct {
 	// TerraformPlan is the JSON of a saved plan (terraform show -json).
 	TerraformPlan []byte
-	// Command is a cloud command line, split into arguments.
-	Command []string
+	// Commands are command lines, split into arguments, in the order they
+	// will run. Those that are not for the planner's cloud are ignored.
+	Commands [][]string
 	// ReadFile reads a file a command refers to, such as a policy document.
 	// Without it, what such a command does can't be checked.
 	ReadFile func(path string) ([]byte, error)
@@ -66,4 +71,7 @@ type Preview struct {
 type Planner interface {
 	Analyzer
 	Preview(account string, snapshot []byte, change Change) (Preview, error)
+	// Mutates reports whether a command line would change something in this
+	// planner's cloud. It needs no snapshot.
+	Mutates(argv []string) bool
 }

@@ -37,6 +37,61 @@ heawood diff --plan tfplan.json   # only what the plan would newly open
 heawood diff -- aws ec2 authorize-security-group-ingress --group-id sg-0123 --port 22 --cidr 0.0.0.0/0
 ```
 
+## Stop a coding agent before it opens something
+
+`heawood hook claude-code` checks each command Claude Code is about to run. Put
+this in `~/.claude/settings.json` (or a project's `.claude/settings.json`), after
+`heawood sync`:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "heawood hook claude-code", "timeout": 60, "onFailure": "block" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`onFailure` needs Claude Code 2.1.295 or later. Without it, a hook that crashes
+or times out lets the command run.
+
+| The command | What the hook does |
+|---|---|
+| Does not change anything in AWS, such as `ls` or `aws s3 ls` | Nothing: your usual permissions apply |
+| A checked change that opens nothing | Nothing, unless the snapshot is over 24 hours old (`--max-age`), then it asks |
+| Opens a path to data, or adds a high or critical finding | Denies, showing the path and what to do instead |
+| Adds only a smaller finding | Asks you |
+| A change it does not model, or with a part only the shell knows, such as `$ROLE` | Asks you |
+| There is no snapshot, or the check itself fails | Asks you |
+| `terraform apply` with a saved plan, on its own | Checks the plan with `terraform show -json` |
+| `terraform apply` without one, or after other commands in the same line | Denies, saying to plan first |
+| `terraform destroy` | Asks you |
+
+It never approves a command. It looks at these AWS commands: security group
+ingress, instance groups, metadata options and profiles; IAM role and user
+policies and trust; bucket policy, ACL and public access blocks; publicly
+accessible databases; Lambda URLs and permissions.
+
+### It is a guardrail, not a security boundary
+
+The hook can be bypassed. It reads the command line only: it does not see what a
+script, a Makefile, an SDK program or another tool does, and it cannot tell that
+`--profile` points at a different account from the one in the snapshot. It is
+there to catch mistakes. To limit what an agent can do, limit its AWS
+credentials.
+
+### What is sent where
+
+The check runs on your machine and calls nothing. But what the hook says when it
+denies or asks is shown to Claude Code, which sends it to its model: the names of
+the resources on the path, the finding, and the advice.
+
 ## Build
 
 ```bash

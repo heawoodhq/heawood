@@ -12,6 +12,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
+	"github.com/aws/aws-sdk-go-v2/service/iam"
 	"github.com/aws/smithy-go"
 )
 
@@ -120,10 +121,17 @@ func (c fakeELB) DescribeTargetHealth(_ context.Context, _ *elb.DescribeTargetHe
 	return answer[elb.DescribeTargetHealthOutput](c.f, c.region, "DescribeTargetHealth", nil)
 }
 
+type fakeIAM struct{ f *fixtures }
+
+func (c fakeIAM) GetAccountAuthorizationDetails(_ context.Context, in *iam.GetAccountAuthorizationDetailsInput, _ ...func(*iam.Options)) (*iam.GetAccountAuthorizationDetailsOutput, error) {
+	return answer[iam.GetAccountAuthorizationDetailsOutput](c.f, "global", "GetAccountAuthorizationDetails", in.Marker)
+}
+
 func fake(t *testing.T, fail func(region, operation string, page int) error) (*Collector, *fixtures) {
 	f := &fixtures{t: t, fail: fail, calls: map[string]int{}}
 	return &Collector{
-		EC2: func(region string) EC2API { return fakeEC2{f, region} },
-		ELB: func(region string) ELBAPI { return fakeELB{f, region} },
+		EC2:      func(region string) EC2API { return fakeEC2{f, region} },
+		ELB:      func(region string) ELBAPI { return fakeELB{f, region} },
+		Identity: func() IAMAPI { return fakeIAM{f} },
 	}, f
 }

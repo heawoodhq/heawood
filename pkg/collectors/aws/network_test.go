@@ -142,10 +142,10 @@ func TestCancelledContextIsAnError(t *testing.T) {
 
 // The collector can only call what its interfaces list, so this keeps it
 // read-only.
-func TestOnlyDescribeOperationsAreAvailable(t *testing.T) {
-	for _, api := range []reflect.Type{reflect.TypeFor[EC2API](), reflect.TypeFor[ELBAPI]()} {
+func TestOnlyReadOperationsAreAvailable(t *testing.T) {
+	for _, api := range []reflect.Type{reflect.TypeFor[EC2API](), reflect.TypeFor[ELBAPI](), reflect.TypeFor[IAMAPI]()} {
 		for i := range api.NumMethod() {
-			if name := api.Method(i).Name; !strings.HasPrefix(name, "Describe") {
+			if name := api.Method(i).Name; !strings.HasPrefix(name, "Describe") && !strings.HasPrefix(name, "Get") {
 				t.Errorf("%s has %s", api.Name(), name)
 			}
 		}

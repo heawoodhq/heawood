@@ -1,0 +1,114 @@
+[
+ {
+  "IsTruncated": true,
+  "Marker": "p2",
+  "UserDetailList": [
+   {
+    "Arn": "arn:aws:iam::111111111111:user/dev",
+    "UserName": "dev",
+    "Path": "/",
+    "CreateDate": "2026-01-02T03:04:05Z",
+    "GroupList": [
+     "admins"
+    ],
+    "AttachedManagedPolicies": [
+     {
+      "PolicyArn": "arn:aws:iam::111111111111:policy/z",
+      "PolicyName": "z"
+     },
+     {
+      "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+      "PolicyName": "ReadOnlyAccess"
+     }
+    ],
+    "UserPolicyList": [
+     {
+      "PolicyName": "plus",
+      "PolicyDocument": "%7B%22Sid%22%3A%22a+b%20c%22%2C%22Statement%22%3A%5B%5D%7D"
+     }
+    ],
+    "PermissionsBoundary": {
+     "PermissionsBoundaryArn": "arn:aws:iam::111111111111:policy/boundary",
+     "PermissionsBoundaryType": "PermissionsBoundaryPolicy"
+    }
+   }
+  ],
+  "GroupDetailList": [
+   {
+    "Arn": "arn:aws:iam::111111111111:group/admins",
+    "GroupName": "admins",
+    "Path": "/",
+    "GroupPolicyList": [
+     {
+      "PolicyName": "all",
+      "PolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%22%2A%22%2C%22Resource%22%3A%22%2A%22%7D%5D%7D"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "RoleDetailList": [
+   {
+    "Arn": "arn:aws:iam::111111111111:role/web",
+    "RoleName": "web",
+    "Path": "/",
+    "CreateDate": "2026-02-03T00:00:00Z",
+    "AssumeRolePolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22Service%22%3A%22ec2.amazonaws.com%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D",
+    "AttachedManagedPolicies": [
+     {
+      "PolicyArn": "arn:aws:iam::111111111111:policy/read",
+      "PolicyName": "read"
+     }
+    ],
+    "RolePolicyList": [
+     {
+      "PolicyName": "b",
+      "PolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%22s3%3AGetObject%22%2C%22Resource%22%3A%22arn%3Aaws%3As3%3A%3A%3Adata%2F%2A%22%7D%5D%7D"
+     },
+     {
+      "PolicyName": "a",
+      "PolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%22sts%3AAssumeRole%22%2C%22Resource%22%3A%22arn%3Aaws%3Aiam%3A%3A111111111111%3Arole%2Fadmin%22%7D%5D%7D"
+     }
+    ],
+    "InstanceProfileList": [
+     {
+      "Arn": "arn:aws:iam::111111111111:instance-profile/web",
+      "InstanceProfileName": "web",
+      "Path": "/",
+      "Roles": []
+     }
+    ],
+    "RoleLastUsed": {
+     "LastUsedDate": "2026-12-01T00:00:00Z",
+     "Region": "eu-west-1"
+    }
+   },
+   {
+    "Arn": "arn:aws:iam::111111111111:role/admin",
+    "RoleName": "admin",
+    "AssumeRolePolicyDocument": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Principal%22%3A%7B%22AWS%22%3A%22arn%3Aaws%3Aiam%3A%3A111111111111%3Arole%2Fweb%22%7D%2C%22Action%22%3A%22sts%3AAssumeRole%22%7D%5D%7D",
+    "RoleLastUsed": {}
+   }
+  ],
+  "Policies": [
+   {
+    "Arn": "arn:aws:iam::111111111111:policy/read",
+    "PolicyName": "read",
+    "Path": "/",
+    "PolicyVersionList": [
+     {
+      "VersionId": "v2",
+      "IsDefaultVersion": true,
+      "Document": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%22s3%3AGet%2A%22%2C%22Resource%22%3A%22%2A%22%7D%5D%7D"
+     },
+     {
+      "VersionId": "v1",
+      "IsDefaultVersion": false,
+      "Document": "%7B%22Version%22%3A%222012-10-17%22%2C%22Statement%22%3A%5B%7B%22Effect%22%3A%22Allow%22%2C%22Action%22%3A%22%2A%22%2C%22Resource%22%3A%22%2A%22%7D%5D%7D"
+     }
+    ]
+   }
+  ]
+ }
+]

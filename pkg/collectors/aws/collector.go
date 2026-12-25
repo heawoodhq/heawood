@@ -3,6 +3,7 @@
 package aws
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
+	"github.com/aws/aws-sdk-go-v2/service/iam"
 	"github.com/aws/smithy-go"
 	"github.com/heawoodhq/heawood/pkg/inventory"
 )
@@ -43,6 +45,8 @@ type Collector struct {
 	// EC2 and ELB return the client for a region.
 	EC2 func(region string) EC2API
 	ELB func(region string) ELBAPI
+	// Identity returns the IAM client.
+	Identity func() IAMAPI
 	// Concurrency is how many regions are read at once. Zero means 4.
 	Concurrency int
 }
@@ -55,6 +59,10 @@ func New(cfg awssdk.Config) *Collector {
 		},
 		ELB: func(region string) ELBAPI {
 			return elb.NewFromConfig(cfg, func(o *elb.Options) { o.Region = region })
+		},
+		Identity: func() IAMAPI {
+			// IAM is global, but the SDK needs a region to sign for.
+			return iam.NewFromConfig(cfg, func(o *iam.Options) { o.Region = cmp.Or(o.Region, "us-east-1") })
 		},
 	}
 }

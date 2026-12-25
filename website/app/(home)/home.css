@@ -1,0 +1,465 @@
+.home {
+  --side: clamp(1.25rem, 5vw, 5rem);
+  flex: 1;
+  /* The page starts under the header, which is clear at the top. */
+  margin-top: -3.5rem;
+  color: var(--ink);
+  background: var(--sea);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.home h1,
+.home h2 {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.home h1 {
+  font-size: clamp(2.9rem, 6.2vw, 6.4rem);
+}
+.home h2 {
+  font-size: clamp(2.1rem, 4.2vw, 3.6rem);
+}
+.home p {
+  max-width: 34rem;
+  text-wrap: pretty;
+}
+.home :is(p, dd) a:not(.button) {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--route);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+.home :is(p, dd) a:not(.button):hover {
+  color: var(--route);
+}
+.home :focus-visible {
+  outline: 3px solid var(--route);
+  outline-offset: 3px;
+}
+.home code,
+.home pre {
+  font-family: var(--font-mono);
+}
+
+/* The model and the story that scrolls over it. */
+.model {
+  position: relative;
+  overflow-x: clip;
+}
+.model-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+}
+.model-stage canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: opacity 0.8s ease-out;
+}
+.model[data-ready] canvas {
+  opacity: 1;
+}
+.model-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+  padding: 0.3rem 0.5rem 0.15rem;
+  border-radius: 0.35rem;
+  color: #14233a;
+  background: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.model-label small {
+  color: #52647b;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.model-label[data-shown] {
+  visibility: visible;
+  opacity: 1;
+}
+.model-label:hover,
+.model-label[data-busy] {
+  color: #fff;
+  background: #14233a;
+}
+.dark .model-label[data-busy] {
+  color: #14233a;
+  background: #ffd9da;
+}
+.model-label:hover small,
+.model-label[data-busy] small {
+  color: inherit;
+}
+.model[data-story] .model-label {
+  pointer-events: none;
+}
+.model-answer {
+  position: absolute;
+  right: var(--side);
+  bottom: 2rem;
+  width: min(48rem, 56vw);
+  font-size: 1rem;
+  text-align: right;
+  transition: opacity 0.25s;
+}
+.model-answer p {
+  max-width: none;
+  color: var(--dim);
+}
+.model-answer li {
+  text-wrap: balance;
+  font-weight: 600;
+}
+.model-answer em {
+  color: var(--route);
+  font-style: normal;
+}
+.model-answer button {
+  margin-top: 0.4rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+.model[data-story] .model-answer,
+.model:not([data-ready]) .model-answer {
+  visibility: hidden;
+  opacity: 0;
+}
+.model-story {
+  position: relative;
+  pointer-events: none;
+}
+.stop {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: 5rem var(--side);
+}
+.stop-text {
+  width: min(100%, 32rem);
+  pointer-events: auto;
+}
+.stop-first .stop-text {
+  width: min(100%, 42vw + 2rem, 41rem);
+}
+.stop-text > * + * {
+  margin-top: 1.4rem;
+}
+.lead {
+  width: min(100%, 31rem);
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+}
+.button {
+  padding: 0.95rem 1.5rem 0.8rem;
+  border-radius: 0.6rem;
+  color: var(--sea);
+  background: var(--ink);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.button:hover {
+  color: #fff;
+  background: #c22f36;
+}
+.small {
+  color: var(--dim);
+  font-size: 1rem;
+}
+.edge {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.edge span {
+  color: var(--route);
+}
+
+.terminal {
+  position: relative;
+}
+.terminal pre,
+.verdict pre {
+  overflow-x: auto;
+  padding: 1.25rem 1.4rem;
+  border-radius: 0.6rem;
+  color: var(--code-ink);
+  background: var(--code);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.terminal figcaption {
+  margin-top: 0.6rem;
+  color: var(--dim);
+  font-size: 0.95rem;
+}
+
+/* The rest of the page. */
+.band,
+.plain {
+  position: relative;
+  padding: clamp(5rem, 11vw, 9rem) var(--side);
+}
+.band {
+  background: var(--paper);
+}
+.inner {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+.inner > h2 {
+  max-width: 48rem;
+}
+.intro {
+  margin-top: 1.4rem;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem clamp(2.5rem, 7vw, 7rem);
+}
+.split > div > * + * {
+  margin-top: 1.4rem;
+}
+
+.verdicts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+  margin-block: 3rem 2.5rem;
+}
+.verdicts legend {
+  margin-bottom: 0.75rem;
+  color: var(--dim);
+}
+.verdicts label {
+  display: block;
+  cursor: pointer;
+}
+.verdicts label span {
+  display: block;
+  padding: 0.7rem 1rem 0.55rem;
+  border-left: 4px solid var(--rule);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.verdicts label:hover span {
+  border-color: var(--dim);
+}
+.verdicts input {
+  position: absolute;
+  opacity: 0;
+}
+.verdicts input:checked + span {
+  border-color: var(--route);
+  background: var(--sea);
+}
+.verdicts input:focus-visible + span {
+  outline: 3px solid var(--route);
+  outline-offset: 2px;
+}
+.verdict {
+  min-width: 0;
+}
+.verdict pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.verdict-word {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.55rem 0.9rem 0.3rem;
+  border-radius: 0.4rem;
+  color: #14233a;
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+[data-verdict='deny'] .verdict-word {
+  background: #f0666a;
+}
+[data-verdict='ask'] .verdict-word {
+  background: #f7d154;
+}
+[data-verdict='pass'] .verdict-word {
+  background: #7fd0a0;
+}
+.verdict-answer {
+  margin-top: 1.1rem;
+  white-space: pre-line;
+}
+.verdict-note {
+  margin-top: 1.1rem;
+  color: var(--dim);
+}
+
+.commands {
+  margin-top: 3rem;
+}
+.commands a {
+  display: grid;
+  gap: 0.25rem 2.5rem;
+  align-items: baseline;
+  padding: 1.15rem 0 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.commands code {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.commands a:hover code {
+  color: var(--route);
+}
+.commands span {
+  max-width: 36rem;
+}
+
+.home dl > div + div {
+  margin-top: 1.75rem;
+}
+.home dt {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.home dd {
+  max-width: 34rem;
+  color: var(--dim);
+}
+
+.home .install pre {
+  margin-top: 0;
+  padding-top: 3.6rem;
+}
+.copy {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.5rem 0.8rem 0.35rem;
+  border-radius: 0.4rem;
+  color: var(--code-ink);
+  background: rgb(255 255 255 / 0.12);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.copy:hover {
+  background: rgb(255 255 255 / 0.22);
+}
+
+.foot {
+  position: relative;
+  padding: 3.5rem var(--side) 4rem;
+  background: var(--paper);
+}
+.foot .inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2rem 4rem;
+}
+.foot p {
+  max-width: 38rem;
+  color: var(--dim);
+  font-size: 1rem;
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  font-weight: 600;
+}
+.foot nav a:hover {
+  color: var(--route);
+}
+
+@media (min-width: 900px) {
+  /* The model fades out before it reaches the text. */
+  .model-stage canvas {
+    mask-image: linear-gradient(to right, transparent 33%, #000 43%);
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .verdicts {
+    grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
+  }
+  .commands a {
+    grid-template-columns: 18rem 1fr;
+  }
+}
+
+/* On a phone the model sits above the text, which gets a ground of its own. */
+@media (max-width: 899px) {
+  .stop-first .stop-text {
+    width: 100%;
+  }
+  .model-answer {
+    right: 0;
+    bottom: 0.75rem;
+    left: 0;
+    width: auto;
+    padding-inline: var(--side);
+    font-size: 0.9rem;
+    text-align: left;
+  }
+  .model-label {
+    font-size: 0.75rem;
+  }
+  .model-label small {
+    display: none;
+  }
+  .stop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .stop-text {
+    width: 100%;
+    padding: 1.75rem var(--side) 2.5rem;
+    background: var(--sea);
+  }
+  .stop-first {
+    align-items: flex-start;
+  }
+  .stop-first .stop-text {
+    padding-top: 5rem;
+    background: none;
+  }
+  .stop-first .small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-stage canvas,
+  .model-label,
+  .model-answer {
+    transition: none;
+  }
+}

@@ -1,0 +1,74 @@
+---
+title: Output formats
+description: The JSON and SARIF that Heawood prints for other programs.
+---
+
+## JSON from audit
+
+`heawood audit --json` prints one object:
+
+| Field | Holds |
+|---|---|
+| `cloud` | `aws` |
+| `account` | The account ID |
+| `takenAt` | When the snapshot was read |
+| `limitations` | What couldn't be read |
+| `findings` | The findings, worst first |
+| `agentPaths` | With `--agents`: a path from each agent to each tool and data store |
+
+A finding looks like this:
+
+```json
+{
+  "rule": "HW-AGT-103",
+  "severity": "critical",
+  "title": "Agent has administrator access",
+  "resource": "arn:aws:bedrock-agentcore:eu-west-1:111111111111:runtime/ops",
+  "name": "ops-agent",
+  "detail": "Text the agent reads could be used to take over the account.",
+  "fix": {
+    "summary": "Give the agent's role only what its tools need.",
+    "commands": ["aws iam list-attached-role-policies --role-name agent"]
+  }
+}
+```
+
+When there is a path, `path` holds its `nodes` and `edges`, in order. Their kinds are listed in [the graph](/docs/concepts/graph).
+
+## JSON from diff
+
+`heawood diff --json` prints only what is new:
+
+| Field | Holds |
+|---|---|
+| `findings` | New findings, in the same form as above |
+| `paths` | Newly opened paths from the internet or an AI agent |
+| `unchecked` | What couldn't be checked, and why |
+
+A resource that a plan would create has no ARN yet. Its ID contains `new:` and its Terraform address, such as
+`new:aws_instance.web`.
+
+## SARIF from diff
+
+`heawood diff --sarif` prints SARIF for code scanning tools. Severities map like this:
+
+| Severity | SARIF level | Security severity |
+|---|---|---|
+| Critical | `error` | 9.5 |
+| High | `error` | 8.0 |
+| Medium | `warning` | 5.5 |
+| Low | `note` | 3.0 |
+
+## Examples
+
+List the resources with a critical finding:
+
+```bash
+heawood audit --json | jq -r '.findings[] | select(.severity == "critical") | .resource' | sort -u
+```
+
+Stop a script if part of a plan wasn't checked:
+
+```bash
+heawood diff --plan tfplan.json --json | jq -e '(.unchecked // []) | length == 0'
+```

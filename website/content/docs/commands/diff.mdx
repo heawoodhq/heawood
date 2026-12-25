@@ -1,0 +1,68 @@
+---
+title: heawood diff
+description: Show what a Terraform plan or an AWS command would newly expose, before you run it.
+---
+
+`diff` applies a change to a copy of the saved account and reports only what would be new. Nothing is run, and problems that
+are already there aren't repeated.
+
+```bash tab="Terraform plan"
+terraform plan -out tfplan && terraform show -json tfplan > tfplan.json
+heawood diff --plan tfplan.json
+```
+
+```bash tab="AWS command"
+heawood diff -- aws ec2 authorize-security-group-ingress --group-id sg-0123 --protocol tcp --port 22 --cidr 0.0.0.0/0
+```
+
+Put `--` before an AWS command, so that its flags aren't taken for Heawood's.
+
+## Read the result
+
+```text
+Newly opened paths:
+
+  internet
+  └─ reaches on 22/tcp ─▶ web (instance)
+     └─ runs as ─▶ web (role)
+        └─ can read ─▶ acme-customer-data (bucket)
+
+CRITICAL  HW-EXP-011  Credential-theft path from the internet
+  web
+  …
+
+New: 5 findings: 1 critical, 3 high, 1 medium.
+```
+
+- **Newly opened paths** go all the way from the internet to data, or from an AI agent to data or a tool.
+- **Findings** are the [rules](/docs/reference/rules) that the change would newly break.
+- **Not checked** lists the parts that Heawood couldn't work out.
+
+## Flags
+
+| Flag | What it does | Default |
+|---|---|---|
+| `--plan <file>` | A plan as JSON, from terraform show -json. |  |
+| `--fail-on` | Exit with status 1 on a new finding this bad or worse. One of `low`, `medium`, `high` or `critical`. | `critical` |
+| `--json` | Print JSON. Not with --sarif. |  |
+| `--sarif` | Print SARIF, for code scanning. Not with --json. |  |
+| `--db <file>` | The snapshot to compare with. | `~/.heawood/state.db` |
+
+## Not checked
+
+Heawood models [the changes that most often open something](/docs/reference/supported-changes). It lists the rest:
+
+```text
+This change opens no new path and adds no finding.
+
+Not checked (1):
+  aws eks create-cluster: not modelled
+```
+
+<Callout title="Not checked isn't a failure" type="warn">
+  `diff` exits with status 0 when the only thing to report is what it didn't check. If a script must stop on those, read
+  `unchecked` in the JSON.
+</Callout>
+
+In a plan, some values aren't known until Terraform applies it, such as a bucket policy that names a new bucket. When one of
+those could open a path, it is listed here too.

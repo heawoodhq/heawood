@@ -1,0 +1,85 @@
+---
+title: Give it read access
+description: The AWS permissions that Heawood uses, and how to sign in.
+---
+
+Heawood only calls APIs that describe, list and get configuration. Give it credentials that can do no more than that.
+
+## Sign in
+
+Heawood uses the same credentials as the AWS CLI. Name a profile, or let it find your default:
+
+```bash
+heawood sync --profile my-profile
+```
+
+If the profile uses IAM Identity Center, sign in first with `aws sso login --profile my-profile`.
+
+## The permissions it uses
+
+This policy matches the calls that Heawood makes:
+
+```json title="heawood-read.json"
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "HeawoodReadsConfiguration",
+      "Effect": "Allow",
+      "Action": [
+        "bedrock-agentcore:GetAgentRuntime",
+        "bedrock-agentcore:GetGateway",
+        "bedrock-agentcore:GetGatewayTarget",
+        "bedrock-agentcore:ListAgentRuntimes",
+        "bedrock-agentcore:ListGateways",
+        "bedrock-agentcore:ListGatewayTargets",
+        "ec2:DescribeEgressOnlyInternetGateways",
+        "ec2:DescribeInstances",
+        "ec2:DescribeInternetGateways",
+        "ec2:DescribeNatGateways",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeRegions",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeVpcs",
+        "ecs:DescribeServices",
+        "ecs:DescribeTaskDefinition",
+        "ecs:ListClusters",
+        "ecs:ListServices",
+        "elasticloadbalancing:DescribeListeners",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "elasticloadbalancing:DescribeRules",
+        "elasticloadbalancing:DescribeTargetGroups",
+        "elasticloadbalancing:DescribeTargetHealth",
+        "iam:GetAccountAuthorizationDetails",
+        "lambda:GetPolicy",
+        "lambda:ListFunctions",
+        "lambda:ListFunctionUrlConfigs",
+        "rds:DescribeDBInstances",
+        "s3:GetAccountPublicAccessBlock",
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPublicAccessBlock",
+        "s3:ListAllMyBuckets",
+        "secretsmanager:ListSecrets",
+        "ssm:DescribeParameters"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+It leaves out `s3:GetObject`, `secretsmanager:GetSecretValue` and `ssm:GetParameter`, because Heawood never reads what those
+return.
+
+<Callout title="A missing permission doesn't stop it">
+  Heawood reads what it can and lists the rest as limitations. Fewer permissions mean fewer answers, not an error.
+</Callout>
+
+## In CI
+
+Use a role that the job assumes with OpenID Connect, rather than a stored key. See [GitHub Actions](/docs/guides/github-actions).

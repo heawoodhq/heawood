@@ -1,0 +1,34 @@
+---
+title: heawood dashboard
+description: Look at the saved snapshot in a browser, on this machine only.
+---
+
+```bash
+heawood dashboard
+```
+
+Then open `http://127.0.0.1:7676`. Press Ctrl-C in the terminal to stop it.
+
+## What it shows
+
+- **Counts** of findings by severity. Choose one to show only those.
+- **Findings by area**, such as network or identities. Choose an area to filter by it.
+- **The attack graph.** Zoom, drag, and choose a resource to see the paths and findings that go through it.
+- **What each agent can reach**, when the account has AI agents.
+- **Every finding**, with its path and fix. A finding with a path can show it in the graph.
+
+The page reads the snapshot each time it loads. After a `heawood sync`, reload it to see the new state.
+
+## Flags
+
+| Flag | What it does | Default |
+|---|---|---|
+| `--port` | The port to listen on. `0` picks a free one. | `7676` |
+| `--db <file>` | The snapshot to show. | `~/.heawood/state.db` |
+
+## Why it is on this machine only
+
+The page describes your account and has no sign-in. So it listens on `127.0.0.1`, no flag changes that, and it answers only to
+the names `127.0.0.1` and `localhost`.
+
+To show someone else, write the page to a file with [`heawood audit --html`](/docs/commands/audit#share-a-report).

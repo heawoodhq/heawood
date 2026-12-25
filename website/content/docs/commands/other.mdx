@@ -1,0 +1,27 @@
+---
+title: Other commands
+description: Version, shell completion and help, and how Heawood behaves outside a terminal.
+---
+
+## heawood version
+
+Prints the version. A build from source prints `heawood dev`.
+
+## heawood completion
+
+Writes a completion script for `bash`, `zsh`, `fish` or `powershell`. See
+[shell completion](/docs/installation#shell-completion).
+
+## heawood help
+
+`heawood help <command>`, or `--help` after any command, lists its flags.
+
+## Colour and motion
+
+In a terminal, Heawood uses colour and shows progress. It prints plain text when:
+
+- the output goes to a pipe or a file
+- `CI` is set
+- `TERM` is `dumb`
+
+Set `NO_COLOR` to turn off the colour only. On Windows, the full look needs Windows Terminal.

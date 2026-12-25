@@ -1,0 +1,30 @@
+---
+title: Exit codes
+description: What each status means, and which commands use it.
+---
+
+| Status | Means |
+|---|---|
+| 0 | It worked, and nothing was at or above `--fail-on` |
+| 1 | It worked, and there is a finding at or above `--fail-on` |
+| 2 | It failed: for example there is no snapshot, or a flag is wrong |
+
+## Defaults
+
+- `audit` returns 1 only when you give `--fail-on`.
+- `diff` returns 1 on a new **critical** finding unless you change `--fail-on`.
+
+<Callout type="warn">
+  `diff` returns 0 when it found nothing but couldn't check part of the change. See [not checked](/docs/commands/diff#not-checked).
+</Callout>
+
+## In a shell script
+
+```bash
+heawood diff --plan tfplan.json --fail-on high
+case $? in
+  0) echo "Nothing new at high or above" ;;
+  1) echo "The plan opens something" ; exit 1 ;;
+  *) echo "The check didn't run" ; exit 2 ;;
+esac
+```

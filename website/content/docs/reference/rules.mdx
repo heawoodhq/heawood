@@ -1,0 +1,67 @@
+---
+title: Rules
+description: Every finding that Heawood can report, what triggers it and how to fix it.
+---
+
+Heawood has 20 rules. `audit` reports what breaks them now, and `diff` what a change would newly break.
+
+## Exposure
+
+These start at the internet and follow the path in.
+
+| Rule | Severity | Finding | Fix |
+|---|---|---|---|
+| `HW-EXP-001` | Medium. High on a [risky port](#risky-ports) | A workload is reachable from the internet | Close the port, or take away the public address |
+| `HW-EXP-010` | Critical | An internet-exposed workload can take over the account, because its role has or can reach administrator access | Give it a role with only what it needs |
+| `HW-EXP-011` | Critical | An exposed instance allows IMDSv1 and its role is worth stealing: it can read data or has wide access | Require IMDSv2 |
+| `HW-EXP-012` | High | An internet-exposed workload can read data | Give it a role with only what it needs |
+
+## Network
+
+| Rule | Severity | Finding | Fix |
+|---|---|---|---|
+| `HW-NET-001` | High | A security group opens SSH (22) to the internet | Allow only the addresses that need it |
+| `HW-NET-002` | High | A security group opens RDP (3389) to the internet | Allow only the addresses that need it |
+| `HW-NET-003` | High | A security group opens a database port to the internet | Allow only the addresses that need it |
+
+## Compute
+
+| Rule | Severity | Finding | Fix |
+|---|---|---|---|
+| `HW-EC2-003` | Medium | An instance allows IMDSv1, so metadata requests need no token | Require IMDSv2 |
+| `HW-RP-002` | High | A Lambda function URL needs no authentication | Require IAM authentication on the URL |
+
+## Data
+
+| Rule | Severity | Finding | Fix |
+|---|---|---|---|
+| `HW-S3-001` | Medium | S3 Block Public Access isn't fully on for an account that has buckets | Turn on all four settings |
+| `HW-S3-003` | Critical | Anyone can read a bucket | Block public access on the bucket |
+| `HW-S3-004` | Critical | Anyone can write to or delete from a bucket | Block public access on the bucket |
+| `HW-DB-001` | High. Critical if the internet can connect | A database is publicly accessible | Make it private |
+
+## Identities
+
+| Rule | Severity | Finding | Fix |
+|---|---|---|---|
+| `HW-IAM-005` | High | A user or role can do anything in the account | Give it the permissions it uses |
+| `HW-IAM-007` | High | A user or role can give itself more access | Remove the permissions that allow it, or limit them to named resources |
+| `HW-IAM-010` | Critical | Anyone can assume a role, with no condition | Name who may assume it |
+| `HW-IAM-013` | High | A user or role can become an administrator by assuming other roles | Stop it assuming that role |
+
+## Agents
+
+| Rule | Severity | Finding | Fix |
+|---|---|---|---|
+| `HW-AGT-101` | Critical | A tool gateway needs no authentication | Recreate it with IAM or JWT authorization |
+| `HW-AGT-102` | High | An agent can change or delete data | Give its role read access, or access to only what it must change |
+| `HW-AGT-103` | Critical | An agent has administrator access | Give its role only what its tools need |
+
+## Risky ports
+
+An exposed workload is high rather than medium on these ports: 22, 3389, 1433, 1521, 3306, 5432, 5439, 6379, 9200 and 27017.
+All but the first two are database ports for `HW-NET-003`.
+
+## What makes a finding the same
+
+A finding is identified by its rule and its resource. If its severity or path changes, it is still the same finding.

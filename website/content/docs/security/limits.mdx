@@ -1,0 +1,44 @@
+---
+title: Limits
+description: What Heawood can't see, and what that means for its answers.
+---
+
+No findings doesn't mean no problems. Know these limits before you rely on an answer.
+
+## Accounts
+
+- It covers AWS only, one account at a time.
+- It hasn't yet been tried on a large account.
+- It keeps one snapshot, with no history.
+
+## Permissions
+
+When it works out what an identity can do, Heawood doesn't consider:
+
+- service control policies and resource control policies
+- session policies
+- resource policies, except public bucket policies and ACLs
+
+So it can show a path that a service control policy blocks, and can miss access that only a resource policy gives. It also takes
+[the worst case](/docs/concepts/graph#the-worst-case) for conditions.
+
+## Network
+
+- It reads configuration, not traffic. A path means that a connection could be opened, not that one was.
+- A source counts as the internet when it is a public block of /8 or wider, or /16 or wider for IPv6. A rule that lists many
+  narrower blocks isn't caught.
+
+## Changes
+
+- `diff` reports only what a change adds. It doesn't repeat what is already wrong.
+- Only [some commands and resource types](/docs/reference/supported-changes) are modelled. The rest are listed as not checked.
+- The answer is only as fresh as the snapshot.
+
+## The hook
+
+The hook is a guardrail against mistakes, not a security boundary. It reads the command line only, so it can't see:
+
+- what a script, a Makefile or a program using an SDK does
+- that `--profile` points at a different account from the one in the snapshot
+
+To limit what an agent can do, limit its AWS credentials.

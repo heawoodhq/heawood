@@ -1,0 +1,98 @@
+---
+title: Guard Claude Code
+description: Check every command that Claude Code runs, before it runs.
+---
+
+<Steps>
+<Step>
+
+### Read the account
+
+```bash
+heawood sync --profile my-profile
+```
+
+The hook checks commands against this snapshot. Use the account that Claude Code works in.
+
+</Step>
+<Step>
+
+### Add the hook
+
+Put this in `~/.claude/settings.json` for every project, or in `.claude/settings.json` for one:
+
+```json title="~/.claude/settings.json"
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "heawood hook claude-code",
+            "timeout": 60,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+If you already have hooks, add this one to your `PreToolUse` list. `heawood` must be on your `PATH`, or give its full path.
+
+<Callout type="warn">
+  `onFailure` needs Claude Code 2.1.295 or later. Without it, a command still runs when the hook crashes or times out.
+</Callout>
+
+</Step>
+<Step>
+
+### Try it
+
+You can test the hook without Claude Code. This asks about a command and runs nothing:
+
+```bash
+echo '{"tool_name":"Bash","tool_input":{"command":"terraform apply -auto-approve"}}' | heawood hook claude-code
+```
+
+The answer has `"permissionDecision":"deny"`, because an apply without a saved plan can't be checked.
+
+</Step>
+</Steps>
+
+## Let it check Terraform
+
+The hook can check `terraform apply` when the plan is saved and the apply is on a line of its own:
+
+```bash
+terraform plan -out=tfplan
+```
+
+```bash
+terraform apply tfplan
+```
+
+If the agent runs `terraform apply` without a plan, the hook denies it and says this, so the agent usually corrects itself.
+
+## Keep the snapshot fresh
+
+After 24 hours, the hook asks you about every change, even one that opens nothing. Run `heawood sync` each day, or change the
+limit in the hook's `command`:
+
+```json
+"command": "heawood hook claude-code --max-age 72h"
+```
+
+## What the agent's model sees
+
+The check runs on your machine. But Claude Code sends the hook's answer to its model: the names of the resources on the path,
+the finding and the advice.
+
+## What it can't stop
+
+The hook catches mistakes. It isn't a security boundary: it doesn't see inside scripts, Makefiles or programs that use an
+SDK. Give the agent AWS credentials that can only do what you would let it do. The full list of answers is in the
+[hook reference](/docs/commands/hook).

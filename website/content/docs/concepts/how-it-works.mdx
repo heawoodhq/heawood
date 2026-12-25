@@ -1,0 +1,55 @@
+---
+title: How it works
+description: From read-only calls to a graph, and from the graph to findings.
+---
+
+Heawood works in two parts. `sync` reads the account. Everything else answers questions from what was saved.
+
+<Steps>
+<Step>
+
+### Read
+
+`heawood sync` calls AWS APIs that describe, list and get configuration: networks, workloads, identities, policies, data
+stores and AI agents. It reads four regions at a time.
+
+</Step>
+<Step>
+
+### Work out what can reach what
+
+Heawood turns the configuration into a [graph](/docs/concepts/graph). To add a line from the internet to a machine, it
+checks the public address, route table, internet gateway, network ACL and security group together. To add a line from a
+role to a bucket, it evaluates the role's policies and its permissions boundary.
+
+</Step>
+<Step>
+
+### Save
+
+The graph and the configuration go into one file, the [snapshot](/docs/concepts/snapshot).
+
+</Step>
+<Step>
+
+### Ask
+
+[`audit`](/docs/commands/audit) runs the [rules](/docs/reference/rules) over the graph.
+[`diff`](/docs/commands/diff), the [hook](/docs/commands/hook) and [`mcp`](/docs/commands/mcp) apply a change to a copy
+of the saved account, build the graph again, and compare the two.
+
+</Step>
+</Steps>
+
+## Why a change is checked against the account
+
+The same command can be harmless in one account and dangerous in another. A public bucket policy opens nothing when the
+account blocks public access. Opening a port on a security group that no public machine uses exposes less than on one that a
+web server uses.
+
+So Heawood doesn't judge a command by its wording. It works out the result, then reports what is new.
+
+## When it isn't sure
+
+Heawood would rather say that it doesn't know. What `sync` couldn't read is listed as a limitation. A change it can't
+work out is listed as **not checked**, and the hook asks you about it.

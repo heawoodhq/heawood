@@ -1,0 +1,50 @@
+---
+title: Work through findings
+description: Where to start, how to break a path, and how to check that it is gone.
+---
+
+A new account can show many findings. You don't need to take them one by one.
+
+## Start with paths
+
+A critical finding that starts at the internet is the place to begin. List only what is critical:
+
+```bash
+heawood audit --json | jq -r '.findings[] | select(.severity == "critical") | "\(.rule)  \(.name)  \(.title)"'
+```
+
+## Break the path at its best step
+
+A path needs every one of its steps, so removing any step closes it. Take this one:
+
+```text
+internet
+└─ reaches on 22/tcp ─▶ web (instance)
+   └─ runs as ─▶ web (role)
+      └─ can read ─▶ acme-customer-data (bucket)
+```
+
+You can close the port, give the machine another role, or take the bucket out of the role's policy. Prefer the step that
+the system doesn't need. Here that is probably SSH from everywhere.
+
+One change often clears several findings, because they share a step. The [dashboard](/docs/commands/dashboard) makes this
+easy to see: choose a resource to find every path through it.
+
+## Check the fix first
+
+Fixes that are AWS commands can break things too. Read each one before you run it. If you use Terraform, change the code
+instead, then check the plan:
+
+```bash
+heawood diff --plan tfplan.json
+```
+
+## Check that it is gone
+
+```bash
+heawood sync --profile my-profile
+heawood audit
+```
+
+A finding is identified by its rule and its resource, so the same problem on the same resource is the same finding each
+time.

@@ -1,0 +1,42 @@
+---
+title: Audit AI agents
+description: See the tools and data that each agent in your account can reach.
+---
+
+An AI agent takes in text from outside: messages, web pages, documents. Someone who controls that text may be able to steer the
+agent. So the question is what the agent could do if it were steered.
+
+```bash
+heawood audit --agents
+```
+
+```text
+demo_support_agent (agent)
+├─ calls demo-gateway (gateway)
+│  └─ calls support-tools (tool): lookup_customer, export_customers, delete_records, send_email
+└─ runs as demo-agent-runtime (role)
+   ├─ can read demo-artifacts-111111111111-us-east-1 (bucket)
+   └─ can read, write, delete demo-customer-exports-111111111111-us-east-1 (bucket)
+```
+
+There are two ways out of an agent. It can call the tools behind its gateways, and it can use its role's permissions directly. The
+second is easy to forget: this agent can delete customer exports without any of its tools.
+
+## Which agents it finds
+
+Heawood reads agents, gateways and tools from Amazon Bedrock AgentCore. It doesn't find agents that you run yourself on EC2, ECS or
+Lambda, though it does show those as workloads.
+
+## What it reports
+
+| Rule | Severity | Finding |
+|---|---|---|
+| [`HW-AGT-101`](/docs/reference/rules#agents) | Critical | A tool gateway needs no authentication |
+| [`HW-AGT-102`](/docs/reference/rules#agents) | High | An agent can change or delete data |
+| [`HW-AGT-103`](/docs/reference/rules#agents) | Critical | An agent has administrator access |
+
+## Reduce what an agent can reach
+
+- Give each agent a role of its own, with only what its tools need.
+- Let it read by default. Allow changes one resource at a time.
+- Require IAM or JWT authentication on every gateway.

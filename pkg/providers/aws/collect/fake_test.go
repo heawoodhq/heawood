@@ -5,6 +5,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
+	agenttypes "github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol/types"
 	"github.com/aws/aws-sdk-go-v2/service/rds"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3control"
@@ -231,6 +234,47 @@ func (c fakeS3Account) GetPublicAccessBlock(context.Context, *s3control.GetPubli
 	return answer[s3control.GetPublicAccessBlockOutput](c.f, "global", "GetAccountPublicAccessBlock", nil)
 }
 
+type fakeAgentCore struct {
+	f      *fixtures
+	region string
+}
+
+func (c fakeAgentCore) ListAgentRuntimes(_ context.Context, in *bedrockagentcorecontrol.ListAgentRuntimesInput, _ ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.ListAgentRuntimesOutput, error) {
+	return answer[bedrockagentcorecontrol.ListAgentRuntimesOutput](c.f, c.region, "ListAgentRuntimes", in.NextToken)
+}
+func (c fakeAgentCore) ListGateways(_ context.Context, in *bedrockagentcorecontrol.ListGatewaysInput, _ ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.ListGatewaysOutput, error) {
+	return answer[bedrockagentcorecontrol.ListGatewaysOutput](c.f, c.region, "ListGateways", in.NextToken)
+}
+func (c fakeAgentCore) ListGatewayTargets(_ context.Context, in *bedrockagentcorecontrol.ListGatewayTargetsInput, _ ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.ListGatewayTargetsOutput, error) {
+	return answer[bedrockagentcorecontrol.ListGatewayTargetsOutput](c.f, c.region, "ListGatewayTargets", in.NextToken)
+}
+
+// The responses that hold unions are built here, since JSON can't decode them.
+// The fixtures' answer function is still asked, so that tests can fail a call.
+func (c fakeAgentCore) GetAgentRuntime(context.Context, *bedrockagentcorecontrol.GetAgentRuntimeInput, ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.GetAgentRuntimeOutput, error) {
+	out, err := answer[bedrockagentcorecontrol.GetAgentRuntimeOutput](c.f, c.region, "GetAgentRuntime", nil)
+	if err == nil {
+		out.EnvironmentVariables = map[string]string{"TOKEN": "must-not-be-copied"}
+		out.AuthorizerConfiguration = &agenttypes.AuthorizerConfigurationMemberCustomJWTAuthorizer{}
+	}
+	return out, err
+}
+func (c fakeAgentCore) GetGateway(context.Context, *bedrockagentcorecontrol.GetGatewayInput, ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.GetGatewayOutput, error) {
+	return answer[bedrockagentcorecontrol.GetGatewayOutput](c.f, c.region, "GetGateway", nil)
+}
+func (c fakeAgentCore) GetGatewayTarget(context.Context, *bedrockagentcorecontrol.GetGatewayTargetInput, ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.GetGatewayTargetOutput, error) {
+	out, err := answer[bedrockagentcorecontrol.GetGatewayTargetOutput](c.f, c.region, "GetGatewayTarget", nil)
+	if err == nil {
+		out.TargetConfiguration = &agenttypes.TargetConfigurationMemberMcp{Value: &agenttypes.McpTargetConfigurationMemberLambda{
+			Value: agenttypes.McpLambdaTargetConfiguration{
+				LambdaArn:  aws.String("arn:aws:lambda:eu-west-1:111111111111:function:api"),
+				ToolSchema: &agenttypes.ToolSchemaMemberInlinePayload{Value: []agenttypes.ToolDefinition{{Name: aws.String("lookup_customer")}}},
+			},
+		}}
+	}
+	return out, err
+}
+
 func fake(t *testing.T, fail func(region, operation string, page int) error) (*Collector, *fixtures) {
 	f := &fixtures{t: t, fail: fail, calls: map[string]int{}}
 	return &Collector{
@@ -239,6 +283,7 @@ func fake(t *testing.T, fail func(region, operation string, page int) error) (*C
 		Identity:  func() IAMAPI { return fakeIAM{f} },
 		Lambda:    func(region string) LambdaAPI { return fakeLambda{f, region} },
 		ECS:       func(region string) ECSAPI { return fakeECS{f, region} },
+		AgentCore: func(region string) AgentCoreAPI { return fakeAgentCore{f, region} },
 		RDS:       func(region string) RDSAPI { return fakeData{f, region} },
 		Secrets:   func(region string) SecretsAPI { return fakeData{f, region} },
 		SSM:       func(region string) SSMAPI { return fakeData{f, region} },

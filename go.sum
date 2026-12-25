@@ -8,6 +8,8 @@ github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.18 h1:L2IWjWujCWZViuktoi
 github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.18/go.mod h1:M1YiJY9APHQWNsbfZ5P19+VU1pLgOUQUaMavXhYDauk=
 github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.18 h1:YdBLIpzOM6iZenOVQTQLnu9MwsK9ljCL1RCiDqcRo3s=
 github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.18/go.mod h1:VZtUuyLKuy3LQ5NYtFSwMWzMM8SDlH79xqdBfXxAjOQ=
+github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.90.0 h1:gFf8BujgNmQVTYjeEPH5zXtTZrEeaqH9yCw+OFQNESM=
+github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol v1.90.0/go.mod h1:/hF2OQwUpjD5rZn5k/gmJtoFuKO64nJv8s89ARgUNmw=
 github.com/aws/aws-sdk-go-v2/service/ec2 v1.356.0 h1:pYU0ENiw5DUihIc6l18qHFNTu0LcX0x+Esf7+BT67g0=
 github.com/aws/aws-sdk-go-v2/service/ec2 v1.356.0/go.mod h1:oPE1Yi1WmDIqzwOwpOrzAiBjQ6X+XheBIXGGrELaA1U=
 github.com/aws/aws-sdk-go-v2/service/ecs v1.109.0 h1:YMWvLtkO55LsMTVWKFGjedugtNcdQV70UpMXT08ZwtU=

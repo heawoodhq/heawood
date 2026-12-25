@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcorecontrol"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
@@ -85,6 +86,16 @@ type SSMAPI interface {
 	ssm.DescribeParametersAPIClient
 }
 
+// AgentCoreAPI is the part of the AgentCore control plane the collector uses.
+type AgentCoreAPI interface {
+	bedrockagentcorecontrol.ListAgentRuntimesAPIClient
+	bedrockagentcorecontrol.ListGatewaysAPIClient
+	bedrockagentcorecontrol.ListGatewayTargetsAPIClient
+	GetAgentRuntime(context.Context, *bedrockagentcorecontrol.GetAgentRuntimeInput, ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.GetAgentRuntimeOutput, error)
+	GetGateway(context.Context, *bedrockagentcorecontrol.GetGatewayInput, ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.GetGatewayOutput, error)
+	GetGatewayTarget(context.Context, *bedrockagentcorecontrol.GetGatewayTargetInput, ...func(*bedrockagentcorecontrol.Options)) (*bedrockagentcorecontrol.GetGatewayTargetOutput, error)
+}
+
 // ELBAPI is the part of Elastic Load Balancing the collector uses.
 type ELBAPI interface {
 	elb.DescribeLoadBalancersAPIClient
@@ -101,6 +112,7 @@ type Collector struct {
 	ELB       func(region string) ELBAPI
 	Lambda    func(region string) LambdaAPI
 	ECS       func(region string) ECSAPI
+	AgentCore func(region string) AgentCoreAPI
 	RDS       func(region string) RDSAPI
 	S3        func(region string) S3API
 	S3Account func() S3AccountAPI
@@ -145,6 +157,9 @@ func New(cfg awssdk.Config) *Collector {
 		},
 		SSM: func(region string) SSMAPI {
 			return ssm.NewFromConfig(cfg, func(o *ssm.Options) { o.Region = region })
+		},
+		AgentCore: func(region string) AgentCoreAPI {
+			return bedrockagentcorecontrol.NewFromConfig(cfg, func(o *bedrockagentcorecontrol.Options) { o.Region = region })
 		},
 		Identity: func() IAMAPI {
 			// IAM is global, but the SDK needs a region to sign for.

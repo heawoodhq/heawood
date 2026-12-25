@@ -14,6 +14,7 @@ type snapshot struct {
 	IAM     inventory.IAM     `json:"iam"`
 	Compute inventory.Compute `json:"compute"`
 	Data    inventory.Data    `json:"data"`
+	Agents  inventory.Agents  `json:"agents"`
 }
 
 // builder adds to a graph and remembers the first failure, so that the code
@@ -21,13 +22,16 @@ type snapshot struct {
 type builder struct {
 	g       *graph.Graph
 	account string
+	iam     *iam.Graph
 	err     error
 }
 
 func (b *builder) node(n graph.Node) {
-	n.Provider = cloud.AWS
-	if n.Account == "" {
-		n.Account = b.account
+	if n.ID != graph.Internet {
+		n.Provider = cloud.AWS
+		if n.Account == "" {
+			n.Account = b.account
+		}
 	}
 	if b.err == nil {
 		b.err = b.g.AddNode(n)
@@ -62,25 +66,39 @@ func (p *Provider) build(s snapshot) (*graph.Graph, error) {
 	b.identities(s.IAM)
 	b.workloads(s)
 	b.stores(s.Data)
+	if len(s.Agents.Gateways) > 0 {
+		b.node(graph.Node{ID: graph.Internet, Kind: graph.KindInternet, Name: "internet"})
+	}
+	b.agents(s)
 	return b.g, b.err
 }
 
 func (b *builder) identities(in inventory.IAM) {
-	identities := iam.Build(b.account, in)
-	for _, id := range identities.Identities {
+	b.iam = iam.Build(b.account, in)
+	for _, id := range b.iam.Identities {
 		kind := graph.KindRole
 		if id.User != nil {
 			kind = graph.KindUser
 		}
 		b.node(graph.Node{ID: graph.NodeID(id.ARN), Kind: kind, Name: id.Name})
 	}
-	for _, e := range identities.Edges {
+	for _, e := range b.iam.Edges {
 		edge := graph.Edge{From: graph.NodeID(e.From), To: graph.NodeID(e.To), Kind: graph.EdgeCanAssume}
 		if e.Conditional {
 			edge.Props = map[string]string{"conditional": "true"}
 		}
 		b.edge(edge)
 	}
+}
+
+func (b *builder) identityOf(arn string) (*iam.Identity, bool) { return b.iam.Identity(arn) }
+
+// conditional marks an edge that holds only if a condition is met.
+func conditional(d iam.Decision) map[string]string {
+	if d == iam.ConditionalAllow {
+		return map[string]string{"conditional": "true"}
+	}
+	return nil
 }
 
 // workloads adds what runs code, and the role each one acts as.

@@ -72,5 +72,10 @@ func (p *Provider) read(ctx context.Context) (s snapshot, limitations []cloud.Li
 	if err != nil {
 		return s, nil, fmt.Errorf("read data stores: %w", err)
 	}
+	limitations = append(limitations, more...)
+	s.Agents, more, err = p.collector.Agents(ctx, regions)
+	if err != nil {
+		return s, nil, fmt.Errorf("read agents: %w", err)
+	}
 	return s, append(limitations, more...), nil
 }

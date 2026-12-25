@@ -46,22 +46,22 @@ const (
 
 // Node is a resource or principal.
 type Node struct {
-	ID   NodeID
-	Kind NodeKind
-	Name string
+	ID   NodeID   `json:"id"`
+	Kind NodeKind `json:"kind"`
+	Name string   `json:"name,omitempty"`
 	// Provider is empty for nodes that belong to no cloud, such as the internet.
-	Provider cloud.Name
+	Provider cloud.Name `json:"provider,omitempty"`
 	// Account is an AWS account, Azure subscription or GCP project.
-	Account string
-	Region  string
-	Props   map[string]string
+	Account string            `json:"account,omitempty"`
+	Region  string            `json:"region,omitempty"`
+	Props   map[string]string `json:"props,omitempty"`
 }
 
 // Edge is a directed relationship. There is at most one edge for a given source,
 // target and kind; details such as ports or conditions go in Props.
 type Edge struct {
-	From  NodeID
-	To    NodeID
-	Kind  EdgeKind
-	Props map[string]string
+	From  NodeID            `json:"from"`
+	To    NodeID            `json:"to"`
+	Kind  EdgeKind          `json:"kind"`
+	Props map[string]string `json:"props,omitempty"`
 }

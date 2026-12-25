@@ -1,4 +1,4 @@
-# Builds a draft release when a version tag is pushed. A person publishes it.
+# Pushing a version tag builds, signs and publishes a release.
 name: Release
 on:
   push:
@@ -17,6 +17,21 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: stable
+      # Without these a release would be unsigned, or missing from Homebrew.
+      - name: Check that the secrets are set
+        env:
+          MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
+          MACOS_SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
+          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          missing=0
+          for name in MACOS_SIGN_P12 MACOS_SIGN_PASSWORD MACOS_NOTARY_ISSUER_ID MACOS_NOTARY_KEY_ID MACOS_NOTARY_KEY HOMEBREW_TAP_TOKEN; do
+            if [ -z "${!name}" ]; then echo "::error::The secret $name isn't set"; missing=1; fi
+          done
+          exit $missing
       - run: go test ./...
       - uses: goreleaser/goreleaser-action@v6
         with:
@@ -25,3 +40,34 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
+          MACOS_SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
+          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+
+  # Installs the release the way people will.
+  try:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install with the script
+        run: |
+          HEAWOOD_VERSION="$GITHUB_REF_NAME" sh website/public/install.sh
+          "$HOME/.local/bin/heawood" version
+      - name: Check Apple's signature
+        if: runner.os == 'macOS'
+        run: codesign --verify --strict --check-notarization -R=notarized --verbose=2 "$HOME/.local/bin/heawood"
+      - name: Install with Homebrew
+        if: runner.os == 'macOS'
+        run: |
+          brew install heawoodhq/tap/heawood
+          "$(brew --prefix)/bin/heawood" version
+          test -s "$(brew --prefix)/share/zsh/site-functions/_heawood"

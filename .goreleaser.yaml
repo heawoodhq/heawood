@@ -24,25 +24,42 @@ archives:
         formats: [zip]
     files: [LICENSE, README.md]
 
+# Signs the Mac binaries with a Developer ID certificate and has Apple notarise
+# them, so that they open without a warning. This works on Linux too.
+# To build without the certificate, pass --skip=notarize.
+notarize:
+  macos:
+    - enabled: true
+      sign:
+        certificate: "{{ .Env.MACOS_SIGN_P12 }}"
+        password: "{{ .Env.MACOS_SIGN_PASSWORD }}"
+      notarize:
+        issuer_id: "{{ .Env.MACOS_NOTARY_ISSUER_ID }}"
+        key_id: "{{ .Env.MACOS_NOTARY_KEY_ID }}"
+        key: "{{ .Env.MACOS_NOTARY_KEY }}"
+        wait: true
+        timeout: 15m
+
 checksum:
   name_template: checksums.txt
 
-# Needs the repository heawoodhq/homebrew-tap, and a token that can write to it.
+# brew install heawoodhq/tap/heawood
+# Needs a token that can write to the repository heawoodhq/homebrew-tap.
 homebrew_casks:
   - name: heawood
     repository:
       owner: heawoodhq
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
-    homepage: https://github.com/heawoodhq/heawood
+    homepage: https://www.heawoodhq.com
     description: Find the attack paths to your cloud data, and stop new ones
-    # The binaries are not signed or notarised by Apple.
-    hooks:
-      post:
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/heawood"]
-          end
+    generate_completions_from_executable:
+      executable: heawood
+      shell_parameter_format: cobra
+      shells: [bash, zsh, fish]
+    zap:
+      trash: ["~/.heawood"]
 
+# Published at once: the cask and the install script point at its files.
 release:
-  draft: true
+  draft: false

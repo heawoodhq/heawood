@@ -1,0 +1,1 @@
+[{"AgentRuntimeArn":"arn:aws:bedrock-agentcore:eu-west-1:111111111111:runtime/support-1","AgentRuntimeName":"support","RoleArn":"arn:aws:iam::111111111111:role/agent","NetworkConfiguration":{"NetworkMode":"PUBLIC"}}]

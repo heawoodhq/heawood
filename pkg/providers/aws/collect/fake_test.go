@@ -11,8 +11,11 @@ import (
 	"testing"
 
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
+	"github.com/aws/aws-sdk-go-v2/service/lambda"
+	lambdatypes "github.com/aws/aws-sdk-go-v2/service/lambda/types"
 	"github.com/aws/smithy-go"
 )
 
@@ -127,11 +130,56 @@ func (c fakeIAM) GetAccountAuthorizationDetails(_ context.Context, in *iam.GetAc
 	return answer[iam.GetAccountAuthorizationDetailsOutput](c.f, "global", "GetAccountAuthorizationDetails", in.Marker)
 }
 
+func (c fakeEC2) DescribeInstances(_ context.Context, in *ec2.DescribeInstancesInput, _ ...func(*ec2.Options)) (*ec2.DescribeInstancesOutput, error) {
+	return answer[ec2.DescribeInstancesOutput](c.f, c.region, "DescribeInstances", in.NextToken)
+}
+
+type fakeLambda struct {
+	f      *fixtures
+	region string
+}
+
+func (c fakeLambda) ListFunctions(_ context.Context, in *lambda.ListFunctionsInput, _ ...func(*lambda.Options)) (*lambda.ListFunctionsOutput, error) {
+	return answer[lambda.ListFunctionsOutput](c.f, c.region, "ListFunctions", in.Marker)
+}
+func (c fakeLambda) ListFunctionUrlConfigs(_ context.Context, in *lambda.ListFunctionUrlConfigsInput, _ ...func(*lambda.Options)) (*lambda.ListFunctionUrlConfigsOutput, error) {
+	if *in.FunctionName != "api" {
+		return &lambda.ListFunctionUrlConfigsOutput{}, nil
+	}
+	return answer[lambda.ListFunctionUrlConfigsOutput](c.f, c.region, "ListFunctionUrlConfigs", in.Marker)
+}
+func (c fakeLambda) GetPolicy(_ context.Context, in *lambda.GetPolicyInput, _ ...func(*lambda.Options)) (*lambda.GetPolicyOutput, error) {
+	if *in.FunctionName != "api" { // what Lambda says when there is no policy
+		return nil, &lambdatypes.ResourceNotFoundException{}
+	}
+	return answer[lambda.GetPolicyOutput](c.f, c.region, "GetPolicy", nil)
+}
+
+type fakeECS struct {
+	f      *fixtures
+	region string
+}
+
+func (c fakeECS) ListClusters(_ context.Context, in *ecs.ListClustersInput, _ ...func(*ecs.Options)) (*ecs.ListClustersOutput, error) {
+	return answer[ecs.ListClustersOutput](c.f, c.region, "ListClusters", in.NextToken)
+}
+func (c fakeECS) ListServices(_ context.Context, in *ecs.ListServicesInput, _ ...func(*ecs.Options)) (*ecs.ListServicesOutput, error) {
+	return answer[ecs.ListServicesOutput](c.f, c.region, "ListServices", in.NextToken)
+}
+func (c fakeECS) DescribeServices(context.Context, *ecs.DescribeServicesInput, ...func(*ecs.Options)) (*ecs.DescribeServicesOutput, error) {
+	return answer[ecs.DescribeServicesOutput](c.f, c.region, "DescribeServices", nil)
+}
+func (c fakeECS) DescribeTaskDefinition(context.Context, *ecs.DescribeTaskDefinitionInput, ...func(*ecs.Options)) (*ecs.DescribeTaskDefinitionOutput, error) {
+	return answer[ecs.DescribeTaskDefinitionOutput](c.f, c.region, "DescribeTaskDefinition", nil)
+}
+
 func fake(t *testing.T, fail func(region, operation string, page int) error) (*Collector, *fixtures) {
 	f := &fixtures{t: t, fail: fail, calls: map[string]int{}}
 	return &Collector{
 		EC2:      func(region string) EC2API { return fakeEC2{f, region} },
 		ELB:      func(region string) ELBAPI { return fakeELB{f, region} },
 		Identity: func() IAMAPI { return fakeIAM{f} },
+		Lambda:   func(region string) LambdaAPI { return fakeLambda{f, region} },
+		ECS:      func(region string) ECSAPI { return fakeECS{f, region} },
 	}, f
 }

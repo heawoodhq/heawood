@@ -1,0 +1,3 @@
+[{"Services":[{"ServiceArn":"arn:aws:ecs:eu-west-1:111111111111:service/main/shop","ServiceName":"shop","TaskDefinition":"arn:aws:ecs:eu-west-1:111111111111:task-definition/shop:3",
+  "LaunchType":"FARGATE","RunningCount":2,"NetworkConfiguration":{"AwsvpcConfiguration":{"Subnets":["subnet-public"],"SecurityGroups":["sg-web"],"AssignPublicIp":"ENABLED"}},
+  "LoadBalancers":[{"TargetGroupArn":"arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/a/1"}]}]}]

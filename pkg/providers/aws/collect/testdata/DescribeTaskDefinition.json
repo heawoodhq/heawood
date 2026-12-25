@@ -1,0 +1,2 @@
+[{"TaskDefinition":{"TaskRoleArn":"arn:aws:iam::111111111111:role/shop-task","ExecutionRoleArn":"arn:aws:iam::111111111111:role/shop-exec",
+  "ContainerDefinitions":[{"Name":"app","Environment":[{"Name":"TOKEN","Value":"must-not-be-copied"}]}]}}]

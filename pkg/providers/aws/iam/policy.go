@@ -276,3 +276,11 @@ func parseConditions(v json.RawMessage) ([]Condition, error) {
 	}
 	return out, nil
 }
+
+// AnyoneMay reports whether a resource policy lets anyone at all do an action.
+// A statement with a condition is not counted, since it may narrow who.
+func AnyoneMay(statements []Statement, action string) bool {
+	return slices.ContainsFunc(statements, func(s Statement) bool {
+		return s.Effect == Allow && s.Principal != nil && s.Principal.Wildcard && !s.Conditional() && s.MatchesAction(action)
+	})
+}

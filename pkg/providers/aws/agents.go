@@ -20,7 +20,7 @@ func (b *builder) agents(s snapshot) {
 		id := graph.NodeID(g.ARN)
 		b.node(graph.Node{ID: id, Kind: graph.KindGateway, Name: g.Name, Region: g.Region, Props: map[string]string{"authorizer": g.Authorizer}})
 		if g.Authorizer == "NONE" {
-			b.edge(graph.Edge{From: graph.Internet, To: id, Kind: graph.EdgeInvokes})
+			b.edge(graph.Edge{From: b.internet(), To: id, Kind: graph.EdgeInvokes})
 		}
 		for _, t := range g.Targets {
 			tool := graph.NodeID(g.ARN + "/target/" + t.ID)

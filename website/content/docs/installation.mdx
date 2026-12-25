@@ -1,9 +1,55 @@
 ---
 title: Installation
-description: Build Heawood from source, and set up completion for your shell.
+description: Install Heawood with Homebrew, a script or from source, and set up completion for your shell.
 ---
 
-Heawood is one program with nothing to install beside it. There is no packaged release yet, so build it from source.
+Heawood is one program with nothing to install beside it.
+
+```bash tab="Homebrew"
+brew install heawoodhq/tap/heawood
+```
+
+```bash tab="Script"
+curl -fsSL https://www.heawoodhq.com/install.sh | sh
+```
+
+Check that it runs:
+
+```bash
+heawood version
+```
+
+## The install script
+
+The script works on macOS and Linux, on Intel and Arm. It downloads the latest release from GitHub, checks it against the
+release's checksums, and puts `heawood` in `~/.local/bin`. It never uses `sudo`. You can
+[read it](https://www.heawoodhq.com/install.sh) first.
+
+Two variables change what it does:
+
+| Variable | What it does |
+|---|---|
+| `HEAWOOD_VERSION` | Installs this version, such as `0.1.0`, instead of the latest |
+| `HEAWOOD_INSTALL_DIR` | Installs to this folder |
+
+```bash
+curl -fsSL https://www.heawoodhq.com/install.sh | HEAWOOD_INSTALL_DIR=/usr/local/bin sh
+```
+
+## Windows
+
+Download the zip file for your machine from the [releases page](https://github.com/heawoodhq/heawood/releases), and put
+`heawood.exe` in a folder on your `PATH`. The Windows program isn't signed, so Windows may warn you about it.
+
+## Update
+
+```bash tab="Homebrew"
+brew upgrade heawood
+```
+
+```bash tab="Script"
+curl -fsSL https://www.heawoodhq.com/install.sh | sh
+```
 
 ## Build from source
 
@@ -15,23 +61,11 @@ cd heawood
 CGO_ENABLED=0 go build ./cmd/heawood
 ```
 
-Then put it on your `PATH`, for example:
-
-```bash
-sudo install heawood /usr/local/bin/
-```
-
-Check that it runs:
-
-```bash
-heawood version
-```
-
-A build from source prints `heawood dev`.
+This makes one file, `heawood`. Move it to a folder on your `PATH`. Its version is `dev`.
 
 ## Shell completion
 
-Heawood can write a completion script for your shell. `heawood completion <shell> --help` says how to load it for good.
+Homebrew sets this up for bash, zsh and fish. Otherwise, Heawood can write a completion script for your shell. `heawood completion <shell> --help` says how to load it for good.
 
 ```bash tab="zsh"
 source <(heawood completion zsh)
@@ -59,4 +93,12 @@ heawood completion powershell | Out-String | Invoke-Expression
 
 ## Remove it
 
-Delete the program and the folder `~/.heawood`, which holds the snapshot.
+```bash tab="Homebrew"
+brew uninstall heawood
+```
+
+```bash tab="Script"
+rm ~/.local/bin/heawood
+```
+
+Then delete the folder `~/.heawood`, which holds the snapshot.

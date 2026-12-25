@@ -10,11 +10,9 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
-const install = `git clone ${repo}
-cd heawood
-CGO_ENABLED=0 go build ./cmd/heawood
-./heawood sync --profile my-profile
-./heawood audit`;
+const install = `brew install heawoodhq/tap/heawood
+heawood sync --profile my-profile
+heawood audit`;
 
 const commands = [
   { name: 'sync', page: 'sync', does: 'Reads an account with read-only calls and saves one snapshot file on your machine.' },
@@ -164,7 +162,9 @@ Newly opened paths:
         <div className="inner split">
           <div>
             <h2 id="start">Try it on one account.</h2>
-            <p>You need Go 1.24 and an AWS profile that can only read.</p>
+            <p>
+              You need an AWS profile that can only read. No Homebrew? <Link href="/docs/installation">Install it with curl</Link>.
+            </p>
             <p>
               Heawood is in alpha and supports AWS today. The docs explain{' '}
               <Link href="/docs/security/limits">what it covers</Link>.
@@ -172,7 +172,7 @@ Newly opened paths:
           </div>
           <div className="terminal install">
             <Copy text={install} />
-            <pre tabIndex={0} aria-label="Commands to build and run Heawood">
+            <pre tabIndex={0} aria-label="Commands to install and run Heawood">
               <code>{install}</code>
             </pre>
           </div>

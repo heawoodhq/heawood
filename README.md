@@ -24,6 +24,21 @@ Heawood has no service of its own and no telemetry.
 The snapshot in `~/.heawood/state.db` describes your account, including its
 policies. Treat it as sensitive, and delete it when you don't need it.
 
+## Install
+
+```bash
+brew install heawoodhq/tap/heawood
+```
+
+Or, on macOS or Linux without Homebrew:
+
+```bash
+curl -fsSL https://www.heawoodhq.com/install.sh | sh
+```
+
+The script checks the download against the release's checksums and installs to
+`~/.local/bin`. To build it yourself, see [Build](#build).
+
 ## Read an account
 
 ```bash

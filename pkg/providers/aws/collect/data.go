@@ -200,6 +200,8 @@ func (c *Collector) accountBlock(ctx context.Context, accountID string, lim *lim
 	var none *s3controltypes.NoSuchPublicAccessBlockConfiguration
 	switch {
 	case errors.As(err, &none):
+		// Nothing is blocked. That is different from not knowing, which is nil.
+		return &inventory.PublicAccessBlock{}
 	case err != nil:
 		lim.add("global", "s3:GetAccountPublicAccessBlock", err)
 	case out.PublicAccessBlockConfiguration != nil:

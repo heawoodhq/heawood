@@ -1,0 +1,3 @@
+[{"NetworkInterfaces": [{"NetworkInterfaceId": "eni-1", "InterfaceType": "interface", "VpcId": "vpc-a", "SubnetId": "subnet-public",
+  "PrivateIpAddress": "10.0.1.10", "Association": {"PublicIp": "198.51.100.8"}, "Attachment": {"InstanceId": "i-1"},
+  "Ipv6Addresses": [{"Ipv6Address": "2001:db8:0:1::10"}], "Groups": [{"GroupId": "sg-web"}], "RequesterId": "amazon-elb"}]}]

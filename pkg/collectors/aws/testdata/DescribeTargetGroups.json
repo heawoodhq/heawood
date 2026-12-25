@@ -1,0 +1,2 @@
+[{"TargetGroups": [{"TargetGroupArn": "arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/a/1", "TargetGroupName": "a", "Protocol": "HTTP", "Port": 8080,
+  "TargetType": "instance", "VpcId": "vpc-a", "LoadBalancerArns": ["arn:aws:elasticloadbalancing:eu-west-1:111111111111:loadbalancer/app/web/1"]}]}]

@@ -1,0 +1,6 @@
+[{"NetworkAcls": [{"NetworkAclId": "acl-1", "VpcId": "vpc-a", "IsDefault": true,
+  "Associations": [{"SubnetId": "subnet-public"}],
+  "Entries": [
+    {"RuleNumber": 32767, "Egress": false, "RuleAction": "deny", "Protocol": "-1", "CidrBlock": "0.0.0.0/0"},
+    {"RuleNumber": 100, "Egress": false, "RuleAction": "allow", "Protocol": "6", "CidrBlock": "0.0.0.0/0", "PortRange": {"From": 443, "To": 443}},
+    {"RuleNumber": 100, "Egress": true, "RuleAction": "allow", "Protocol": "-1", "Ipv6CidrBlock": "::/0"}]}]}]

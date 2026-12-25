@@ -106,48 +106,55 @@ func Summary(findings []rules.Finding) string {
 	return fmt.Sprintf("%d %s: %s.", len(findings), noun, strings.Join(parts, ", "))
 }
 
-// tree is the paths from one start, with shared steps joined.
-type tree struct {
-	node     graph.Node
-	from     graph.NodeID
-	children []*tree
+// Branch is one node of the paths from a start, with shared steps joined.
+type Branch struct {
+	Node graph.Node
+	// Verbs says what the node above can do to this one. It is empty at a start.
+	Verbs    string
+	Children []*Branch
 }
 
-// Tree draws paths that share a start as one tree. The graph supplies every way
-// each step is possible, not only the one the path took.
-func Tree(w io.Writer, g *graph.Graph, paths []graph.Path) {
-	var roots []*tree
-	child := func(list *[]*tree, n graph.Node, from graph.NodeID) *tree {
-		if i := slices.IndexFunc(*list, func(t *tree) bool { return t.node.ID == n.ID }); i >= 0 {
+// Branches joins paths that share a start into one tree each. The graph supplies
+// every way each step is possible, not only the one the path took.
+func Branches(g *graph.Graph, paths []graph.Path) []*Branch {
+	var roots []*Branch
+	child := func(list *[]*Branch, n graph.Node, verbs func() string) *Branch {
+		if i := slices.IndexFunc(*list, func(b *Branch) bool { return b.Node.ID == n.ID }); i >= 0 {
 			return (*list)[i]
 		}
-		t := &tree{node: n, from: from}
-		*list = append(*list, t)
-		return t
+		b := &Branch{Node: n, Verbs: verbs()}
+		*list = append(*list, b)
+		return b
 	}
 	for _, p := range paths {
-		t := child(&roots, p.Nodes[0], "")
+		b := child(&roots, p.Nodes[0], func() string { return "" })
 		for _, n := range p.Nodes[1:] {
-			t = child(&t.children, n, t.node.ID)
+			from := b.Node.ID
+			b = child(&b.Children, n, func() string { return stepVerbs(g, from, n.ID) })
 		}
 	}
-	var draw func(t *tree, prefix string)
-	draw = func(t *tree, prefix string) {
-		for i, c := range t.children {
+	return roots
+}
+
+// Tree draws paths that share a start as one tree.
+func Tree(w io.Writer, g *graph.Graph, paths []graph.Path) {
+	var draw func(b *Branch, prefix string)
+	draw = func(b *Branch, prefix string) {
+		for i, c := range b.Children {
 			branch, next := "├─ ", "│  "
-			if i == len(t.children)-1 {
+			if i == len(b.Children)-1 {
 				branch, next = "└─ ", "   "
 			}
-			fmt.Fprintf(w, "%s%s%s %s", prefix, branch, stepVerbs(g, c.from, c.node.ID), Label(c.node))
-			if tools := c.node.Props["tools"]; tools != "" {
+			fmt.Fprintf(w, "%s%s%s %s", prefix, branch, c.Verbs, Label(c.Node))
+			if tools := c.Node.Props["tools"]; tools != "" {
 				fmt.Fprintf(w, ": %s", Clean(tools))
 			}
 			fmt.Fprintln(w)
 			draw(c, prefix+next)
 		}
 	}
-	for _, r := range roots {
-		fmt.Fprintln(w, Label(r.node))
+	for _, r := range Branches(g, paths) {
+		fmt.Fprintln(w, Label(r.Node))
 		draw(r, "")
 		fmt.Fprintln(w)
 	}

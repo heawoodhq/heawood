@@ -1,0 +1,108 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"slices"
+
+	"github.com/heawoodhq/heawood/pkg/diff"
+	"github.com/heawoodhq/heawood/pkg/provider"
+	"github.com/heawoodhq/heawood/pkg/render"
+	"github.com/heawoodhq/heawood/pkg/rules"
+	"github.com/spf13/cobra"
+)
+
+// preview works out what a change would add to the saved account.
+func preview(s snapshot, change provider.Change) (diff.Result, []string, error) {
+	planner, ok := s.analyzer.(provider.Planner)
+	if !ok {
+		return diff.Result{}, nil, errors.New("previewing changes is not supported for this cloud")
+	}
+	p, err := planner.Preview(s.meta.Account, s.meta.Snapshot, change)
+	if err != nil {
+		return diff.Result{}, nil, err
+	}
+	return diff.Compare(p.Before, p.After), p.Unchecked, nil
+}
+
+func newDiffCmd() *cobra.Command {
+	var db, plan, failOn string
+	var asJSON bool
+	cmd := &cobra.Command{
+		Use:   "diff --plan tfplan.json",
+		Short: "Show what a Terraform plan would newly expose",
+		Long: "Show what a Terraform plan would newly expose. Make the JSON with\n" +
+			"  terraform plan -out tfplan && terraform show -json tfplan > tfplan.json\n" +
+			"It exits with status 1 if the plan adds a finding at or above --fail-on.",
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			threshold, err := severity(failOn)
+			if err != nil {
+				return err
+			}
+			data, err := os.ReadFile(plan)
+			if err != nil {
+				return err
+			}
+			s, err := loadSnapshot(cmd.Context(), db)
+			if err != nil {
+				return err
+			}
+			result, unchecked, err := preview(s, provider.Change{TerraformPlan: data})
+			if err != nil {
+				return err
+			}
+			if asJSON {
+				enc := json.NewEncoder(cmd.OutOrStdout())
+				enc.SetIndent("", "  ")
+				if unchecked == nil {
+					unchecked = []string{}
+				}
+				if err := enc.Encode(struct {
+					diff.Result
+					Unchecked []string `json:"unchecked"`
+				}{result, unchecked}); err != nil {
+					return err
+				}
+			} else {
+				printDiff(cmd.OutOrStdout(), result, unchecked)
+			}
+			if slices.ContainsFunc(result.Findings, func(f rules.Finding) bool { return f.Severity >= threshold }) {
+				return errFound
+			}
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&plan, "plan", "", "plan as JSON, from terraform show -json")
+	_ = cmd.MarkFlagRequired("plan")
+	cmd.Flags().StringVar(&db, "db", "", "snapshot file (default ~/.heawood/state.db)")
+	cmd.Flags().BoolVar(&asJSON, "json", false, "print JSON")
+	cmd.Flags().StringVar(&failOn, "fail-on", "critical", "exit with status 1 on a new finding this bad or worse")
+	return cmd
+}
+
+func printDiff(w io.Writer, result diff.Result, unchecked []string) {
+	if result.Empty() {
+		fmt.Fprintln(w, "This change opens no new path and adds no finding.")
+	}
+	if len(result.Paths) > 0 {
+		fmt.Fprint(w, "Newly opened paths:\n\n")
+		for _, p := range result.Paths {
+			render.Path(w, "  ", p)
+			fmt.Fprintln(w)
+		}
+	}
+	if len(result.Findings) > 0 {
+		render.Findings(w, result.Findings)
+		fmt.Fprintln(w, "New:", render.Summary(result.Findings))
+	}
+	if len(unchecked) > 0 {
+		fmt.Fprintf(w, "\nNot checked (%d):\n", len(unchecked))
+		for _, u := range unchecked {
+			fmt.Fprintf(w, "  %s\n", render.Clean(u))
+		}
+	}
+}

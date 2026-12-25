@@ -1,0 +1,13 @@
+{
+  "network": {
+    "vpcs": [{"region": "eu-west-1", "id": "vpc-default", "isDefault": true}],
+    "subnets": [{"region": "eu-west-1", "id": "subnet-public", "vpcId": "vpc-default", "cidrBlock": "10.0.1.0/24", "mapPublicIpOnLaunch": true}],
+    "routeTables": [{"region": "eu-west-1", "id": "rtb-main", "vpcId": "vpc-default", "isMain": true,
+      "routes": [{"destinationCidr": "0.0.0.0/0", "targetType": "igw", "targetId": "igw-1"}]}],
+    "securityGroups": [{"region": "eu-west-1", "id": "sg-default", "name": "default", "vpcId": "vpc-default"}]
+  },
+  "data": {
+    "accountPublicAccessBlock": {"blockPublicAcls": true, "ignorePublicAcls": true, "blockPublicPolicy": true, "restrictPublicBuckets": true},
+    "buckets": [{"name": "acme-customer-data", "arn": "arn:aws:s3:::acme-customer-data", "region": "eu-west-1"}]
+  }
+}

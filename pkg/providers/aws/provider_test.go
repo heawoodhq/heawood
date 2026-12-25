@@ -11,6 +11,7 @@ import (
 	"github.com/heawoodhq/heawood/pkg/cloud"
 	"github.com/heawoodhq/heawood/pkg/graph"
 	"github.com/heawoodhq/heawood/pkg/providers/aws/collect"
+	"github.com/heawoodhq/heawood/pkg/providers/aws/inventory"
 )
 
 const (
@@ -35,7 +36,46 @@ func (fakeIAM) GetAccountAuthorizationDetails(context.Context, *sdk.GetAccountAu
 }
 
 func fake() *Provider {
-	return &Provider{account: "111111111111", collector: &collect.Collector{Identity: func() collect.IAMAPI { return fakeIAM{} }}}
+	return &Provider{
+		account:   "111111111111",
+		regions:   func(context.Context) ([]string, error) { return nil, nil }, // no regional resources
+		collector: &collect.Collector{Identity: func() collect.IAMAPI { return fakeIAM{} }},
+	}
+}
+
+func TestWorkloadsLinkToTheirRoles(t *testing.T) {
+	const profile = "arn:aws:iam::111111111111:instance-profile/web"
+	g, err := fake().build(snapshot{
+		IAM: inventory.IAM{Roles: []inventory.Role{{ARN: roleARN, Name: "admin", InstanceProfileARNs: []string{profile}}}},
+		Compute: inventory.Compute{
+			Instances: []inventory.Instance{
+				{Region: "eu-west-1", ID: "i-1", State: "running", InstanceProfileARN: profile},
+				{Region: "eu-west-1", ID: "i-gone", State: "terminated", InstanceProfileARN: profile},
+			},
+			Functions: []inventory.Function{{Region: "eu-west-1", ARN: "arn:aws:lambda:eu-west-1:111111111111:function:f", Name: "f", RoleARN: roleARN}},
+			Services:  []inventory.ContainerService{{Region: "eu-west-1", ARN: "arn:aws:ecs:eu-west-1:111111111111:service/c/s", Name: "s", TaskRoleARN: "arn:aws:iam::222222222222:role/other"}},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for from, to := range map[graph.NodeID]graph.NodeID{
+		"arn:aws:ec2:eu-west-1:111111111111:instance/i-1":  roleARN,
+		"arn:aws:lambda:eu-west-1:111111111111:function:f": roleARN,
+		"arn:aws:ecs:eu-west-1:111111111111:service/c/s":   "arn:aws:iam::222222222222:role/other",
+	} {
+		out := g.Out(from)
+		if len(out) != 1 || out[0].To != to || out[0].Kind != graph.EdgeRunsAs {
+			t.Errorf("%s: %+v", from, out)
+		}
+	}
+	// A role IAM did not list still gets a node, in its own account.
+	if n, ok := g.Node("arn:aws:iam::222222222222:role/other"); !ok || n.Account != "222222222222" || n.Name != "other" {
+		t.Errorf("unlisted role %+v", n)
+	}
+	if _, ok := g.Node("arn:aws:ec2:eu-west-1:111111111111:instance/i-gone"); ok {
+		t.Error("a terminated instance is in the graph")
+	}
 }
 
 func TestCollect(t *testing.T) {

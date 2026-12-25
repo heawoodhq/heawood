@@ -13,8 +13,10 @@ import (
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
+	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	elb "github.com/aws/aws-sdk-go-v2/service/elasticloadbalancingv2"
 	"github.com/aws/aws-sdk-go-v2/service/iam"
+	"github.com/aws/aws-sdk-go-v2/service/lambda"
 	"github.com/aws/smithy-go"
 )
 
@@ -29,6 +31,22 @@ type EC2API interface {
 	ec2.DescribeSecurityGroupsAPIClient
 	ec2.DescribeNetworkAclsAPIClient
 	ec2.DescribeNetworkInterfacesAPIClient
+	ec2.DescribeInstancesAPIClient
+}
+
+// LambdaAPI is the part of Lambda the collector uses.
+type LambdaAPI interface {
+	lambda.ListFunctionsAPIClient
+	lambda.ListFunctionUrlConfigsAPIClient
+	GetPolicy(context.Context, *lambda.GetPolicyInput, ...func(*lambda.Options)) (*lambda.GetPolicyOutput, error)
+}
+
+// ECSAPI is the part of ECS the collector uses.
+type ECSAPI interface {
+	ecs.ListClustersAPIClient
+	ecs.ListServicesAPIClient
+	DescribeServices(context.Context, *ecs.DescribeServicesInput, ...func(*ecs.Options)) (*ecs.DescribeServicesOutput, error)
+	DescribeTaskDefinition(context.Context, *ecs.DescribeTaskDefinitionInput, ...func(*ecs.Options)) (*ecs.DescribeTaskDefinitionOutput, error)
 }
 
 // ELBAPI is the part of Elastic Load Balancing the collector uses.
@@ -43,8 +61,10 @@ type ELBAPI interface {
 // Collector reads an account.
 type Collector struct {
 	// EC2 and ELB return the client for a region.
-	EC2 func(region string) EC2API
-	ELB func(region string) ELBAPI
+	EC2    func(region string) EC2API
+	ELB    func(region string) ELBAPI
+	Lambda func(region string) LambdaAPI
+	ECS    func(region string) ECSAPI
 	// Identity returns the IAM client.
 	Identity func() IAMAPI
 	// Concurrency is how many regions are read at once. Zero means 4.
@@ -59,6 +79,12 @@ func New(cfg awssdk.Config) *Collector {
 		},
 		ELB: func(region string) ELBAPI {
 			return elb.NewFromConfig(cfg, func(o *elb.Options) { o.Region = region })
+		},
+		Lambda: func(region string) LambdaAPI {
+			return lambda.NewFromConfig(cfg, func(o *lambda.Options) { o.Region = region })
+		},
+		ECS: func(region string) ECSAPI {
+			return ecs.NewFromConfig(cfg, func(o *ecs.Options) { o.Region = region })
 		},
 		Identity: func() IAMAPI {
 			// IAM is global, but the SDK needs a region to sign for.

@@ -1,0 +1,5 @@
+[{"Reservations":[{"Instances":[
+  {"InstanceId":"i-1","State":{"Name":"running"},"VpcId":"vpc-a","SubnetId":"subnet-public","PrivateIpAddress":"10.0.1.10","PublicIpAddress":"198.51.100.8",
+   "IamInstanceProfile":{"Arn":"arn:aws:iam::111111111111:instance-profile/web"},"Tags":[{"Key":"Name","Value":"web"}],
+   "SecurityGroups":[{"GroupId":"sg-web"}],"MetadataOptions":{"HttpTokens":"optional","HttpEndpoint":"enabled"}},
+  {"InstanceId":"i-2","State":{"Name":"terminated"}}]}]}]

@@ -1,0 +1,76 @@
+{
+  "instances": [
+    {
+      "region": "eu-west-1",
+      "id": "i-1",
+      "name": "web",
+      "state": "running",
+      "vpcId": "vpc-a",
+      "subnetId": "subnet-public",
+      "privateIp": "10.0.1.10",
+      "publicIp": "198.51.100.8",
+      "securityGroupIds": [
+        "sg-web"
+      ],
+      "instanceProfileArn": "arn:aws:iam::111111111111:instance-profile/web",
+      "imdsv1": true
+    },
+    {
+      "region": "eu-west-1",
+      "id": "i-2",
+      "state": "terminated"
+    }
+  ],
+  "functions": [
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:lambda:eu-west-1:111111111111:function:api",
+      "name": "api",
+      "runtime": "python3.13",
+      "roleArn": "arn:aws:iam::111111111111:role/api",
+      "urls": [
+        {
+          "url": "https://abc.lambda-url.eu-west-1.on.aws/",
+          "authType": "NONE"
+        }
+      ],
+      "policy": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"lambda:InvokeFunctionUrl\"}]}"
+    },
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:lambda:eu-west-1:111111111111:function:worker",
+      "name": "worker",
+      "roleArn": "arn:aws:iam::111111111111:role/worker",
+      "vpcId": "vpc-a",
+      "subnetIds": [
+        "subnet-public"
+      ],
+      "securityGroupIds": [
+        "sg-web"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "region": "eu-west-1",
+      "arn": "arn:aws:ecs:eu-west-1:111111111111:service/main/shop",
+      "name": "shop",
+      "clusterArn": "arn:aws:ecs:eu-west-1:111111111111:cluster/main",
+      "taskDefinitionArn": "arn:aws:ecs:eu-west-1:111111111111:task-definition/shop:3",
+      "taskRoleArn": "arn:aws:iam::111111111111:role/shop-task",
+      "executionRoleArn": "arn:aws:iam::111111111111:role/shop-exec",
+      "launchType": "FARGATE",
+      "subnetIds": [
+        "subnet-public"
+      ],
+      "securityGroupIds": [
+        "sg-web"
+      ],
+      "assignPublicIp": true,
+      "targetGroupArns": [
+        "arn:aws:elasticloadbalancing:eu-west-1:111111111111:targetgroup/a/1"
+      ],
+      "runningCount": 2
+    }
+  ]
+}

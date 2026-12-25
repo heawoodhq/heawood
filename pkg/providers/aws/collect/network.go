@@ -6,7 +6,6 @@ import (
 	"github.com/heawoodhq/heawood/pkg/cloud"
 	"slices"
 	"strings"
-	"sync"
 
 	awssdk "github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
@@ -18,27 +17,10 @@ import (
 // fails is reported as a limitation and the rest carry on; the error is non-nil
 // only if ctx is done.
 func (c *Collector) Network(ctx context.Context, regions []string) (inventory.Network, []cloud.Limitation, error) {
-	limit := c.Concurrency
-	if limit <= 0 {
-		limit = 4
-	}
-	var (
-		wg    sync.WaitGroup
-		slots = make(chan struct{}, limit)
-		parts = make([]inventory.Network, len(regions))
-		lim   limitations
-	)
-	for i, region := range regions {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			slots <- struct{}{}
-			defer func() { <-slots }()
-			parts[i] = c.regionNetwork(ctx, region, &lim)
-		}()
-	}
-	wg.Wait()
-	if err := ctx.Err(); err != nil {
+	parts, limitations, err := perRegion(ctx, c, regions, func(region string, lim *limitations) inventory.Network {
+		return c.regionNetwork(ctx, region, lim)
+	})
+	if err != nil {
 		return inventory.Network{}, nil, err
 	}
 
@@ -57,10 +39,7 @@ func (c *Collector) Network(ctx context.Context, regions []string) (inventory.Ne
 		n.TargetGroups = append(n.TargetGroups, p.TargetGroups...)
 	}
 	sortNetwork(&n)
-	slices.SortFunc(lim.list, func(a, b cloud.Limitation) int {
-		return cmp.Or(cmp.Compare(a.Region, b.Region), cmp.Compare(a.Operation, b.Operation))
-	})
-	return n, lim.list, nil
+	return n, limitations, nil
 }
 
 // regionNetwork reads one region. Each read fills its own field, so they can run
@@ -68,16 +47,8 @@ func (c *Collector) Network(ctx context.Context, regions []string) (inventory.Ne
 func (c *Collector) regionNetwork(ctx context.Context, region string, lim *limitations) inventory.Network {
 	var n inventory.Network
 	api := c.EC2(region)
-	var wg sync.WaitGroup
-	read := func(operation string, f func() error) {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			if err := f(); err != nil {
-				lim.add(region, operation, err)
-			}
-		}()
-	}
+	r := &reader{region: region, lim: lim}
+	read := r.read
 
 	read("ec2:DescribeVpcs", func() error {
 		return pages(ctx, ec2.NewDescribeVpcsPaginator(api, &ec2.DescribeVpcsInput{}), func(out *ec2.DescribeVpcsOutput) {
@@ -142,12 +113,12 @@ func (c *Collector) regionNetwork(ctx context.Context, region string, lim *limit
 			}
 		})
 	})
-	wg.Add(1)
+	r.wg.Add(1)
 	go func() {
-		defer wg.Done()
+		defer r.wg.Done()
 		n.LoadBalancers, n.TargetGroups = c.loadBalancers(ctx, region, lim)
 	}()
-	wg.Wait()
+	r.wg.Wait()
 	return n
 }
 

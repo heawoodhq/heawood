@@ -105,6 +105,37 @@ The check runs on your machine and calls nothing. But what the hook says when it
 denies or asks is shown to Claude Code, which sends it to its model: the names of
 the resources on the path, the finding, and the advice.
 
+## In a pull request
+
+The action reads the account with the AWS credentials of the job, which need only
+read access, then reports what the plan would newly expose. Get the credentials
+with OpenID Connect rather than a stored key.
+
+```yaml
+permissions:
+  contents: read
+  id-token: write          # to get AWS credentials
+  security-events: write   # to upload the report
+
+steps:
+  - uses: actions/checkout@v7
+  - uses: aws-actions/configure-aws-credentials@v4
+    with:
+      role-to-assume: arn:aws:iam::123456789012:role/heawood-read
+      aws-region: us-east-1
+  # terraform init, then:
+  - run: terraform plan -out=tfplan && terraform show -json tfplan > tfplan.json
+  - uses: heawoodhq/heawood@main
+    with:
+      plan: tfplan.json
+  - uses: github/codeql-action/upload-sarif@v3
+    if: always()
+    with:
+      sarif_file: heawood.sarif
+```
+
+A plan file can contain secrets. Don't upload it as an artifact.
+
 ## Build
 
 ```bash

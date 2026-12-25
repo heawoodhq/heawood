@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"slices"
 
 	"github.com/heawoodhq/heawood/pkg/diff"
@@ -30,7 +31,7 @@ func preview(s snapshot, change provider.Change) (diff.Result, []string, error) 
 
 func newDiffCmd() *cobra.Command {
 	var db, plan, failOn string
-	var asJSON bool
+	var asJSON, asSARIF bool
 	cmd := &cobra.Command{
 		Use:   "diff --plan tfplan.json | diff -- aws ...",
 		Short: "Show what a change would newly expose",
@@ -63,7 +64,19 @@ func newDiffCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if asJSON {
+			if asSARIF {
+				file := "heawood"
+				if plan != "" {
+					file = filepath.ToSlash(plan)
+				}
+				// A finding can't say what was skipped, so say it apart.
+				for _, u := range unchecked {
+					fmt.Fprintln(cmd.ErrOrStderr(), "not checked:", render.Clean(u))
+				}
+				if err := render.SARIF(cmd.OutOrStdout(), version, file, result.Findings); err != nil {
+					return err
+				}
+			} else if asJSON {
 				enc := json.NewEncoder(cmd.OutOrStdout())
 				enc.SetIndent("", "  ")
 				if unchecked == nil {
@@ -87,6 +100,8 @@ func newDiffCmd() *cobra.Command {
 	cmd.Flags().StringVar(&plan, "plan", "", "plan as JSON, from terraform show -json")
 	cmd.Flags().StringVar(&db, "db", "", "snapshot file (default ~/.heawood/state.db)")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print JSON")
+	cmd.Flags().BoolVar(&asSARIF, "sarif", false, "print SARIF, for code scanning")
+	cmd.MarkFlagsMutuallyExclusive("json", "sarif")
 	cmd.Flags().StringVar(&failOn, "fail-on", "critical", "exit with status 1 on a new finding this bad or worse")
 	return cmd
 }

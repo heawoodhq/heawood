@@ -1,0 +1,44 @@
+name: Heawood plan check
+description: Report what a Terraform plan would newly expose in your AWS account, as SARIF
+inputs:
+  plan:
+    description: The plan as JSON, from terraform show -json
+    required: true
+  regions:
+    description: Regions to read, separated by spaces (default, all enabled regions)
+    required: false
+    default: ""
+  fail-on:
+    description: Fail on a new finding this bad or worse (low, medium, high or critical)
+    required: false
+    default: critical
+outputs:
+  sarif:
+    description: The SARIF file, for github/codeql-action/upload-sarif
+    value: heawood.sarif
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v7
+      with:
+        go-version: stable
+        cache: false
+    - name: Build heawood
+      shell: bash
+      run: cd "$GITHUB_ACTION_PATH" && go build -o "$RUNNER_TEMP/heawood" ./cmd/heawood
+    # Inputs reach the scripts as variables, never as text in them.
+    - name: Read the account
+      shell: bash
+      env:
+        REGIONS: ${{ inputs.regions }}
+      run: |
+        args=()
+        for region in $REGIONS; do args+=(--region "$region"); done
+        "$RUNNER_TEMP/heawood" sync --db "$RUNNER_TEMP/heawood.db" "${args[@]}"
+    - name: Check the plan
+      shell: bash
+      env:
+        PLAN: ${{ inputs.plan }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        "$RUNNER_TEMP/heawood" diff --plan "$PLAN" --db "$RUNNER_TEMP/heawood.db" --fail-on "$FAIL_ON" --sarif > heawood.sarif

@@ -39,10 +39,14 @@ func Label(n graph.Node) string {
 	return Clean(name) + " (" + strings.ReplaceAll(string(n.Kind), "_", " ") + ")"
 }
 
+func isData(k graph.EdgeKind) bool {
+	return k == graph.EdgeCanRead || k == graph.EdgeCanWrite || k == graph.EdgeCanDelete
+}
+
 // verb says what an edge lets its source do, including ports.
 func verb(e graph.Edge) string {
 	v := verbs[e.Kind]
-	if e.Kind == graph.EdgeCanRead || e.Kind == graph.EdgeCanWrite || e.Kind == graph.EdgeCanDelete {
+	if isData(e.Kind) {
 		v = "can " + v
 	}
 	if ports := e.Props["ports"]; ports != "" {

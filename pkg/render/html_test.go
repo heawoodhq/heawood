@@ -41,7 +41,7 @@ func TestDraw(t *testing.T) {
 		Nodes: []graph.Node{net, web, role},
 		Edges: []graph.Edge{{Kind: graph.EdgeReaches}, {Kind: graph.EdgeRunsAs}},
 	}
-	d := draw([]graph.Path{path, path}, []rules.Finding{{Resource: "web", Severity: rules.Critical}})
+	d := draw(graph.New(), []graph.Path{path, path}, []rules.Finding{{Resource: "web", Severity: rules.Critical}})
 	if len(d.Nodes) != 3 || len(d.Edges) != 2 {
 		t.Fatalf("%d nodes, %d edges", len(d.Nodes), len(d.Edges))
 	}
@@ -53,7 +53,28 @@ func TestDraw(t *testing.T) {
 	if d.Nodes[1].Severity != "critical" || len([]rune(d.Nodes[1].Short)) > nameRunes {
 		t.Errorf("%+v", d.Nodes[1])
 	}
-	if draw(nil, nil) != nil {
+	if draw(graph.New(), nil, nil) != nil {
 		t.Error("a drawing of nothing")
+	}
+}
+
+// A path takes one way to a data store. The graph names every way there is.
+func TestDrawNamesEveryWayToData(t *testing.T) {
+	g := graph.New()
+	role := graph.Node{ID: "role", Kind: graph.KindRole}
+	bucket := graph.Node{ID: "bucket", Kind: graph.KindBucket}
+	for _, n := range []graph.Node{role, bucket} {
+		if err := g.AddNode(n); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, k := range []graph.EdgeKind{graph.EdgeCanDelete, graph.EdgeCanRead, graph.EdgeCanWrite} {
+		if err := g.AddEdge(graph.Edge{From: role.ID, To: bucket.ID, Kind: k}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	d := draw(g, []graph.Path{{Nodes: []graph.Node{role, bucket}, Edges: []graph.Edge{{Kind: graph.EdgeCanDelete}}}}, nil)
+	if got := d.Edges[0].Verb; got != "can read, write, delete" {
+		t.Errorf("verb %q", got)
 	}
 }

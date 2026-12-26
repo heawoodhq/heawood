@@ -44,7 +44,22 @@ export default function HomePage() {
               </Link>
             </p>
             <p className="small">Open source. Reads AWS, changes nothing, and runs on your machine.</p>
-            <Install />
+            <ol className="hero-steps">
+              <li>
+                <Install title="1. Install" />
+              </li>
+              <li className="get">
+                <div className="get-head">
+                  <p>2. Run</p>
+                </div>
+                <div className="get-command">
+                  <code tabIndex={0} aria-label="Commands to run Heawood">
+                    {run}
+                  </code>
+                  <Copy text={run} />
+                </div>
+              </li>
+            </ol>
           </div>
         </section>
 

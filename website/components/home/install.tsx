@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Copy } from './copy';
 
 const ways = [
@@ -10,6 +10,7 @@ const ways = [
 
 /** The install command, with a choice of how to install. */
 export function Install() {
+  const group = useId();
   const [chosen, setChosen] = useState(ways[0]);
   return (
     <div className="get">
@@ -17,7 +18,7 @@ export function Install() {
         <legend className="sr-only">Install with</legend>
         {ways.map((way) => (
           <label key={way.name}>
-            <input type="radio" name="install" checked={way === chosen} onChange={() => setChosen(way)} />
+            <input type="radio" name={group} checked={way === chosen} onChange={() => setChosen(way)} />
             <span>{way.name}</span>
           </label>
         ))}

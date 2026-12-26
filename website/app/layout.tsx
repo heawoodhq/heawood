@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Overpass, Overpass_Mono } from 'next/font/google';
 import { appName, description, openGraph, siteUrl } from '@/lib/shared';
+import { Analytics } from '@/components/analytics';
 import { Provider } from '@/components/provider';
 import './global.css';
 
@@ -20,6 +21,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <Provider>{children}</Provider>
+        <Analytics />
       </body>
     </html>
   );

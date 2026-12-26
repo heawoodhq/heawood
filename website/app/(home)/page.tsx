@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CookieChoice } from '@/components/analytics';
 import { Copy } from '@/components/home/copy';
 import { Install } from '@/components/home/install';
 import { Model } from '@/components/home/model';
@@ -211,6 +212,7 @@ Newly opened paths:
             <Link href="/docs">Docs</Link>
             <a href={repo}>GitHub</a>
             <a href={`${repo}/blob/${gitConfig.branch}/LICENSE`}>Apache 2.0 licence</a>
+            <CookieChoice />
           </nav>
         </div>
       </footer>

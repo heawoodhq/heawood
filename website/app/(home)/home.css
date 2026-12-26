@@ -196,11 +196,13 @@ button.model-hint:hover {
   font-size: 1rem;
 }
 .get {
-  /* It ends before the paths under the model begin. */
-  max-width: min(34rem, 37.5vw);
   border-radius: 0.6rem;
   color: var(--code-ink);
   background: var(--code);
+}
+/* In the hero it ends before the paths under the model begin. */
+.stop .get {
+  max-width: min(34rem, 37.5vw);
 }
 .get fieldset {
   display: flex;
@@ -413,9 +415,49 @@ button.model-hint:hover {
   color: var(--dim);
 }
 
-.home .install pre {
-  margin-top: 0;
-  padding-top: 3.6rem;
+.steps {
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+}
+.steps li + li {
+  margin-top: 2rem;
+}
+.steps h3 {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.steps h3::before {
+  content: counter(step) '. ';
+  color: var(--route);
+}
+/* These boxes have room to grow, so a long command wraps. */
+.steps .get code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.run {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--code);
+}
+.home .run pre {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0 0.25rem;
+  border-radius: 0;
+  background: none;
+  font-size: 0.85rem;
+}
+.run .copy {
+  position: static;
+  flex: none;
 }
 .copy {
   position: absolute;
@@ -483,7 +525,7 @@ button.model-hint:hover {
   .model-answer {
     font-size: 0.9rem;
   }
-  .get code {
+  .stop .get code {
     font-size: 0.74rem;
   }
 }

@@ -11,8 +11,7 @@ export const metadata: Metadata = { alternates: { canonical: '/' }, openGraph: {
 
 const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
-const install = `brew install heawoodhq/tap/heawood
-heawood sync --profile my-profile
+const run = `heawood sync --profile my-profile
 heawood audit`;
 
 const commands = [
@@ -165,19 +164,28 @@ Newly opened paths:
           <div>
             <h2 id="start">Try it on one account.</h2>
             <p>
-              You need an AWS profile that can only read. No Homebrew? <Link href="/docs/installation">Install it with curl</Link>.
+              You need an AWS profile that can only read. On Windows? See <Link href="/docs/installation">how to install it</Link>.
             </p>
             <p>
               Heawood is in alpha and supports AWS today. The docs explain{' '}
               <Link href="/docs/security/limits">what it covers</Link>.
             </p>
           </div>
-          <div className="terminal install">
-            <Copy text={install} />
-            <pre tabIndex={0} aria-label="Commands to install and run Heawood">
-              <code>{install}</code>
-            </pre>
-          </div>
+          <ol className="steps">
+            <li>
+              <h3>Install Heawood</h3>
+              <Install />
+            </li>
+            <li>
+              <h3>Read the account, then see what is wrong</h3>
+              <div className="terminal run">
+                <pre tabIndex={0} aria-label="Commands to run Heawood">
+                  <code>{run}</code>
+                </pre>
+                <Copy text={run} />
+              </div>
+            </li>
+          </ol>
         </div>
       </section>
 

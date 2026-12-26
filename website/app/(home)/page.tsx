@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Copy } from '@/components/home/copy';
+import { Install } from '@/components/home/install';
 import { Model } from '@/components/home/model';
 import { Verdicts } from '@/components/home/verdicts';
-import { gitConfig } from '@/lib/shared';
+import { gitConfig, openGraph } from '@/lib/shared';
 import './home.css';
 
-export const metadata: Metadata = { alternates: { canonical: '/' } };
+export const metadata: Metadata = { alternates: { canonical: '/' }, openGraph: { ...openGraph, url: '/' } };
 
 const repo = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
@@ -44,6 +45,7 @@ export default function HomePage() {
               </Link>
             </p>
             <p className="small">Open source. Reads AWS, changes nothing, and runs on your machine.</p>
+            <Install />
           </div>
         </section>
 

@@ -1,20 +1,17 @@
 import type { Metadata } from 'next';
 import { Overpass, Overpass_Mono } from 'next/font/google';
-import { appName, siteUrl } from '@/lib/shared';
+import { appName, description, openGraph, siteUrl } from '@/lib/shared';
 import { Provider } from '@/components/provider';
 import './global.css';
 
 const sans = Overpass({ subsets: ['latin'], variable: '--font-overpass' });
 const mono = Overpass_Mono({ subsets: ['latin'], variable: '--font-overpass-mono' });
 
-const description =
-  'Heawood reads your AWS account and shows every path from the internet or an AI agent to your data. Open source, read-only, and it runs on your machine.';
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${appName}: find the attack paths in your cloud`, template: `%s | ${appName}` },
   description,
-  openGraph: { siteName: appName, type: 'website', description },
+  openGraph,
   twitter: { card: 'summary_large_image' },
 };
 

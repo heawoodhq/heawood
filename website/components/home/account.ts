@@ -31,22 +31,22 @@ export interface Link {
 }
 
 export const things: Thing[] = [
-  { id: 'internet', name: 'internet', kind: 'internet', x: -11, z: -0.7 },
-  { id: 'lb', name: 'shop', kind: 'load balancer', x: -6, z: -3 },
-  { id: 'web', name: 'web', kind: 'instance', x: -6, z: 1.6 },
-  { id: 'api', name: 'api', kind: 'container', x: -2.2, z: -3 },
-  { id: 'reports', name: 'reports', kind: 'function', x: -2.2, z: -0.6 },
-  { id: 'api-role', name: 'api', kind: 'role', x: 2.2, z: -3 },
-  { id: 'reports-role', name: 'reports', kind: 'role', x: 2.2, z: -0.6 },
-  { id: 'web-role', name: 'web', kind: 'role', x: 2.2, z: 1.6 },
-  { id: 'agent-role', name: 'support-agent', kind: 'role', x: 2.2, z: 5 },
-  { id: 'agent', name: 'support-agent', kind: 'agent', x: -6, z: 5 },
-  { id: 'gateway', name: 'support', kind: 'gateway', x: -3.6, z: 6.8 },
-  { id: 'tool', name: 'send-email', kind: 'tool', x: -0.9, z: 6.8 },
-  { id: 'orders', name: 'orders', kind: 'database', x: 7, z: -3 },
-  { id: 'key', name: 'payments-key', kind: 'secret', x: 7, z: -0.7 },
-  { id: 'customers', name: 'acme-customer-data', kind: 'bucket', x: 7, z: 1.6 },
-  { id: 'exports', name: 'exports', kind: 'bucket', x: 7, z: 5 },
+  { id: 'internet', name: 'internet', kind: 'internet', x: -11, z: -0.8 },
+  { id: 'lb', name: 'shop', kind: 'load balancer', x: -6, z: -3.6 },
+  { id: 'web', name: 'web', kind: 'instance', x: -6, z: 2.2 },
+  { id: 'api', name: 'api', kind: 'container', x: -2.2, z: -3.6 },
+  { id: 'reports', name: 'reports', kind: 'function', x: -2.2, z: -0.5 },
+  { id: 'api-role', name: 'api', kind: 'role', x: 2.2, z: -3.6 },
+  { id: 'reports-role', name: 'reports', kind: 'role', x: 2.2, z: -0.5 },
+  { id: 'web-role', name: 'web', kind: 'role', x: 2.2, z: 2.2 },
+  { id: 'agent-role', name: 'support-agent', kind: 'role', x: 2.2, z: 5.8 },
+  { id: 'agent', name: 'support-agent', kind: 'agent', x: -6, z: 5.8 },
+  { id: 'gateway', name: 'support', kind: 'gateway', x: -3.6, z: 7.6 },
+  { id: 'tool', name: 'send-email', kind: 'tool', x: -0.9, z: 7.6 },
+  { id: 'orders', name: 'orders', kind: 'database', x: 7, z: -3.6 },
+  { id: 'key', name: 'payments-key', kind: 'secret', x: 7, z: -0.5 },
+  { id: 'customers', name: 'acme-customer-data', kind: 'bucket', x: 7, z: 2.2 },
+  { id: 'exports', name: 'exports', kind: 'bucket', x: 7, z: 5.8 },
 ];
 
 export const links: Link[] = [

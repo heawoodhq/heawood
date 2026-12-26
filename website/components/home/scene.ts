@@ -241,13 +241,13 @@ export function build() {
     mesh.castShadow = paint === 'plate';
     scene.add(mesh);
   };
-  slab('plate', 0.5, 1.8, 18.4, 13.4, -0.55, 0);
-  slab('zone', -4.05, -0.8, 8.3, 7.1, -0.02, 0.1);
-  slab('subnet', -6, -0.8, 3.4, 6.3, 0.05, FLOOR);
-  slab('subnet', -2.1, -0.8, 3.4, 6.3, 0.05, FLOOR);
-  slab('subnet', -4.05, 5.8, 8.3, 4.2, -0.02, FLOOR);
-  slab('subnet', 2.2, 1.8, 2.6, 12.2, -0.02, FLOOR);
-  slab('subnet', 7, 1.8, 3.4, 12.2, -0.02, FLOOR);
+  slab('plate', 0.5, 1.9, 18.4, 14.8, -0.55, 0);
+  slab('zone', -4.05, -0.9, 8.3, 8.1, -0.02, 0.1);
+  slab('subnet', -6, -0.9, 3.4, 7.3, 0.05, FLOOR);
+  slab('subnet', -2.1, -0.9, 3.4, 7.3, 0.05, FLOOR);
+  slab('subnet', -4.05, 6.6, 8.3, 4.2, -0.02, FLOOR);
+  slab('subnet', 2.2, 1.9, 2.6, 13.6, -0.02, FLOOR);
+  slab('subnet', 7, 1.9, 3.4, 13.6, -0.02, FLOOR);
 
   const pieces = new Map<string, Piece>();
   for (const t of things) {

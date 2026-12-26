@@ -112,16 +112,12 @@
 }
 .model-answer {
   position: absolute;
-  right: var(--side);
-  bottom: 2rem;
-  width: min(48rem, 56vw);
+  right: 1rem;
+  bottom: 1.5rem;
+  width: calc(60% - 2rem);
   font-size: 1rem;
-  text-align: right;
+  text-align: center;
   transition: opacity 0.25s;
-}
-.model-answer p {
-  max-width: none;
-  color: var(--dim);
 }
 .model-answer li {
   text-wrap: balance;
@@ -131,12 +127,22 @@
   color: var(--route);
   font-style: normal;
 }
-.model-answer button {
-  margin-top: 0.4rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.model-hint {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  padding: 0.6rem 1.1rem 0.4rem;
+  border-radius: 0.6rem;
+  color: var(--ink);
+  background: var(--plate);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+button.model-hint {
   cursor: pointer;
+}
+button.model-hint:hover {
+  color: var(--route);
 }
 .model[data-story] .model-answer,
 .model:not([data-ready]) .model-answer {
@@ -188,6 +194,61 @@
 .small {
   color: var(--dim);
   font-size: 1rem;
+}
+.get {
+  /* It ends before the paths under the model begin. */
+  max-width: min(34rem, 37.5vw);
+  border-radius: 0.6rem;
+  color: var(--code-ink);
+  background: var(--code);
+}
+.get fieldset {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0.6rem 1rem 0;
+}
+.get label {
+  position: relative;
+  cursor: pointer;
+}
+.get input {
+  position: absolute;
+  opacity: 0;
+}
+.get label span {
+  display: block;
+  padding: 0.25rem 0 0.1rem;
+  border-bottom: 2px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.get label:hover span,
+.get input:checked + span {
+  opacity: 1;
+}
+.get input:checked + span {
+  border-color: #f0666a;
+}
+.get input:focus-visible + span {
+  outline: 3px solid #f0666a;
+  outline-offset: 3px;
+}
+.get-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem 0.5rem 1rem;
+}
+.get code {
+  overflow-x: auto;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.get .copy {
+  position: static;
+  flex: none;
 }
 .edge {
   font-size: 1.25rem;
@@ -404,6 +465,9 @@
   .model-stage canvas {
     mask-image: linear-gradient(to right, transparent 33%, #000 43%);
   }
+  .lead {
+    width: min(100%, 31rem, 34vw);
+  }
   .split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
@@ -412,6 +476,15 @@
   }
   .commands a {
     grid-template-columns: 18rem 1fr;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1399px) {
+  .model-answer {
+    font-size: 0.9rem;
+  }
+  .get code {
+    font-size: 0.74rem;
   }
 }
 
@@ -428,6 +501,16 @@
     padding-inline: var(--side);
     font-size: 0.9rem;
     text-align: left;
+  }
+  /* There is room for one path until the visitor asks for more. */
+  .model-answer[data-touring] li + li {
+    display: none;
+  }
+  .actions {
+    gap: 0.75rem;
+  }
+  .button {
+    padding-inline: 1.1rem;
   }
   .model-label {
     font-size: 0.75rem;
@@ -451,7 +534,13 @@
     padding-top: 5rem;
     background: none;
   }
-  .stop-first .small {
+  .stop-first :is(.small, .get) {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) and (max-height: 750px) {
+  .model-answer[data-touring] li {
     display: none;
   }
 }

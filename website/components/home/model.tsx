@@ -15,11 +15,11 @@ interface View {
 }
 
 const views: View[] = [
-  { x: -1.2, z: 1.6, size: 25, turn: -0.42, tilt: 0.66, path: 0 },
-  { x: -8.9, z: 0.7, size: 11, turn: -0.3, tilt: 0.5, path: 1 },
-  { x: -2, z: 1.2, size: 12, turn: -0.42, tilt: 0.52, path: 2 },
-  { x: 4.4, z: 1.2, size: 10.5, turn: -0.55, tilt: 0.52, path: 3 },
-  { x: -1.2, z: 1.6, size: 24.5, turn: -0.3, tilt: 0.82, path: 3 },
+  { x: -0.85, z: 1.7, size: 26, turn: -0.36, tilt: 0.88, path: 0 },
+  { x: -8.9, z: 0.9, size: 11, turn: -0.3, tilt: 0.5, path: 1 },
+  { x: -2, z: 1.6, size: 12, turn: -0.42, tilt: 0.52, path: 2 },
+  { x: 4.4, z: 1.6, size: 10.5, turn: -0.55, tilt: 0.52, path: 3 },
+  { x: -1.2, z: 1.7, size: 25, turn: -0.3, tilt: 0.82, path: 3 },
 ];
 
 // Until the visitor picks something, the model shows these in turn.
@@ -54,6 +54,7 @@ function Path({ path }: { path: Link[] }) {
 export function Model({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const answer = useRef<HTMLDivElement>(null);
   const labels = useRef<Record<string, HTMLButtonElement | null>>({});
   const [chosen, setChosen] = useState<string | null>(tour[0]);
   const [touring, setTouring] = useState(true);
@@ -104,9 +105,14 @@ export function Model({ children }: { children: ReactNode }) {
       let width = 0;
       let height = 0;
       let wide = true;
+      // On a phone, where the first text ends and how much is left for the board above the answer.
+      let below = 0;
+      let free = 0;
       let sizes: Record<string, [number, number]> = {};
       const measure = () => {
         sizes = Object.fromEntries(things.map((t) => [t.id, [labels.current[t.id]!.offsetWidth, labels.current[t.id]!.offsetHeight]]));
+        below = stops[0].firstElementChild!.clientHeight - 24;
+        free = Math.max(120, height - below - answer.current!.offsetHeight - 16);
       };
       const resize = () => {
         width = view.clientWidth;
@@ -143,6 +149,12 @@ export function Model({ children }: { children: ReactNode }) {
         return place;
       };
 
+      // The first path is there from the start, so that the model never looks like a plain picture.
+      const first = new Set(trace(tour[0]).flat());
+      links.forEach((link, i) => {
+        if (first.has(link)) routes[i].fill = 1;
+      });
+
       let turned: [number, number] = [0, 0];
       let held: { x: number; y: number; moved: number } | null = null;
       let place = still.matches ? Math.round(position()) : position();
@@ -169,10 +181,10 @@ export function Model({ children }: { children: ReactNode }) {
         const tilt = clamp(at('tilt') + turned[1], 0.2, 1.35);
 
         // The board fits right of the text on a wide page, and above or below it on a phone.
-        const room = wide ? Math.min(width * 0.6, height * 1.3) : Math.min(width * 1.02, height * 0.62);
+        const room = wide ? Math.min(width * 0.6, height * mix(1.15, 1.3, story)) : mix(Math.min(width * 1.02, free * 1.6), Math.min(width * 1.02, height * 0.62), story);
         const across = (at('size') * width) / room;
         const away = across / (2 * Math.tan((camera.fov * Math.PI) / 360) * (width / height));
-        const middle = wide ? [0.7, 0.51] : [0.5, mix(0.78, 0.27, story)];
+        const middle = wide ? [0.7, mix(0.47, 0.51, story)] : [0.5, mix((below + free / 2) / height, 0.27, story)];
         camera.aspect = width / height;
         camera.position.set(at('x') + Math.sin(turn) * Math.cos(tilt) * away, Math.sin(tilt) * away, at('z') + Math.cos(turn) * Math.cos(tilt) * away);
         camera.lookAt(at('x'), 0.4, at('z'));
@@ -191,8 +203,9 @@ export function Model({ children }: { children: ReactNode }) {
         const picked = place < 0.4 ? current.current.id : null;
         const steps = picked ? trace(picked) : [];
         const wanted = new Set(place < 0.4 ? steps.flat() : links.slice(0, pathLength));
-        // The tour leaves everything in colour. A choice leaves only what it reaches.
+        // The tour only quiets the rest of the account. A choice leaves nothing but what it reaches.
         const all = place < 0.4 && (!picked || current.current.touring);
+        const rest = !all ? 0 : picked ? 0.45 : 1;
         const goal = at('path');
         const busy = new Set<string>(picked ? [picked] : []);
         links.forEach((link, i) => {
@@ -205,7 +218,7 @@ export function Model({ children }: { children: ReactNode }) {
           if (route.fill < 0.002) route.fill = 0;
           if (route.fill > 0.998) route.fill = 1;
           const fresh = link.from === added || link.to === added;
-          const quiet = !all ? 0.45 : 1;
+          const quiet = 0.45 + 0.55 * rest;
           route.shown = mix(route.shown, (fresh ? arrived : 1) * (route.fill > 0 ? 1 : quiet), near(8));
           if (route.fill > 0) busy.add(link.from);
           if (route.fill > 0.9) busy.add(link.to);
@@ -217,7 +230,7 @@ export function Model({ children }: { children: ReactNode }) {
         });
 
         pieces.forEach((piece) => {
-          const lit = all || busy.has(piece.id) ? 1 : 0;
+          const lit = busy.has(piece.id) ? 1 : rest;
           if (piece.lit === lit) return;
           piece.lit = mix(piece.lit, lit, near(9));
           if (Math.abs(piece.lit - lit) < 0.01) piece.lit = lit;
@@ -344,19 +357,19 @@ export function Model({ children }: { children: ReactNode }) {
             {t.kind !== 'internet' && <small> {t.kind}</small>}
           </button>
         ))}
-        <div className="model-answer" aria-live={touring ? 'off' : 'polite'}>
+        <div ref={answer} className="model-answer" data-touring={touring || undefined} aria-live={touring ? 'off' : 'polite'}>
+          {touring || !chosen ? (
+            <p className="model-hint">Pick anything to trace its paths</p>
+          ) : (
+            <button type="button" className="model-hint" onClick={() => choose(null)}>
+              Show everything
+            </button>
+          )}
           <ul>
             {paths.map((p) => (
               <Path key={p.map((l) => l.from + l.to).join()} path={p} />
             ))}
           </ul>
-          {touring || !chosen ? (
-            <p>Pick anything in this sample account to trace its paths.</p>
-          ) : (
-            <button type="button" onClick={() => choose(null)}>
-              Show everything
-            </button>
-          )}
         </div>
       </div>
       <div className="model-story">{children}</div>

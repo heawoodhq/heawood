@@ -21,7 +21,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <Provider>{children}</Provider>
-        <Analytics />
+        <Analytics live={process.env.VERCEL_ENV === 'production'} />
       </body>
     </html>
   );

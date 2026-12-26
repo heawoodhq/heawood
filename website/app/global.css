@@ -101,3 +101,55 @@ pre {
 td:first-child code {
   white-space: nowrap;
 }
+
+/* The question about analytics. Both answers look the same. */
+.consent {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1.5rem;
+  padding: 0.7rem 1.25rem;
+  color: var(--code-ink);
+  background: var(--code);
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  outline: none;
+}
+.consent a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.consent div {
+  display: flex;
+  gap: 0.6rem;
+}
+.consent button {
+  min-width: 6.5rem;
+  padding: 0.5rem 1rem 0.35rem;
+  border-radius: 0.4rem;
+  color: #14233a;
+  background: #e4eef4;
+  font-weight: 700;
+  cursor: pointer;
+}
+.consent button:hover {
+  background: #fff;
+}
+.consent :focus-visible {
+  outline: 3px solid #ff8085;
+  outline-offset: 2px;
+}
+.cookie-choice {
+  font-weight: 600;
+  cursor: pointer;
+}
+.cookie-choice:hover {
+  color: var(--route);
+}
+.prose .cookie-choice {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -14,6 +14,7 @@ For another tool, link its skills folder here instead of copying the files.
 
 | Skill | Used here for |
 |---|---|
+| [factory](../../factory/README.md) | work through one Heawood Linear ticket |
 | `golang-spf13-cobra` | the commands in `cmd/heawood` |
 | `golang-testing` | table tests, golden files, benchmarks |
 | `golang-error-handling` | wrapping and joining errors, such as from partial reads |
@@ -24,7 +25,7 @@ These are general advice. [AGENTS.md](../../AGENTS.md) wins where they differ.
 
 ## Where they come from
 
-[samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) at commit
+The Go skills come from [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang) at commit
 `545e9d9aaf00df6a5ac8ff6c7bb3f977a6621bbf`, under the MIT licence in each folder.
 Two things were taken out:
 

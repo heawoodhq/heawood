@@ -27,7 +27,6 @@ jobs:
         with:
           go-version: stable
       - uses: actions/setup-node@v4
-        if: ${{ inputs.website }}
         with:
           node-version: lts/*
           cache: npm
@@ -95,6 +94,9 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
       - name: Run shared quality checks
         shell: bash
         run: sh factory/run check --race --reports "$RUNNER_TEMP/quality-reports"

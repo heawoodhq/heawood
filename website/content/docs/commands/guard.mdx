@@ -39,5 +39,33 @@ and outcome observation. A missing capability or invalid policy exits with code
 | `--policy <file>` | Policy file to check | `heawood.yaml` |
 | `--adapter <name>` | Adapter capability profile | `stdio` |
 
+## heawood guard serve
+
+Serves the frozen guard JSON-RPC v1 protocol over standard input and output for
+one local session.
+
+```bash
+heawood guard serve --policy heawood.yaml
+heawood guard serve --policy heawood.yaml --state path/to/guard.db --profile default
+```
+
+It reads one UTF-8 JSON object per line and writes one reply per line. Standard
+output carries protocol replies only; diagnostics go to standard error. Policy
+and state paths are trusted startup configuration and are never read from model
+content.
+
+The worker performs strict initialization once, negotiates capabilities against
+the policy's required rules, and keeps at most 64 calls outstanding before
+rejecting further work with `OVERLOADED`. Replies may arrive out of order. A
+timeout abandons the call, `shutdown` stops admission and drains pending work
+with a bounded deadline, and end of input cancels pending work and exits
+silently. Invalid configuration or a protocol violation exits with code 2.
+
+| Flag | What it does | Default |
+| --- | --- | --- |
+| `--policy <file>` | Policy file to serve | `heawood.yaml` |
+| `--state <file>` | Guard state database | `~/.heawood/guard.db` |
+| `--profile <name>` | Trusted guard profile ID | `default` |
+
 Guard state is stored in `~/.heawood/guard.db`, separate from the AWS snapshot
 at `~/.heawood/state.db`. Both files are readable only by you.

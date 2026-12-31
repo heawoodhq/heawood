@@ -7,3 +7,5 @@ tfplan*
 *.tfstate*
 *.db-wal
 *.db-shm
+__pycache__/
+*.pyc

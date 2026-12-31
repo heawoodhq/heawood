@@ -288,25 +288,6 @@ func assertFailure(c negativeCase, f *Failure) error {
 	return nil
 }
 
-func checkErrorResponseID(req, resp any) *Failure {
-	reqObj, _ := asObject(req)
-	reqID, hasReqID := asString(reqObj["id"])
-	if !hasReqID {
-		return nil
-	}
-	respObj, _ := asObject(resp)
-	respID, ok := asString(respObj["id"])
-	if !ok {
-		// A parse or invalid-request error may use null only when the request ID
-		// was not usable; these fixtures keep a valid string ID in that case.
-		return fail(StageSemantic, "request_id_mismatch", nil)
-	}
-	if respID != reqID {
-		return fail(StageSemantic, "request_id_mismatch", nil)
-	}
-	return nil
-}
-
 func runScenarios(root string, s *schemaSet, report *Report) error {
 	dirs, err := listCaseDirs(root)
 	if err != nil {

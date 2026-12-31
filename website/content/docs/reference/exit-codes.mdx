@@ -13,7 +13,7 @@ description: What each status means, and which commands use it.
 
 - `audit` returns 1 only when you give `--fail-on`.
 - `diff` returns 1 on a new **critical** finding unless you change `--fail-on`.
-- `guard doctor`, `policy validate` and `guard init` return 2 for invalid configuration or setup errors.
+- `guard doctor`, `guard serve`, `policy validate` and `guard init` return 2 for invalid configuration, setup errors or a protocol violation.
 
 <Callout type="warn">
   `diff` returns 0 when it found nothing but couldn't check part of the change. See [not checked](/docs/commands/diff#not-checked).

@@ -1,12 +1,11 @@
-package contracttest
+package wire
 
 import (
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"net/url"
-	"os"
 	"path"
-	"path/filepath"
 	"strings"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -24,16 +23,21 @@ var schemaFiles = []string{
 	"errors.schema.json",
 }
 
-type schemaSet struct {
-	dir   string
+// Validator checks values against one loaded copy of the v1 schemas.
+type Validator struct {
 	files map[string][]byte
 	defs  map[string]*jsonschema.Resolved
 }
 
-func loadSchemaSet(dir string) (*schemaSet, error) {
+// LoadValidator loads and resolves the four schema files from fsys.
+// base is the directory inside fsys that holds them, such as "v1" or ".".
+func LoadValidator(fsys fs.FS, base string) (*Validator, error) {
+	if base == "" {
+		base = "."
+	}
 	files := make(map[string][]byte, len(schemaFiles))
 	for _, name := range schemaFiles {
-		raw, err := os.ReadFile(filepath.Join(dir, name))
+		raw, err := fs.ReadFile(fsys, path.Join(base, name))
 		if err != nil {
 			return nil, err
 		}
@@ -52,24 +56,23 @@ func loadSchemaSet(dir string) (*schemaSet, error) {
 		}
 		files[name] = raw
 	}
-	s := &schemaSet{dir: dir, files: files, defs: map[string]*jsonschema.Resolved{}}
-
+	v := &Validator{files: files, defs: map[string]*jsonschema.Resolved{}}
 	for _, name := range schemaFiles {
-		if _, err := s.resolveFile(name); err != nil {
+		if _, err := v.resolveFile(name); err != nil {
 			return nil, fmt.Errorf("validate schema %s: %w", name, err)
 		}
 	}
-	return s, nil
+	return v, nil
 }
 
-func (s *schemaSet) loader() jsonschema.Loader {
+func (v *Validator) loader() jsonschema.Loader {
 	return func(u *url.URL) (*jsonschema.Schema, error) {
 		rawURL := u.String()
 		if !strings.HasPrefix(rawURL, schemaBase) {
 			return nil, fmt.Errorf("remote schema reference is not allowed: %s", rawURL)
 		}
 		name := path.Base(strings.TrimPrefix(rawURL, schemaBase))
-		raw, ok := s.files[name]
+		raw, ok := v.files[name]
 		if !ok {
 			return nil, fmt.Errorf("unknown local schema: %s", rawURL)
 		}
@@ -81,8 +84,8 @@ func (s *schemaSet) loader() jsonschema.Loader {
 	}
 }
 
-func (s *schemaSet) resolveFile(name string) (*jsonschema.Resolved, error) {
-	raw, ok := s.files[name]
+func (v *Validator) resolveFile(name string) (*jsonschema.Resolved, error) {
+	raw, ok := v.files[name]
 	if !ok {
 		return nil, fmt.Errorf("unknown schema file %s", name)
 	}
@@ -90,33 +93,34 @@ func (s *schemaSet) resolveFile(name string) (*jsonschema.Resolved, error) {
 	if err := json.Unmarshal(raw, &schema); err != nil {
 		return nil, err
 	}
-	return schema.Resolve(&jsonschema.ResolveOptions{Loader: s.loader()})
+	return schema.Resolve(&jsonschema.ResolveOptions{Loader: v.loader()})
 }
 
-func (s *schemaSet) resolveDef(file, def string) (*jsonschema.Resolved, error) {
+func (v *Validator) resolveDef(file, def string) (*jsonschema.Resolved, error) {
 	key := file + "#/$defs/" + def
-	if r, ok := s.defs[key]; ok {
+	if r, ok := v.defs[key]; ok {
 		return r, nil
 	}
 	wrapper := jsonschema.Schema{
 		Schema: schemaDraft,
 		Ref:    schemaBase + file + "#/$defs/" + def,
 	}
-	r, err := wrapper.Resolve(&jsonschema.ResolveOptions{BaseURI: schemaBase + "contracttest.schema.json", Loader: s.loader()})
+	r, err := wrapper.Resolve(&jsonschema.ResolveOptions{BaseURI: schemaBase + "runtime.schema.json", Loader: v.loader()})
 	if err != nil {
 		return nil, err
 	}
-	s.defs[key] = r
+	v.defs[key] = r
 	return r, nil
 }
 
-func (s *schemaSet) validate(file, def string, value any) *Failure {
-	r, err := s.resolveDef(file, def)
+// ValidateSchema validates value against one named definition.
+func (v *Validator) ValidateSchema(file, def string, value any) *Failure {
+	r, err := v.resolveDef(file, def)
 	if err != nil {
-		return fail(StageSchema, "schema_setup", err)
+		return Fail(StageSchema, "schema_setup", err)
 	}
 	if err := r.Validate(value); err != nil {
-		return fail(StageSchema, "schema_invalid", err)
+		return Fail(StageSchema, "schema_invalid", err)
 	}
 	return nil
 }

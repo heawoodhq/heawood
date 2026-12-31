@@ -1,6 +1,5 @@
-// Package contracttest validates the frozen guard v1 wire contract corpus.
-// It does not import evaluator internals.
-package contracttest
+// Package wire validates the frozen guard v1 JSON-RPC wire contract.
+package wire
 
 import (
 	"bufio"
@@ -47,7 +46,8 @@ func (f *Failure) Error() string {
 
 func (f *Failure) Unwrap() error { return f.Err }
 
-func fail(stage Stage, code string, err error) *Failure {
+// Fail constructs a contract failure.
+func Fail(stage Stage, code string, err error) *Failure {
 	return &Failure{Stage: stage, Code: code, Err: err}
 }
 
@@ -59,7 +59,7 @@ func ReadFrame(r *bufio.Reader) ([]byte, error) {
 		chunk, err := r.ReadSlice('\n')
 		if err == bufio.ErrBufferFull {
 			if len(buf)+len(chunk) > MaxFrameBytes {
-				return nil, fail(StageFrame, "frame_too_large", nil)
+				return nil, Fail(StageFrame, "frame_too_large", nil)
 			}
 			buf = append(buf, chunk...)
 			continue
@@ -69,7 +69,7 @@ func ReadFrame(r *bufio.Reader) ([]byte, error) {
 				return nil, io.EOF
 			}
 			if len(buf)+len(chunk) > MaxFrameBytes {
-				return nil, fail(StageFrame, "frame_too_large", nil)
+				return nil, Fail(StageFrame, "frame_too_large", nil)
 			}
 			buf = append(buf, chunk...)
 			return buf, nil
@@ -79,7 +79,7 @@ func ReadFrame(r *bufio.Reader) ([]byte, error) {
 		}
 		frameLen := len(buf) + len(chunk) - 1
 		if frameLen > MaxFrameBytes {
-			return nil, fail(StageFrame, "frame_too_large", nil)
+			return nil, Fail(StageFrame, "frame_too_large", nil)
 		}
 		buf = append(buf, chunk[:len(chunk)-1]...)
 		return buf, nil
@@ -89,19 +89,19 @@ func ReadFrame(r *bufio.Reader) ([]byte, error) {
 var maxSafeInteger = big.NewRat(9007199254740991, 1)
 
 // ParseFrame validates framing rules directly on raw bytes before decoding.
-// It returns JSON values with numbers preserved as json.Number.
+// It returns JSON values with integers preserved as int64.
 func ParseFrame(raw []byte) (any, *Failure) {
 	if len(raw) > MaxFrameBytes {
-		return nil, fail(StageFrame, "frame_too_large", nil)
+		return nil, Fail(StageFrame, "frame_too_large", nil)
 	}
 	if len(raw) == 0 {
-		return nil, fail(StageFrame, "frame_empty", nil)
+		return nil, Fail(StageFrame, "frame_empty", nil)
 	}
 	if bytes.HasPrefix(raw, []byte{0xEF, 0xBB, 0xBF}) {
-		return nil, fail(StageFrame, "frame_bom", nil)
+		return nil, Fail(StageFrame, "frame_bom", nil)
 	}
 	if !utf8.Valid(raw) {
-		return nil, fail(StageFrame, "frame_invalid_utf8", nil)
+		return nil, Fail(StageFrame, "frame_invalid_utf8", nil)
 	}
 	if err := checkSurrogates(raw); err != nil {
 		return nil, err
@@ -111,24 +111,24 @@ func ParseFrame(raw []byte) (any, *Failure) {
 	dec.UseNumber()
 	tok, err := dec.Token()
 	if err != nil {
-		return nil, fail(StageFrame, "frame_malformed_json", err)
+		return nil, Fail(StageFrame, "frame_malformed_json", err)
 	}
 	delim, ok := tok.(json.Delim)
 	if !ok {
-		return nil, fail(StageFrame, "frame_not_object", nil)
+		return nil, Fail(StageFrame, "frame_not_object", nil)
 	}
 	if delim == '[' {
-		return nil, fail(StageFrame, "frame_batch", nil)
+		return nil, Fail(StageFrame, "frame_batch", nil)
 	}
 	if delim != '{' {
-		return nil, fail(StageFrame, "frame_malformed_json", nil)
+		return nil, Fail(StageFrame, "frame_malformed_json", nil)
 	}
 	value, f := parseObjectContents(dec, 1)
 	if f != nil {
 		return nil, f
 	}
 	if _, err := dec.Token(); err != io.EOF {
-		return nil, fail(StageFrame, "frame_trailing_tokens", err)
+		return nil, Fail(StageFrame, "frame_trailing_tokens", err)
 	}
 	return value, nil
 }
@@ -139,14 +139,14 @@ func parseObjectContents(dec *json.Decoder, depth int) (map[string]any, *Failure
 	for dec.More() {
 		keyTok, err := dec.Token()
 		if err != nil {
-			return nil, fail(StageFrame, "frame_malformed_json", err)
+			return nil, Fail(StageFrame, "frame_malformed_json", err)
 		}
 		key, ok := keyTok.(string)
 		if !ok {
-			return nil, fail(StageFrame, "frame_malformed_json", nil)
+			return nil, Fail(StageFrame, "frame_malformed_json", nil)
 		}
 		if seen[key] {
-			return nil, fail(StageFrame, "frame_duplicate_key", nil)
+			return nil, Fail(StageFrame, "frame_duplicate_key", nil)
 		}
 		seen[key] = true
 		value, f := parseValue(dec, depth+1)
@@ -157,7 +157,7 @@ func parseObjectContents(dec *json.Decoder, depth int) (map[string]any, *Failure
 	}
 	end, err := dec.Token()
 	if err != nil || end != json.Delim('}') {
-		return nil, fail(StageFrame, "frame_malformed_json", err)
+		return nil, Fail(StageFrame, "frame_malformed_json", err)
 	}
 	return out, nil
 }
@@ -173,7 +173,7 @@ func parseArrayContents(dec *json.Decoder, depth int) ([]any, *Failure) {
 	}
 	end, err := dec.Token()
 	if err != nil || end != json.Delim(']') {
-		return nil, fail(StageFrame, "frame_malformed_json", err)
+		return nil, Fail(StageFrame, "frame_malformed_json", err)
 	}
 	return out, nil
 }
@@ -181,12 +181,12 @@ func parseArrayContents(dec *json.Decoder, depth int) ([]any, *Failure) {
 func parseValue(dec *json.Decoder, depth int) (any, *Failure) {
 	tok, err := dec.Token()
 	if err != nil {
-		return nil, fail(StageFrame, "frame_malformed_json", err)
+		return nil, Fail(StageFrame, "frame_malformed_json", err)
 	}
 	switch v := tok.(type) {
 	case json.Delim:
 		if depth > MaxDepth {
-			return nil, fail(StageFrame, "frame_depth_exceeded", nil)
+			return nil, Fail(StageFrame, "frame_depth_exceeded", nil)
 		}
 		switch v {
 		case '{':
@@ -194,17 +194,17 @@ func parseValue(dec *json.Decoder, depth int) (any, *Failure) {
 		case '[':
 			return parseArrayContents(dec, depth)
 		default:
-			return nil, fail(StageFrame, "frame_malformed_json", nil)
+			return nil, Fail(StageFrame, "frame_malformed_json", nil)
 		}
 	case json.Number:
 		if !validNumber(v) {
-			return nil, fail(StageFrame, "frame_unsafe_number", nil)
+			return nil, Fail(StageFrame, "frame_unsafe_number", nil)
 		}
 		return normalizeNumber(v), nil
 	case string, bool, nil:
 		return v, nil
 	default:
-		return nil, fail(StageFrame, "frame_malformed_json", nil)
+		return nil, Fail(StageFrame, "frame_malformed_json", nil)
 	}
 }
 
@@ -250,32 +250,32 @@ func checkSurrogates(raw []byte) *Failure {
 			continue
 		}
 		if i+1 >= len(raw) {
-			return fail(StageFrame, "frame_malformed_json", nil)
+			return Fail(StageFrame, "frame_malformed_json", nil)
 		}
 		if raw[i+1] != 'u' {
 			i++
 			continue
 		}
 		if i+5 >= len(raw) {
-			return fail(StageFrame, "frame_malformed_json", nil)
+			return Fail(StageFrame, "frame_malformed_json", nil)
 		}
 		r, ok := hex4(raw[i+2 : i+6])
 		if !ok {
-			return fail(StageFrame, "frame_malformed_json", nil)
+			return Fail(StageFrame, "frame_malformed_json", nil)
 		}
 		if r >= 0xD800 && r <= 0xDBFF {
 			if i+11 >= len(raw) || raw[i+6] != '\\' || raw[i+7] != 'u' {
-				return fail(StageFrame, "frame_invalid_surrogate", nil)
+				return Fail(StageFrame, "frame_invalid_surrogate", nil)
 			}
 			r2, ok := hex4(raw[i+8 : i+12])
 			if !ok || r2 < 0xDC00 || r2 > 0xDFFF {
-				return fail(StageFrame, "frame_invalid_surrogate", nil)
+				return Fail(StageFrame, "frame_invalid_surrogate", nil)
 			}
 			i += 11
 			continue
 		}
 		if r >= 0xDC00 && r <= 0xDFFF {
-			return fail(StageFrame, "frame_invalid_surrogate", nil)
+			return Fail(StageFrame, "frame_invalid_surrogate", nil)
 		}
 		i += 5
 	}

@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+usage() {
+    echo 'Usage: factory/run HEA-47 | factory/run 47 [--plan] | factory/run check [--website]' >&2
+    exit 2
+}
+
+case ${1-} in
+    check)
+        shift
+        if [ "$#" -gt 0 ]; then
+            [ "$#" -eq 1 ] && [ "$1" = --website ] || usage
+        fi
+        set -x
+        unformatted=$(gofmt -l .)
+        if [ -n "$unformatted" ]; then
+            printf '%s\n' "$unformatted" >&2
+            exit 1
+        fi
+        go vet ./...
+        go test ./...
+        CGO_ENABLED=0 go build ./...
+        if [ "$#" -eq 1 ]; then
+            (cd website && npm ci && npm run types:check && npm run build)
+        fi
+        ;;
+    *)
+        if [ "$#" -ne 1 ]; then
+            [ "$#" -eq 2 ] && [ "$2" = --plan ] || usage
+        fi
+        number=${1#HEA-}
+        case "$number" in ''|0*|*[!0-9]*) usage ;; esac
+        printf 'Run the Heawood factory for HEA-%s.\n\n' "$number"
+        if [ "$#" -eq 2 ]; then
+            echo 'Plan only. Stop after readiness checks. Do not change files, Git or Linear.'
+        fi
+        sed '1,/^---$/d' factory/skills/factory/SKILL.md
+        ;;
+esac

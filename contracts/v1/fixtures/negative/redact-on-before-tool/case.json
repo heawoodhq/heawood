@@ -1,0 +1,11 @@
+{
+  "case_id": "redact-on-before-tool",
+  "description": "Redact is only valid on before_transfer.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "decision_stage_mismatch"
+  }
+}

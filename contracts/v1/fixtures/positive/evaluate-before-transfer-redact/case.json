@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-transfer-redact",
+  "description": "Free-text email sent to an unapproved model is replaced at the same JSON Pointer.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

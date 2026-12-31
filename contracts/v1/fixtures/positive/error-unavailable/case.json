@@ -1,0 +1,6 @@
+{
+  "case_id": "error-unavailable",
+  "description": "Unavailable engine is retryable.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

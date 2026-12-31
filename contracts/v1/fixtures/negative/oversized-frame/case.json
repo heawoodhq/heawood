@@ -1,0 +1,10 @@
+{
+  "case_id": "oversized-frame",
+  "description": "One byte over 1048576 bytes is rejected before allocation of the whole frame.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_too_large"
+  }
+}

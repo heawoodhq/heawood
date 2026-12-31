@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.heawoodhq.com/contracts/v1/rpc.schema.json",
+  "title": "Heawood guard JSON-RPC v1",
+  "description": "Closed JSON-RPC envelope and method union. One UTF-8 object per line, at most 1048576 bytes excluding LF. Framing limits and pairing replies to the original pending method are checked by the contract runner.",
+  "oneOf": [
+    { "$ref": "#/$defs/request" },
+    { "$ref": "#/$defs/success_reply" },
+    { "$ref": "#/$defs/error_reply" }
+  ],
+  "$defs": {
+    "rpc_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,128}$"
+    },
+    "registry_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "rule_id": {
+      "type": "string",
+      "pattern": "^HW-[A-Z0-9]+-[0-9]{2}$"
+    },
+    "extensions_key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+/[A-Za-z0-9._-]+$"
+    },
+    "extensions": {
+      "type": "object",
+      "maxProperties": 32,
+      "propertyNames": { "$ref": "#/$defs/extensions_key" },
+      "additionalProperties": true
+    },
+    "transfer_flags": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["inspect", "block", "rewrite"] },
+      "allOf": [
+        {
+          "if": { "contains": { "enum": ["block", "rewrite"] } },
+          "then": { "contains": { "const": "inspect" } }
+        }
+      ]
+    },
+    "tool_flags": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["inspect", "block", "approve", "observe_outcome"] },
+      "allOf": [
+        {
+          "if": { "contains": { "enum": ["block", "approve", "observe_outcome"] } },
+          "then": { "contains": { "const": "inspect" } }
+        }
+      ]
+    },
+    "retrieval_flags": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["inspect", "block", "observe_outcome"] },
+      "allOf": [
+        {
+          "if": { "contains": { "enum": ["block", "observe_outcome"] } },
+          "then": { "contains": { "const": "inspect" } }
+        }
+      ]
+    },
+    "before_transfer_capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prompt": { "$ref": "#/$defs/transfer_flags" },
+        "model_input": { "$ref": "#/$defs/transfer_flags" },
+        "model_output": { "$ref": "#/$defs/transfer_flags" },
+        "tool_arguments": { "$ref": "#/$defs/transfer_flags" },
+        "tool_result": { "$ref": "#/$defs/transfer_flags" },
+        "user_output": { "$ref": "#/$defs/transfer_flags" }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "before_transfer": { "$ref": "#/$defs/before_transfer_capabilities" },
+        "before_tool": { "$ref": "#/$defs/tool_flags" },
+        "before_retrieval": { "$ref": "#/$defs/retrieval_flags" }
+      }
+    },
+    "initialize_params": {
+      "type": "object",
+      "required": ["protocol_major", "adapter", "adapter_version", "capabilities"],
+      "additionalProperties": false,
+      "properties": {
+        "protocol_major": { "const": 1 },
+        "protocol_minor": { "type": "integer", "minimum": 0 },
+        "adapter": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "adapter_version": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "capabilities": { "$ref": "#/$defs/capabilities" },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "required": ["rule_id", "scope", "missing"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": { "$ref": "#/$defs/rule_id" },
+        "scope": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "missing": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["inspect", "block", "rewrite", "approve", "observe_outcome"] }
+        }
+      }
+    },
+    "initialize_result": {
+      "type": "object",
+      "required": ["protocol_major", "protocol_minor", "engine_version", "policy_revision", "effective_controls", "gaps"],
+      "additionalProperties": false,
+      "properties": {
+        "protocol_major": { "const": 1 },
+        "protocol_minor": { "type": "integer", "minimum": 0 },
+        "engine_version": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "policy_revision": { "$ref": "#/$defs/registry_key" },
+        "effective_controls": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/rule_id" }
+        },
+        "gaps": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/gap" }
+        },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      }
+    },
+    "outcome_params": {
+      "type": "object",
+      "required": ["run_id", "event_id", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "run_id": { "$ref": "#/$defs/rpc_id" },
+        "event_id": { "$ref": "#/$defs/rpc_id" },
+        "status": { "type": "string", "enum": ["succeeded", "failed", "denied", "cancelled", "unknown"] }
+      }
+    },
+    "outcome_result": {
+      "type": "object",
+      "required": ["recorded"],
+      "additionalProperties": false,
+      "properties": {
+        "recorded": { "const": true },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      }
+    },
+    "shutdown_params": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "shutdown_result": {
+      "type": "object",
+      "required": ["closed"],
+      "additionalProperties": false,
+      "properties": {
+        "closed": { "const": true },
+        "extensions": { "$ref": "#/$defs/extensions" }
+      }
+    },
+    "initialize_request": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "method", "params"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/rpc_id" },
+        "method": { "const": "initialize" },
+        "params": { "$ref": "#/$defs/initialize_params" }
+      }
+    },
+    "evaluate_request": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "method", "params"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/rpc_id" },
+        "method": { "const": "evaluate" },
+        "params": { "$ref": "events.schema.json#/$defs/event" }
+      }
+    },
+    "outcome_request": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "method", "params"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/rpc_id" },
+        "method": { "const": "outcome" },
+        "params": { "$ref": "#/$defs/outcome_params" }
+      }
+    },
+    "shutdown_request": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "method", "params"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/rpc_id" },
+        "method": { "const": "shutdown" },
+        "params": { "$ref": "#/$defs/shutdown_params" }
+      }
+    },
+    "request": {
+      "oneOf": [
+        { "$ref": "#/$defs/initialize_request" },
+        { "$ref": "#/$defs/evaluate_request" },
+        { "$ref": "#/$defs/outcome_request" },
+        { "$ref": "#/$defs/shutdown_request" }
+      ]
+    },
+    "initialize_success_reply": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "result"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/rpc_id" },
+        "result": { "$ref": "#/$defs/initialize_result" }
+      }
+    },
+    "evaluate_success_reply": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "result"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/rpc_id" },
+        "result": { "$ref": "decisions.schema.json#/$defs/result" }
+      }
+    },
+    "outcome_success_reply": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "result"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/rpc_id" },
+        "result": { "$ref": "#/$defs/outcome_result" }
+      }
+    },
+    "shutdown_success_reply": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "result"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": { "$ref": "#/$defs/rpc_id" },
+        "result": { "$ref": "#/$defs/shutdown_result" }
+      }
+    },
+    "success_reply": {
+      "oneOf": [
+        { "$ref": "#/$defs/initialize_success_reply" },
+        { "$ref": "#/$defs/evaluate_success_reply" },
+        { "$ref": "#/$defs/outcome_success_reply" },
+        { "$ref": "#/$defs/shutdown_success_reply" }
+      ]
+    },
+    "error_reply": {
+      "type": "object",
+      "required": ["jsonrpc", "id", "error"],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": {
+          "oneOf": [
+            { "$ref": "#/$defs/rpc_id" },
+            { "type": "null" }
+          ]
+        },
+        "error": { "$ref": "errors.schema.json#/$defs/error" }
+      }
+    }
+  }
+}

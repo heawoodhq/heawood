@@ -1,0 +1,10 @@
+{
+  "case_id": "depth-exceeded",
+  "description": "Nesting deeper than 32 is rejected.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_depth_exceeded"
+  }
+}

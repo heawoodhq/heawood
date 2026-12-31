@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.heawoodhq.com/contracts/v1/errors.schema.json",
+  "title": "Heawood guard JSON-RPC v1 errors",
+  "description": "Closed error object union for JSON-RPC v1. Message strings and codes are stable. Retryable is true only when a later independent check may succeed.",
+  "$ref": "#/$defs/error",
+  "$defs": {
+    "rule_id": {
+      "type": "string",
+      "pattern": "^HW-[A-Z0-9]+-[0-9]{2}$"
+    },
+    "rule_ids": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule_id" },
+      "uniqueItems": true,
+      "maxItems": 64
+    },
+    "error": {
+      "oneOf": [
+        { "$ref": "#/$defs/parse_error" },
+        { "$ref": "#/$defs/invalid_request" },
+        { "$ref": "#/$defs/method_not_found" },
+        { "$ref": "#/$defs/invalid_params" },
+        { "$ref": "#/$defs/internal_error" },
+        { "$ref": "#/$defs/version_mismatch" },
+        { "$ref": "#/$defs/capability_missing" },
+        { "$ref": "#/$defs/unavailable" },
+        { "$ref": "#/$defs/deadline_exceeded" },
+        { "$ref": "#/$defs/invalid_state" },
+        { "$ref": "#/$defs/event_conflict" },
+        { "$ref": "#/$defs/approval_invalid" },
+        { "$ref": "#/$defs/overloaded" }
+      ]
+    },
+    "error_shape": {
+      "type": "object",
+      "required": ["code", "message", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "integer" },
+        "message": { "type": "string" },
+        "data": {
+          "type": "object",
+          "required": ["retryable", "rule_ids"],
+          "additionalProperties": false,
+          "properties": {
+            "retryable": { "type": "boolean" },
+            "rule_ids": { "$ref": "#/$defs/rule_ids" }
+          }
+        }
+      }
+    },
+    "parse_error": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32700 },
+            "message": { "const": "PARSE_ERROR" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "invalid_request": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32600 },
+            "message": { "const": "INVALID_REQUEST" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "method_not_found": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32601 },
+            "message": { "const": "METHOD_NOT_FOUND" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "invalid_params": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32602 },
+            "message": { "const": "INVALID_PARAMS" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "internal_error": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32603 },
+            "message": { "const": "INTERNAL_ERROR" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "version_mismatch": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32001 },
+            "message": { "const": "VERSION_MISMATCH" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "capability_missing": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32002 },
+            "message": { "const": "CAPABILITY_MISSING" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "unavailable": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32003 },
+            "message": { "const": "UNAVAILABLE" },
+            "data": {
+              "properties": {
+                "retryable": { "const": true }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "deadline_exceeded": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32004 },
+            "message": { "const": "DEADLINE_EXCEEDED" },
+            "data": {
+              "properties": {
+                "retryable": { "const": true }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "invalid_state": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32005 },
+            "message": { "const": "INVALID_STATE" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "event_conflict": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32006 },
+            "message": { "const": "EVENT_CONFLICT" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "approval_invalid": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32007 },
+            "message": { "const": "APPROVAL_INVALID" },
+            "data": {
+              "properties": {
+                "retryable": { "const": false }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "overloaded": {
+      "allOf": [
+        { "$ref": "#/$defs/error_shape" },
+        {
+          "properties": {
+            "code": { "const": -32008 },
+            "message": { "const": "OVERLOADED" },
+            "data": {
+              "properties": {
+                "retryable": { "const": true }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

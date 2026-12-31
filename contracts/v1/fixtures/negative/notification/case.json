@@ -1,0 +1,10 @@
+{
+  "case_id": "notification",
+  "description": "A notification receives no reply and must not execute.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "protocol",
+    "code": "notification"
+  }
+}

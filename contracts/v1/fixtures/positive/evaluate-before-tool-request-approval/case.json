@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-tool-request-approval",
+  "description": "A permitted destructive tool requests approval with an opaque reference and expiry.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

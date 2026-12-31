@@ -1,0 +1,6 @@
+{
+  "case_id": "error-approval-invalid",
+  "description": "An invalid or replayed approval is not retryable.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

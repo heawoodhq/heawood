@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q1","result":{"protocol_major":1,"protocol_minor":0,"engine_version":"0.1.0","policy_revision":"fixture-v1","effective_controls":["HW-PII-01","HW-TOOL-01"],"gaps":[]}}

@@ -1,0 +1,10 @@
+{
+  "case_id": "bom",
+  "description": "A UTF-8 BOM is rejected.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_bom"
+  }
+}

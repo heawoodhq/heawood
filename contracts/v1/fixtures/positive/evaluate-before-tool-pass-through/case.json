@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-tool-pass-through",
+  "description": "A registered read tool keeps native host permissions.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

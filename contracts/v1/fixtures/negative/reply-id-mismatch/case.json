@@ -1,0 +1,11 @@
+{
+  "case_id": "reply-id-mismatch",
+  "description": "A reply must carry the same ID as its pending request.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "request_id_mismatch"
+  }
+}

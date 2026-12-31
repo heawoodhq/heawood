@@ -1,0 +1,6 @@
+{
+  "case_id": "max-size-frame",
+  "description": "A frame of exactly 1048576 bytes excluding LF is accepted.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

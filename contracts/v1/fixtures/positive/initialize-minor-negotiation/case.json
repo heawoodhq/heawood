@@ -1,0 +1,6 @@
+{
+  "case_id": "initialize-minor-negotiation",
+  "description": "A newer client minor negotiates down to the highest worker minor.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

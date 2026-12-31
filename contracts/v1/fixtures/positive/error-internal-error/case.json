@@ -1,0 +1,6 @@
+{
+  "case_id": "error-internal-error",
+  "description": "Internal failure returns the stable INTERNAL_ERROR reply without input details.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

@@ -1,0 +1,6 @@
+{
+  "case_id": "initialize-capability-gap",
+  "description": "An allowed fallback leaves an optional gap in the initialize result.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

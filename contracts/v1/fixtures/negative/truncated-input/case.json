@@ -1,0 +1,10 @@
+{
+  "case_id": "truncated-input",
+  "description": "A truncated frame is rejected without decoding it.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_malformed_json"
+  }
+}

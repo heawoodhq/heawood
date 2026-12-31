@@ -1,0 +1,11 @@
+{
+  "case_id": "numeric-id",
+  "description": "A numeric request ID is rejected as invalid request.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  },
+  "response": "response.jsonl"
+}

@@ -1,0 +1,6 @@
+{
+  "case_id": "initialize",
+  "description": "Initialization advertises verified transfer and tool capabilities and returns active controls.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

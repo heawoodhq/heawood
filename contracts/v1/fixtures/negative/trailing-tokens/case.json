@@ -1,0 +1,10 @@
+{
+  "case_id": "trailing-tokens",
+  "description": "Trailing tokens after the object are rejected.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_trailing_tokens"
+  }
+}

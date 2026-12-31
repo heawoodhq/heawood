@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q2","result":{"event_id":"e1","decision":"redact","coverage":"checked","rule_ids":["HW-PII-01"],"risk_ids":["LLM02:2026"],"reason_code":"PII_EXTERNAL","replacements":[{"path":"/text","value":"Email [EMAIL_1]"},{"path":"/text","value":"Email [EMAIL_2]"}]}}

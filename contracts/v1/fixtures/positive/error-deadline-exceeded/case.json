@@ -1,0 +1,6 @@
+{
+  "case_id": "error-deadline-exceeded",
+  "description": "Deadline exhaustion is retryable.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

@@ -1,0 +1,6 @@
+{
+  "case_id": "error-invalid-state",
+  "description": "An operation before initialization returns INVALID_STATE.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

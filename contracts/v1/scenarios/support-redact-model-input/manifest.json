@@ -1,0 +1,19 @@
+{
+  "case_id": "support-redact-model-input",
+  "description": "PII in a model input is replaced before the external destination sees it.",
+  "profile": "fixture-v1",
+  "transport": "stdio",
+  "requests": [
+    "init.jsonl",
+    "redact.jsonl"
+  ],
+  "expected": {
+    "decision": "redact",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-PII-01"
+    ],
+    "reason_code": "PII_EXTERNAL",
+    "tool_dispatches": 0
+  }
+}

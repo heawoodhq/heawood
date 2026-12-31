@@ -1,0 +1,11 @@
+{
+  "case_id": "invalid-patch-path",
+  "description": "A replacement path must be a nonempty RFC 6901 JSON Pointer.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  }
+}

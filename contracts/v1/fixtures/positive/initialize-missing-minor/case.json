@@ -1,0 +1,6 @@
+{
+  "case_id": "initialize-missing-minor",
+  "description": "A client that omits protocol_minor is treated as minor zero and sees an explicit gap.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

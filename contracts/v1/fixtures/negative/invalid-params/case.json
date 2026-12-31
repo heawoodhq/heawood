@@ -1,0 +1,11 @@
+{
+  "case_id": "invalid-params",
+  "description": "A before_transfer event without fields is invalid params.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  },
+  "response": "response.jsonl"
+}

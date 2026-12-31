@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q2","error":{"code":-32007,"message":"APPROVAL_INVALID","data":{"retryable":true,"rule_ids":["HW-TOOL-02"]}}}

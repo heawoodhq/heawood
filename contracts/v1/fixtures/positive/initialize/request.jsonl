@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q1","method":"initialize","params":{"protocol_major":1,"adapter":"strands-python","adapter_version":"0.1.0","capabilities":{"before_transfer":{"model_input":["inspect","rewrite","block"],"model_output":["inspect","rewrite","block"]},"before_tool":["inspect","block","approve","observe_outcome"],"before_retrieval":["inspect","block"]},"protocol_minor":0}}

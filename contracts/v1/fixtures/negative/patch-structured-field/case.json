@@ -1,0 +1,11 @@
+{
+  "case_id": "patch-structured-field",
+  "description": "A redaction may only replace a supplied free-text field.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "replacement_path_not_free_text"
+  }
+}

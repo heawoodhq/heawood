@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-transfer-pass-through",
+  "description": "Approved internal destination receives permitted text unchanged.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

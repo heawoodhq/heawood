@@ -1,0 +1,11 @@
+{
+  "case_id": "unsorted-rule-ids",
+  "description": "Result rule IDs must be sorted.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "ids_not_sorted"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "case_id": "shutdown",
+  "description": "Shutdown drains and returns closed.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

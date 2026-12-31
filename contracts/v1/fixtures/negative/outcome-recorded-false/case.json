@@ -1,0 +1,11 @@
+{
+  "case_id": "outcome-recorded-false",
+  "description": "Outcome success result must record true.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  }
+}

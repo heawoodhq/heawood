@@ -138,6 +138,21 @@ claude mcp add heawood -- heawood mcp
 Unlike the hook, this only helps when the agent chooses to ask. What the tool
 returns goes to the client's model.
 
+### Guard policies
+
+Prepare a local guard policy for coding agents. These commands work offline and
+never read cloud accounts:
+
+```bash
+heawood guard init                         # write heawood.yaml without replacing it
+heawood policy validate --policy heawood.yaml
+heawood policy list                        # embedded rules and risk mappings
+heawood guard doctor --policy heawood.yaml
+```
+
+Guard state lives in `~/.heawood/guard.db`, separate from the AWS snapshot, and
+is readable only by you.
+
 ### It is a guardrail, not a security boundary
 
 A source counts as the internet when it is a public block of /8 or wider (/16 for

@@ -1,0 +1,43 @@
+---
+title: heawood guard
+description: Write a starter policy and check the local guard engine and adapter capabilities.
+---
+
+The guard commands prepare local policy checks for coding agents. They work
+offline and never read cloud accounts.
+
+## heawood guard init
+
+Writes a starter `heawood.yaml` without replacing an existing file.
+
+```bash
+heawood guard init
+heawood guard init --policy path/to/heawood.yaml
+```
+
+The default path is `heawood.yaml`. The starter policy enables strict mode,
+defines the support actor and tool registry, and requires the first tool and PII
+controls. If the file already exists, `init` exits with code 2 and leaves it
+untouched.
+
+## heawood guard doctor
+
+Checks the policy file and compares each required rule's capabilities with the
+selected adapter.
+
+```bash
+heawood guard doctor --policy heawood.yaml
+heawood guard doctor --policy heawood.yaml --adapter stdio
+```
+
+The `stdio` adapter profile supports inspection, blocking, rewriting, approval
+and outcome observation. A missing capability or invalid policy exits with code
+2. The tool also prints the policy revision and the required rules it checked.
+
+| Flag | What it does | Default |
+| --- | --- | --- |
+| `--policy <file>` | Policy file to check | `heawood.yaml` |
+| `--adapter <name>` | Adapter capability profile | `stdio` |
+
+Guard state is stored in `~/.heawood/guard.db`, separate from the AWS snapshot
+at `~/.heawood/state.db`. Both files are readable only by you.

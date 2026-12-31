@@ -1,0 +1,41 @@
+{
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "headers": {
+    "authorization": "Bearer placeholder-master-key",
+    "content-type": "application/json",
+    "user-agent": "heawood-fixture-client/1.0",
+    "x-synthetic-secret": "canary-private-header"
+  },
+  "body": {
+    "model": "mock-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Look up demo-1"
+      },
+      {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_fixture_1",
+            "type": "function",
+            "function": {
+              "name": "read_record",
+              "arguments": "{\"record_id\":\"demo-1\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "tool_call_id": "call_fixture_1",
+        "content": "Email alex@example.com"
+      }
+    ],
+    "guardrails": [
+      "heawood-redact-pre"
+    ]
+  }
+}

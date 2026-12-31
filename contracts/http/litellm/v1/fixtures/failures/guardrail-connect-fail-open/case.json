@@ -1,0 +1,25 @@
+{
+  "case_id": "guardrail-connect-fail-open",
+  "description": "An unreachable guardrail endpoint with fail_open passes the request to the provider and returns HTTP 200.",
+  "guardrail": {
+    "guardrail_name": "heawood-connect-fail-open",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "fail_on_error": true,
+      "unreachable_fallback": "fail_open",
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 200,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [],
+    "guardrail_actions": []
+  }
+}

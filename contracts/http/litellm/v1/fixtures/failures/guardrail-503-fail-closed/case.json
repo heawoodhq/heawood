@@ -1,0 +1,29 @@
+{
+  "case_id": "guardrail-503-fail-closed",
+  "description": "A 503 from the guardrail with unreachable_fallback fail_closed rejects the request before provider dispatch and returns HTTP 500.",
+  "guardrail": {
+    "guardrail_name": "heawood-error503-fail-closed",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "fail_on_error": true,
+      "unreachable_fallback": "fail_closed",
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 500,
+    "provider_dispatches": 0,
+    "guardrail_input_types": [
+      "request"
+    ],
+    "guardrail_actions": [
+      null
+    ]
+  }
+}

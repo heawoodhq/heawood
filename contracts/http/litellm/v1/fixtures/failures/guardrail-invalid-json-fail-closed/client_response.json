@@ -1,0 +1,16 @@
+{
+  "status": 500,
+  "headers": {
+    "content-type": "application/json",
+    "x-litellm-call-id": "00000000-0000-4000-8000-000000000001",
+    "x-litellm-applied-guardrails": "heawood-invalid-json-fail-closed"
+  },
+  "body": {
+    "error": {
+      "message": "Generic Guardrail API failed: Expecting value: line 1 column 1 (char 0)",
+      "type": "internal_server_error",
+      "param": null,
+      "code": "500"
+    }
+  }
+}

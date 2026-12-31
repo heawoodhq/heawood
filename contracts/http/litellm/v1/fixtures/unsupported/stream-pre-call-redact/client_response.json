@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "text/event-stream; charset=utf-8",
+    "x-litellm-call-id": "00000000-0000-4000-8000-000000000001",
+    "x-litellm-model-name": "openai/mock-model",
+    "x-litellm-version": "1.108.36",
+    "x-litellm-applied-guardrails": "heawood-redact-pre",
+    "x-litellm-attempted-retries": "0",
+    "x-litellm-attempted-fallbacks": "0"
+  },
+  "body": "data: {\"id\":\"chatcmpl-fixture-stream-0001\",\"created\":1767225600,\"model\":\"mock-model\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Email \",\"role\":\"assistant\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-fixture-stream-0001\",\"created\":1767225600,\"model\":\"mock-model\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"bob@example.com\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-fixture-stream-0001\",\"created\":1767225600,\"model\":\"mock-model\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\" from stub provider.\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-fixture-stream-0001\",\"created\":1767225600,\"model\":\"mock-model\",\"object\":\"chat.completion.chunk\",\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"delta\":{}}]}\n\ndata: [DONE]\n\n"
+}

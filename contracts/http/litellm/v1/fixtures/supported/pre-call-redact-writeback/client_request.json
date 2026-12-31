@@ -1,0 +1,34 @@
+{
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "headers": {
+    "authorization": "Bearer placeholder-master-key",
+    "content-type": "application/json",
+    "user-agent": "heawood-fixture-client/1.0",
+    "x-synthetic-secret": "canary-private-header"
+  },
+  "body": {
+    "model": "mock-model",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Keep me unchanged."
+      },
+      {
+        "role": "user",
+        "content": "Email alex@example.com about ticket 1."
+      },
+      {
+        "role": "user",
+        "content": "Duplicate Email alex@example.com row."
+      },
+      {
+        "role": "user",
+        "content": ""
+      }
+    ],
+    "guardrails": [
+      "heawood-redact-pre"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "status": 500,
+  "headers": {
+    "content-type": "application/json",
+    "x-litellm-call-id": "00000000-0000-4000-8000-000000000001",
+    "x-litellm-applied-guardrails": "heawood-connect-fail-closed"
+  },
+  "body": {
+    "error": {
+      "message": "Generic Guardrail API failed: Cannot connect to host heawood-unreachable:8080 ssl:<ssl.SSLContext object at <address>> [Connect call failed ('heawood-unreachable', 8080)]",
+      "type": "internal_server_error",
+      "param": null,
+      "code": "500"
+    }
+  }
+}

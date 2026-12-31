@@ -1,0 +1,27 @@
+[
+  {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "body": {
+      "model": "mock-model",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Keep me unchanged."
+        },
+        {
+          "role": "user",
+          "content": "Email [EMAIL_1] about ticket 1."
+        },
+        {
+          "role": "user",
+          "content": "Duplicate Email [EMAIL_1] row."
+        },
+        {
+          "role": "user",
+          "content": ""
+        }
+      ]
+    }
+  }
+]

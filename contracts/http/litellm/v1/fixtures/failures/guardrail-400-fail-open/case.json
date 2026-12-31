@@ -1,0 +1,28 @@
+{
+  "case_id": "guardrail-400-fail-open",
+  "description": "A 400 from the guardrail with fail_on_error false is logged and passed through to the provider.",
+  "guardrail": {
+    "guardrail_name": "heawood-error400-fail-open",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "fail_on_error": false,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 200,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [
+      "request"
+    ],
+    "guardrail_actions": [
+      null
+    ]
+  }
+}

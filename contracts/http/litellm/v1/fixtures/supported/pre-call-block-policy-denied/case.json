@@ -1,0 +1,27 @@
+{
+  "case_id": "pre-call-block-policy-denied",
+  "description": "A pre_call BLOCKED response blocks before provider dispatch. LiteLLM returns HTTP 400 with the fixed blocked_reason in error.message.",
+  "guardrail": {
+    "guardrail_name": "heawood-block-pre",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 400,
+    "provider_dispatches": 0,
+    "guardrail_input_types": [
+      "request"
+    ],
+    "guardrail_actions": [
+      "BLOCKED"
+    ]
+  }
+}

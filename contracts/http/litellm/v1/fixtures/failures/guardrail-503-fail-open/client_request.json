@@ -1,0 +1,26 @@
+{
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "headers": {
+    "authorization": "Bearer placeholder-master-key",
+    "content-type": "application/json",
+    "user-agent": "heawood-fixture-client/1.0",
+    "x-synthetic-secret": "canary-private-header"
+  },
+  "body": {
+    "model": "mock-model",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a synthetic support assistant."
+      },
+      {
+        "role": "user",
+        "content": "Say hello to the user."
+      }
+    ],
+    "guardrails": [
+      "heawood-error503-fail-open"
+    ]
+  }
+}

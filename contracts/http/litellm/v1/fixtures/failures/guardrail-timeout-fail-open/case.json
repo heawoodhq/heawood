@@ -1,0 +1,28 @@
+{
+  "case_id": "guardrail-timeout-fail-open",
+  "description": "A guardrail timeout with fail_on_error false passes the request to the provider and returns HTTP 200.",
+  "guardrail": {
+    "guardrail_name": "heawood-timeout-fail-open",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "fail_on_error": false,
+      "timeout": 1
+    }
+  },
+  "expected": {
+    "client_status": 200,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [
+      "request"
+    ],
+    "guardrail_actions": [
+      "NONE"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "case_id": "default-on-pre-and-post-none",
+  "description": "default_on invokes one guardrail for both pre_call and post_call. NONE leaves the request and reply unchanged and the provider is dispatched once.",
+  "guardrail": {
+    "guardrail_name": "heawood-support",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call",
+        "post_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": true,
+      "fail_on_error": true,
+      "unreachable_fallback": "fail_closed",
+      "num_retries": 0,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 200,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [
+      "request",
+      "response"
+    ],
+    "guardrail_actions": [
+      "NONE",
+      "NONE"
+    ]
+  }
+}

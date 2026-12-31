@@ -1,0 +1,25 @@
+{
+  "case_id": "guardrail-connect-fail-closed",
+  "description": "An unreachable guardrail endpoint with fail_closed rejects the request before provider dispatch and returns HTTP 500.",
+  "guardrail": {
+    "guardrail_name": "heawood-connect-fail-closed",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "fail_on_error": true,
+      "unreachable_fallback": "fail_closed",
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 500,
+    "provider_dispatches": 0,
+    "guardrail_input_types": [],
+    "guardrail_actions": []
+  }
+}

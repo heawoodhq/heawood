@@ -1,0 +1,416 @@
+openapi: 3.1.0
+info:
+  title: Heawood guardrail API for LiteLLM
+  version: 1.0.0
+  description: >
+    Synchronous LiteLLM Generic Guardrail API contract for the Heawood guard
+    gateway. Pinned to LiteLLM 1.108.36 (LTS), image digest
+    sha256:d99a87ebbfc0499cd8b19dadb06a2d98b3489eb107953a953e71035f7a14fc73.
+    The endpoint is POST /beta/litellm_basic_guardrail_api. All policy decisions
+    use HTTP 200. The HTTP error schema is only for non-2xx failures. See
+    README.md and fixtures for the captured pinned proxy exchanges.
+  license:
+    name: MIT
+    identifier: MIT
+externalDocs:
+  description: Pinned LiteLLM generic guardrail adapter source
+  url: https://github.com/BerriAI/litellm/blob/643b9d4c9c033f2130da43278fd579b7d2bf6a95/litellm/proxy/guardrails/guardrail_hooks/generic_guardrail_api/generic_guardrail_api.py
+servers:
+  - url: http://heawood:8080
+    description: Private Compose service address from the pinned proxy profile
+paths:
+  /beta/litellm_basic_guardrail_api:
+    post:
+      summary: Check one request or response payload
+      operationId: checkGuardrailPayload
+      description: >
+        Synchronous pre_call and post_call check for non-streaming Chat
+        Completions. The pinned proxy sends one JSON object and requires a JSON
+        decision. It strips inbound credential values to [present] before
+        forwarding request_headers. The gateway authenticates the profile from
+        exactly one nonempty x-api-key header and does not trust request_data,
+        request_headers, litellm_call_id, litellm_trace_id or litellm_version
+        for authorization.
+      security:
+        - gatewayKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardrailRequest'
+      responses:
+        '200':
+          description: >
+            A policy decision. Every decision, including block or rewrite, uses
+            HTTP 200.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GuardrailDecision'
+        '400':
+          description: Invalid JSON shape, duplicate keys or invalid payload.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing, duplicate or wrong gateway credential.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Authenticated profile does not match the request metadata.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          description: Method is not allowed.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Body exceeds the request size limit.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '415':
+          description: Media type is not application/json or content encoding is not identity.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Active check limit reached. Retryable by the proxy policy.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal gateway error.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Gateway unavailable. Retryable by the proxy policy.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '504':
+          description: Gateway deadline exceeded. Retryable by the proxy policy.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    gatewayKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: >
+        Static per-profile credential configured for the pinned proxy as
+        api_key. Require exactly one nonempty header value. Never accept a
+        LiteLLM end-user key in its place.
+  headers:
+    CacheControl:
+      description: Responses must not be cached.
+      schema:
+        type: string
+        const: no-store
+  schemas:
+    GuardrailRequest:
+      type: object
+      description: >
+        Exact GenericGuardrailAPIRequest shape emitted by LiteLLM 1.108.36 with
+        Pydantic model_dump(mode=json). Every field is present. Absent optional
+        values are null, not omitted. Unknown fields fail closed.
+      required:
+        - input_type
+        - litellm_call_id
+        - litellm_trace_id
+        - structured_messages
+        - images
+        - tools
+        - texts
+        - request_data
+        - request_headers
+        - litellm_version
+        - additional_provider_specific_params
+        - tool_calls
+        - model
+      additionalProperties: false
+      properties:
+        input_type:
+          type: string
+          enum: [request, response]
+          description: pre_call sends request; post_call sends response.
+        litellm_call_id:
+          type: [string, 'null']
+          description: Untrusted correlation metadata only.
+        litellm_trace_id:
+          type: [string, 'null']
+          description: Untrusted correlation metadata only.
+        structured_messages:
+          oneOf:
+            - type: array
+              items:
+                $ref: '#/components/schemas/StructuredMessage'
+            - type: 'null'
+          description: >
+            OpenAI-style chat rows on request calls, null on response calls.
+            The v1 text-only profile supports string content rows that map one
+            to one in order to texts. Other variants fail closed with BLOCKED
+            and UNSUPPORTED_CONTENT.
+        images:
+          oneOf:
+            - type: array
+              items:
+                type: string
+            - type: 'null'
+          description: Extracted image strings. Non-null or nonempty fails closed in the v1 text-only profile.
+        tools:
+          oneOf:
+            - type: array
+              items:
+                $ref: '#/components/schemas/Tool'
+            - type: 'null'
+          description: Tool definitions, not executed actions. Non-null or nonempty fails closed in the v1 text-only profile.
+        texts:
+          oneOf:
+            - type: array
+              items:
+                type: string
+            - type: 'null'
+          description: >
+            Ordered text rows. Ordered position, duplicates and empty strings
+            are preserved. The v1 text-only profile requires a nonempty array.
+        request_data:
+          $ref: '#/components/schemas/RequestMetadata'
+        request_headers:
+          oneOf:
+            - type: object
+              additionalProperties:
+                type: string
+            - type: 'null'
+          description: >
+            Sanitized inbound headers from the original proxy request. Values
+            outside the pinned allowlist are replaced with [present]. Untrusted
+            metadata only.
+        litellm_version:
+          type: [string, 'null']
+          description: Pinned release is 1.108.36. Untrusted correlation metadata only.
+        additional_provider_specific_params:
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: 'null'
+          description: Configured extra parameters. Discard for v1 policy decisions.
+        tool_calls:
+          oneOf:
+            - type: array
+              items:
+                $ref: '#/components/schemas/ToolCall'
+            - type: 'null'
+          description: Proposed tool calls, not executed actions. Non-null or nonempty fails closed in the v1 text-only profile.
+        model:
+          type: [string, 'null']
+          description: Requested LiteLLM model name. Untrusted metadata only.
+    RequestMetadata:
+      type: object
+      description: Extracted user_api_key_* metadata from LiteLLM request context.
+      additionalProperties: false
+      properties:
+        user_api_key_hash:
+          type: [string, 'null']
+        user_api_key_alias:
+          type: [string, 'null']
+        user_api_key_user_id:
+          type: [string, 'null']
+        user_api_key_user_email:
+          type: [string, 'null']
+        user_api_key_team_id:
+          type: [string, 'null']
+        user_api_key_team_alias:
+          type: [string, 'null']
+        user_api_key_end_user_id:
+          type: [string, 'null']
+        user_api_key_org_id:
+          type: [string, 'null']
+    StructuredMessage:
+      type: object
+      required: [role]
+      additionalProperties: true
+      properties:
+        role:
+          type: string
+        content:
+          oneOf:
+            - type: string
+            - type: 'null'
+            - type: array
+              items:
+                $ref: '#/components/schemas/ContentPart'
+        name:
+          type: [string, 'null']
+        tool_call_id:
+          type: [string, 'null']
+        tool_calls:
+          oneOf:
+            - type: array
+              items:
+                $ref: '#/components/schemas/ToolCall'
+            - type: 'null'
+    ContentPart:
+      type: object
+      required: [type]
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        text:
+          type: string
+    Tool:
+      type: object
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        function:
+          type: object
+          additionalProperties: true
+    ToolCall:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        function:
+          type: object
+          additionalProperties: true
+          properties:
+            name:
+              type: string
+            arguments:
+              type: string
+    GuardrailDecision:
+      oneOf:
+        - $ref: '#/components/schemas/NoneDecision'
+        - $ref: '#/components/schemas/BlockedDecision'
+        - $ref: '#/components/schemas/IntervenedDecision'
+      discriminator:
+        propertyName: action
+        mapping:
+          NONE: '#/components/schemas/NoneDecision'
+          BLOCKED: '#/components/schemas/BlockedDecision'
+          GUARDRAIL_INTERVENED: '#/components/schemas/IntervenedDecision'
+    NoneDecision:
+      type: object
+      required: [action]
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          const: NONE
+    BlockedDecision:
+      type: object
+      required: [action, blocked_reason]
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          const: BLOCKED
+        blocked_reason:
+          type: string
+          enum:
+            - POLICY_DENIED
+            - APPROVAL_REQUIRED
+            - UNSUPPORTED_CONTENT
+            - COVERAGE_REQUIRED
+          description: Fixed reason code shown to the proxy as error.message.
+    IntervenedDecision:
+      type: object
+      required: [action, texts]
+      additionalProperties: false
+      properties:
+        action:
+          type: string
+          const: GUARDRAIL_INTERVENED
+        texts:
+          type: array
+          minItems: 1
+          items:
+            type: string
+          description: >
+            Full replacement texts in the same order as the request texts. Every
+            position and unchanged row is preserved. Duplicate and empty strings
+            are allowed. Only texts is produced by the v1 text-only profile.
+    ErrorResponse:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, request_id]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+                - INVALID_PAYLOAD
+                - UNAUTHENTICATED
+                - PROFILE_MISMATCH
+                - METHOD_NOT_ALLOWED
+                - TOO_LARGE
+                - UNSUPPORTED_MEDIA
+                - OVERLOADED
+                - INTERNAL_ERROR
+                - UNAVAILABLE
+                - DEADLINE_EXCEEDED
+              description: Stable error code mapped to the HTTP status in the path response.
+            request_id:
+              type: string
+              pattern: '^[A-Za-z0-9._-]{1,128}$'
+              description: Fresh server-generated request ID. Never echoed input.

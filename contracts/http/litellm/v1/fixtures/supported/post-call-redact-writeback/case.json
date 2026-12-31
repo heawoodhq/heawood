@@ -1,0 +1,27 @@
+{
+  "case_id": "post-call-redact-writeback",
+  "description": "A post_call GUARDRAIL_INTERVENED texts response replaces assistant content before delivery to the client.",
+  "guardrail": {
+    "guardrail_name": "heawood-redact-post",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "post_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 200,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [
+      "response"
+    ],
+    "guardrail_actions": [
+      "GUARDRAIL_INTERVENED"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "case_id": "post-call-block-approval-required",
+  "description": "A post_call BLOCKED response prevents delivery after the provider was already dispatched. LiteLLM returns HTTP 400 with blocked_reason in error.message.",
+  "guardrail": {
+    "guardrail_name": "heawood-block-post",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "post_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 400,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [
+      "response"
+    ],
+    "guardrail_actions": [
+      "BLOCKED"
+    ]
+  }
+}

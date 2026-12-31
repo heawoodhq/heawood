@@ -1,0 +1,27 @@
+{
+  "case_id": "tools-request",
+  "description": "Chat Completions tools are forwarded in GuardrailRequest.tools and structured_messages. The v1 text-only profile must block this shape instead of returning NONE.",
+  "guardrail": {
+    "guardrail_name": "heawood-redact-pre",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 200,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [
+      "request"
+    ],
+    "guardrail_actions": [
+      "GUARDRAIL_INTERVENED"
+    ]
+  }
+}

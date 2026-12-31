@@ -1,0 +1,27 @@
+{
+  "case_id": "stream-pre-call-block",
+  "description": "On a streaming request, pre_call BLOCKED stops the stream before provider dispatch and returns HTTP 400 JSON.",
+  "guardrail": {
+    "guardrail_name": "heawood-block-pre",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 400,
+    "provider_dispatches": 0,
+    "guardrail_input_types": [
+      "request"
+    ],
+    "guardrail_actions": [
+      "BLOCKED"
+    ]
+  }
+}

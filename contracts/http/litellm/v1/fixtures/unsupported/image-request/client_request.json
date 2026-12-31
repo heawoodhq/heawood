@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "headers": {
+    "authorization": "Bearer placeholder-master-key",
+    "content-type": "application/json",
+    "user-agent": "heawood-fixture-client/1.0",
+    "x-synthetic-secret": "canary-private-header"
+  },
+  "body": {
+    "model": "mock-model",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Email alex@example.com in this image question."
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+            }
+          }
+        ]
+      }
+    ],
+    "guardrails": [
+      "heawood-redact-pre"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-litellm-call-id": "00000000-0000-4000-8000-000000000001",
+    "x-litellm-model-name": "openai/mock-model",
+    "x-litellm-version": "1.108.36",
+    "x-litellm-applied-guardrails": "heawood-redact-pre",
+    "x-litellm-attempted-retries": "0",
+    "x-litellm-attempted-fallbacks": "0"
+  },
+  "body": {
+    "id": "chatcmpl-fixture-0001",
+    "created": 1767225600,
+    "model": "mock-model",
+    "object": "chat.completion",
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "content": "Email bob@example.com from stub provider.",
+          "role": "assistant"
+        },
+        "provider_specific_fields": {}
+      }
+    ],
+    "usage": {
+      "completion_tokens": 7,
+      "prompt_tokens": 12,
+      "total_tokens": 19
+    }
+  }
+}

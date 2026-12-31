@@ -1,0 +1,19 @@
+[
+  {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "body": {
+      "model": "mock-model",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Email [EMAIL_1] in a stream."
+        }
+      ],
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    }
+  }
+]

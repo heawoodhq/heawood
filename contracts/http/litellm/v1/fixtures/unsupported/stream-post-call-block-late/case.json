@@ -1,0 +1,27 @@
+{
+  "case_id": "stream-post-call-block-late",
+  "description": "On a streaming request, post_call BLOCKED arrives after all content chunks were delivered, so the client already received the content before an error event. Streaming is unsupported for mandatory post_call blocking.",
+  "guardrail": {
+    "guardrail_name": "heawood-block-post",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "post_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 200,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [
+      "response"
+    ],
+    "guardrail_actions": [
+      "BLOCKED"
+    ]
+  }
+}

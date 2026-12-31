@@ -1,0 +1,27 @@
+{
+  "case_id": "stream-pre-call-redact",
+  "description": "On a streaming request, pre_call runs before provider dispatch and writes redacted text into the upstream request. The client receives SSE chunks.",
+  "guardrail": {
+    "guardrail_name": "heawood-redact-pre",
+    "litellm_params": {
+      "guardrail": "generic_guardrail_api",
+      "mode": [
+        "pre_call"
+      ],
+      "api_base": "http://heawood:8080",
+      "api_key": "os.environ/HEAWOOD_SUPPORT_KEY",
+      "default_on": false,
+      "timeout": 6
+    }
+  },
+  "expected": {
+    "client_status": 200,
+    "provider_dispatches": 1,
+    "guardrail_input_types": [
+      "request"
+    ],
+    "guardrail_actions": [
+      "GUARDRAIL_INTERVENED"
+    ]
+  }
+}

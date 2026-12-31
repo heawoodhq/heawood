@@ -1,0 +1,19 @@
+[
+  {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "body": {
+      "model": "mock-model",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a synthetic support assistant."
+        },
+        {
+          "role": "user",
+          "content": "Say hello to the user."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,91 @@
+[
+  {
+    "request": {
+      "method": "POST",
+      "path": "/beta/litellm_basic_guardrail_api",
+      "headers": {
+        "accept": "*/*",
+        "accept-encoding": "gzip, deflate",
+        "connection": "keep-alive",
+        "content-length": "1091",
+        "content-type": "application/json",
+        "host": "heawood:8080",
+        "user-agent": "litellm/1.108.36",
+        "x-api-key": "placeholder-heawood-support-key"
+      },
+      "body": {
+        "input_type": "request",
+        "litellm_call_id": "00000000-0000-4000-8000-000000000001",
+        "litellm_trace_id": "00000000-0000-4000-8000-000000000002",
+        "structured_messages": [
+          {
+            "role": "user",
+            "content": "Look up demo-1"
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "call_fixture_1",
+                "type": "function",
+                "function": {
+                  "name": "read_record",
+                  "arguments": "{\"record_id\":\"demo-1\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "content": "Email alex@example.com",
+            "tool_call_id": "call_fixture_1"
+          }
+        ],
+        "images": null,
+        "tools": null,
+        "texts": [
+          "Look up demo-1",
+          "Email alex@example.com"
+        ],
+        "request_data": {
+          "user_api_key_hash": "litellm_proxy_master_key",
+          "user_api_key_user_id": "default_user_id"
+        },
+        "request_headers": {
+          "accept-encoding": "identity",
+          "content-length": "365",
+          "host": "127.0.0.1:14000",
+          "content-type": "application/json",
+          "user-agent": "heawood-fixture-client/1.0",
+          "x-synthetic-secret": "[present]",
+          "connection": "close"
+        },
+        "litellm_version": "1.108.36",
+        "additional_provider_specific_params": {},
+        "tool_calls": [
+          {
+            "function": {
+              "arguments": "{\"record_id\":\"demo-1\"}",
+              "name": "read_record"
+            },
+            "id": "call_fixture_1",
+            "type": "function"
+          }
+        ],
+        "model": "mock-model"
+      }
+    },
+    "response": {
+      "status": 200,
+      "content_type": "application/json",
+      "body": {
+        "action": "GUARDRAIL_INTERVENED",
+        "texts": [
+          "Look up demo-1",
+          "Email [EMAIL_1]"
+        ]
+      }
+    }
+  }
+]

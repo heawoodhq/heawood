@@ -1,0 +1,10 @@
+{
+  "case_id": "batch",
+  "description": "A JSON-RPC batch array is rejected.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_batch"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "case_id": "registry-key-too-long",
+  "description": "Registry keys are limited to 256 UTF-8 bytes, not code points.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "registry_key_too_long"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "case_id": "unsupported-major",
+  "description": "A protocol major other than 1 returns VERSION_MISMATCH.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  },
+  "response": "response.jsonl"
+}

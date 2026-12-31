@@ -1,0 +1,11 @@
+{
+  "case_id": "event-id-mismatch",
+  "description": "A result must echo the event ID from its request.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "event_id_mismatch"
+  }
+}

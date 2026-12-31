@@ -1,0 +1,10 @@
+{
+  "case_id": "duplicate-keys",
+  "description": "Duplicate object keys at the top level are rejected before decoding.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_duplicate_key"
+  }
+}

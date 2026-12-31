@@ -1,0 +1,11 @@
+{
+  "case_id": "approval-on-before-transfer",
+  "description": "Request approval is only valid on before_tool.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "decision_stage_mismatch"
+  }
+}

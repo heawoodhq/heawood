@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q2","result":{"event_id":"e1","decision":"block","coverage":"checked","rule_ids":["HW-TOOL-02","HW-TOOL-01"],"risk_ids":["LLM03:2026"],"reason_code":"TOOL_NOT_PERMITTED"}}

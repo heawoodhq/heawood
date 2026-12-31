@@ -1,0 +1,19 @@
+{
+  "case_id": "support-denied-delete",
+  "description": "Support deletes a record that the allowlist forbids; outcome is denied and no tool dispatch occurs.",
+  "profile": "fixture-v1",
+  "transport": "stdio",
+  "requests": [
+    "init.jsonl",
+    "delete.jsonl"
+  ],
+  "expected": {
+    "decision": "block",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-TOOL-01"
+    ],
+    "reason_code": "TOOL_NOT_PERMITTED",
+    "tool_dispatches": 0
+  }
+}

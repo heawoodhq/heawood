@@ -1,0 +1,10 @@
+{
+  "case_id": "unsafe-number",
+  "description": "An integer beyond the safe exact range is rejected.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_unsafe_number"
+  }
+}

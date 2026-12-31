@@ -1,0 +1,10 @@
+{
+  "case_id": "invalid-surrogate",
+  "description": "An unpaired UTF-16 surrogate escape is rejected.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_invalid_surrogate"
+  }
+}

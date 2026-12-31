@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q6","result":{"event_id":"e3","decision":"block","coverage":"checked","rule_ids":["HW-RETRIEVE-01"],"risk_ids":["LLM09:2026"],"reason_code":"RETRIEVAL_DENIED"}}

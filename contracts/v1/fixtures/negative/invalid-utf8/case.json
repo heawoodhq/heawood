@@ -1,0 +1,10 @@
+{
+  "case_id": "invalid-utf8",
+  "description": "Invalid UTF-8 bytes in a string are rejected.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_invalid_utf8"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "case_id": "unknown-method",
+  "description": "An unknown method is rejected as METHOD_NOT_FOUND.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  },
+  "response": "response.jsonl"
+}

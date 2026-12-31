@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-retrieval-block",
+  "description": "A different tenant scope is denied before fetching.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

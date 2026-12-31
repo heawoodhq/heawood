@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-tool-block",
+  "description": "A tool absent from the actor allowlist is blocked with no dispatch.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

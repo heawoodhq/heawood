@@ -1,0 +1,6 @@
+{
+  "case_id": "error-event-conflict",
+  "description": "Conflicting outcome reports return EVENT_CONFLICT.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

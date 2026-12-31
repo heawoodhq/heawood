@@ -1,0 +1,17 @@
+{
+  "case_id": "support-permitted-read",
+  "description": "A registered read tool remains unchanged and runs once under native host permissions.",
+  "profile": "fixture-v1",
+  "transport": "stdio",
+  "requests": [
+    "init.jsonl",
+    "read.jsonl"
+  ],
+  "expected": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "tool_dispatches": 1
+  }
+}

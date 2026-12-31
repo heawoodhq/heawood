@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-transfer-block",
+  "description": "A synthetic secret marker is blocked before leaving the process.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

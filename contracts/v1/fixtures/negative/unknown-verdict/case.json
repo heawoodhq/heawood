@@ -1,0 +1,11 @@
+{
+  "case_id": "unknown-verdict",
+  "description": "An unknown decision value is rejected.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  }
+}

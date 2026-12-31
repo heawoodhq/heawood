@@ -1,0 +1,11 @@
+{
+  "case_id": "missing-capability",
+  "description": "An action flag without inspect is rejected as a missing capability.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  },
+  "response": "response.jsonl"
+}

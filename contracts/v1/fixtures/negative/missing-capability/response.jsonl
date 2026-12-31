@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q1","error":{"code":-32002,"message":"CAPABILITY_MISSING","data":{"retryable":false,"rule_ids":["HW-TOOL-01"]}}}

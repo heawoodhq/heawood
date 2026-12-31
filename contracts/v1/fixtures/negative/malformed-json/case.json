@@ -1,0 +1,11 @@
+{
+  "case_id": "malformed-json",
+  "description": "A complete line that is not JSON is a parse error with a null ID.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "frame",
+    "code": "frame_malformed_json"
+  },
+  "response": "response.jsonl"
+}

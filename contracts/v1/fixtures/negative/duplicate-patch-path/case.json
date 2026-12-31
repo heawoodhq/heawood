@@ -1,0 +1,11 @@
+{
+  "case_id": "duplicate-patch-path",
+  "description": "Two replacements for the same original free-text path are rejected.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "duplicate_replacement_path"
+  }
+}

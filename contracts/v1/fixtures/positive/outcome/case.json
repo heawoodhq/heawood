@@ -1,0 +1,6 @@
+{
+  "case_id": "outcome",
+  "description": "A denied tool outcome is recorded for an existing event.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

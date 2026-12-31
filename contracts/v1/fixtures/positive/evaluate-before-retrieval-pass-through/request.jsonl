@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q6","method":"evaluate","params":{"event_id":"e3","run_id":"r1","actor":"support","stage":"before_retrieval","principal":"support","scope":"tenant-a","resources":[{"id":"doc-1","allowed_scopes":["tenant-a"]}]}}

@@ -1,0 +1,11 @@
+{
+  "case_id": "patch-not-supplied",
+  "description": "A replacement path that was not supplied in the event is rejected.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "replacement_path_not_supplied"
+  }
+}

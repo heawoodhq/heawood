@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-retrieval-pass-through",
+  "description": "An authorized tenant retrieval scope proceeds.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

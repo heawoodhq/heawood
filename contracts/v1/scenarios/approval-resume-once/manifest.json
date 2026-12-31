@@ -1,0 +1,17 @@
+{
+  "case_id": "approval-resume-once",
+  "description": "An approved destructive action is resubmitted with the same event and runs once.",
+  "profile": "fixture-v1",
+  "transport": "stdio",
+  "requests": [
+    "init.jsonl",
+    "approve.jsonl"
+  ],
+  "expected": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "tool_dispatches": 1
+  }
+}

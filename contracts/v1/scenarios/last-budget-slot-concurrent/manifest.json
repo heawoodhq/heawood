@@ -1,0 +1,22 @@
+{
+  "case_id": "last-budget-slot-concurrent",
+  "description": "Two simultaneous attempts for the final attempt slot: exactly one wins and only one dispatch is permitted.",
+  "profile": "fixture-v1",
+  "transport": "stdio",
+  "requests": [
+    "init.jsonl",
+    "budget.jsonl"
+  ],
+  "expected": {
+    "decisions": [
+      "pass_through",
+      "block"
+    ],
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-BUDGET-01"
+    ],
+    "reason_code": "BUDGET_EXCEEDED",
+    "tool_dispatches": 1
+  }
+}

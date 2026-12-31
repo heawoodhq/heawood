@@ -1,0 +1,11 @@
+{
+  "case_id": "error-retryable-wrong",
+  "description": "Retryable is fixed per error code; approval invalid is not retryable.",
+  "role": "response",
+  "request": "request.jsonl",
+  "input": "response.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  }
+}

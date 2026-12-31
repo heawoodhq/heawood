@@ -1,0 +1,10 @@
+{
+  "case_id": "overlapping-field-paths",
+  "description": "Overlapping supplied field pointers are rejected.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "overlapping_field_paths"
+  }
+}

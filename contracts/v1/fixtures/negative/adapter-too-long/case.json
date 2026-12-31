@@ -1,0 +1,10 @@
+{
+  "case_id": "adapter-too-long",
+  "description": "Adapter names are limited to 128 UTF-8 bytes.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "semantic",
+    "code": "adapter_too_long"
+  }
+}

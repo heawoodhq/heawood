@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":"q2","method":"evaluate","params":{"event_id":"e1","run_id":"r1","actor":"support","stage":"before_tool","tool":"read_record","destination":"local","arguments":{"record_id":"demo-1"}}}

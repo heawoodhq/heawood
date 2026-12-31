@@ -3,28 +3,218 @@ set -eu
 cd "$(dirname "$0")/.."
 
 usage() {
-    echo 'Usage: factory/run HEA-47 | factory/run 47 [--plan] | factory/run check [--website]' >&2
+    echo 'Usage: factory/run HEA-47 | factory/run 47 [--plan] | factory/run check [--website] [--website-only] [--race] [--reports DIR]' >&2
     exit 2
+}
+
+run_check() {
+    website=0
+    website_only=0
+    race=0
+    reports=dist/check
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --website)
+                website=1
+                shift
+                ;;
+            --website-only)
+                website=1
+                website_only=1
+                shift
+                ;;
+            --race)
+                race=1
+                shift
+                ;;
+            --reports)
+                [ "$#" -ge 2 ] || usage
+                reports=$2
+                shift 2
+                ;;
+            *)
+                usage
+                ;;
+        esac
+    done
+    if [ "$website_only" -eq 1 ] && [ "$race" -eq 1 ]; then
+        usage
+    fi
+
+    mkdir -p "$reports"
+    for name in format vet go-test contract race build website-ci website-types website-build; do
+        rm -f "$reports/$name.log" "$reports/$name.json" "$reports/$name.err"
+    done
+    checks_file="$reports/checks.tsv"
+    rm -f "$reports/summary.json" "$reports/summary.md" "$checks_file"
+    : > "$checks_file"
+
+    failed=0
+    failed_count=0
+    passed_count=0
+    first_failure=0
+
+    record() {
+        name=$1
+        status=$2
+        code=$3
+        command=$4
+        report=$5
+        printf '%s|%s|%s|%s|%s\n' "$name" "$status" "$code" "$command" "$report" >> "$checks_file"
+        if [ "$status" = pass ]; then
+            passed_count=$((passed_count + 1))
+        else
+            failed=1
+            failed_count=$((failed_count + 1))
+            if [ "$first_failure" -eq 0 ]; then
+                first_failure=$code
+            fi
+        fi
+    }
+
+    run_capture() {
+        name=$1
+        report=$2
+        command=$3
+        dir=$4
+        shift 4
+        if [ -n "$dir" ]; then
+            if (cd "$dir" && "$@") > "$reports/$report" 2>&1; then
+                code=0
+                status=pass
+            else
+                code=$?
+                status=fail
+            fi
+        else
+            if "$@" > "$reports/$report" 2>&1; then
+                code=0
+                status=pass
+            else
+                code=$?
+                status=fail
+            fi
+        fi
+        record "$name" "$status" "$code" "$command" "$report"
+    }
+
+    run_json() {
+        name=$1
+        report=$2
+        error_report=$3
+        command=$4
+        shift 4
+        if "$@" > "$reports/$report" 2> "$reports/$error_report"; then
+            code=0
+            status=pass
+        else
+            code=$?
+            status=fail
+        fi
+        record "$name" "$status" "$code" "$command" "$report"
+    }
+
+    if [ "$website_only" -eq 0 ]; then
+        if gofmt -l . > "$reports/format.log" 2> "$reports/format.err"; then
+            format_code=0
+        else
+            format_code=$?
+        fi
+        if [ "$format_code" -eq 0 ] && [ -s "$reports/format.log" ]; then
+            format_code=1
+        fi
+        if [ "$format_code" -eq 0 ]; then
+            record format pass 0 'gofmt -l .' format.log
+        else
+            record format fail "$format_code" 'gofmt -l .' format.log
+        fi
+
+        run_capture vet vet.log 'go vet ./...' '' go vet ./...
+        run_json 'go test' go-test.json go-test.err 'go test -json -count=1 ./...' go test -json -count=1 ./...
+        run_json 'contract fixtures' contract.json contract.err 'go test -json -count=1 ./internal/contracttest' go test -json -count=1 ./internal/contracttest
+        if [ "$race" -eq 1 ]; then
+            run_json 'go test -race' race.json race.err 'go test -json -count=1 -race ./...' go test -json -count=1 -race ./...
+        fi
+        run_capture build build.log 'CGO_ENABLED=0 go build ./...' '' env CGO_ENABLED=0 go build ./...
+    fi
+
+    if [ "$website" -eq 1 ]; then
+        run_capture 'website install' website-ci.log 'npm ci' website npm ci
+        run_capture 'website types' website-types.log 'npm run types:check' website npm run types:check
+        run_capture 'website build' website-build.log 'npm run build' website npm run build
+    fi
+
+    if [ "$failed" -eq 0 ]; then
+        overall=pass
+    else
+        overall=fail
+    fi
+
+    escape() {
+        printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+    }
+
+    {
+        printf '{\n'
+        printf '  "status": "%s",\n' "$overall"
+        printf '  "checks": [\n'
+        first=1
+        while IFS='|' read -r name status code command report; do
+            [ -n "$name" ] || continue
+            if [ "$first" -eq 1 ]; then
+                first=0
+            else
+                printf ',\n'
+            fi
+            printf '    {"name": "%s", "status": "%s", "exit_code": %s, "command": "%s", "report": "%s"}' \
+                "$(escape "$name")" "$status" "$code" "$(escape "$command")" "$(escape "$report")"
+        done < "$checks_file"
+        printf '\n  ]\n}\n'
+    } > "$reports/summary.json"
+
+    {
+        printf '# Heawood quality checks\n\n'
+        printf 'Status: **%s** (%d passed, %d failed)\n\n' "$overall" "$passed_count" "$failed_count"
+        printf '| Check | Status | Exit | Report |\n'
+        printf '| --- | --- | --- | --- |\n'
+        while IFS='|' read -r name status code command report; do
+            [ -n "$name" ] || continue
+            printf '| %s | %s | %s | `%s` |\n' "$name" "$status" "$code" "$report"
+        done < "$checks_file"
+        if [ "$failed" -ne 0 ]; then
+            printf '\n## Failures\n\n'
+            while IFS='|' read -r name status code command report; do
+                [ "$status" = fail ] || continue
+                printf -- '- %s failed (exit %s): see `%s`\n' "$name" "$code" "$report"
+            done < "$checks_file"
+            for err in go-test.err contract.err race.err; do
+                if [ -s "$reports/$err" ]; then
+                    printf -- '  - command errors: see `%s`\n' "$err"
+                fi
+            done
+            for report in go-test.json contract.json race.json; do
+                [ -f "$reports/$report" ] || continue
+                grep -F '"Action":"fail"' "$reports/$report" 2>/dev/null |
+                    grep -F '"Test":' 2>/dev/null |
+                    sed -n 's/.*"Package":"\([^"]*\)".*"Test":"\([^"]*\)".*/  - failing test: \1 \2/p'
+            done | sort -u | while IFS= read -r failing; do
+                printf '%s\n' "$failing"
+            done
+        fi
+    } > "$reports/summary.md"
+
+    rm -f "$checks_file"
+    cat "$reports/summary.md"
+    printf '\nReports: %s\n' "$reports"
+    if [ "$failed" -ne 0 ]; then
+        exit "$first_failure"
+    fi
 }
 
 case ${1-} in
     check)
         shift
-        if [ "$#" -gt 0 ]; then
-            [ "$#" -eq 1 ] && [ "$1" = --website ] || usage
-        fi
-        set -x
-        unformatted=$(gofmt -l .)
-        if [ -n "$unformatted" ]; then
-            printf '%s\n' "$unformatted" >&2
-            exit 1
-        fi
-        go vet ./...
-        go test ./...
-        CGO_ENABLED=0 go build ./...
-        if [ "$#" -eq 1 ]; then
-            (cd website && npm ci && npm run types:check && npm run build)
-        fi
+        run_check "$@"
         ;;
     *)
         if [ "$#" -ne 1 ]; then

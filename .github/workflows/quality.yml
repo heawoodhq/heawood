@@ -1,0 +1,121 @@
+name: Quality
+
+on:
+  workflow_call:
+    inputs:
+      go:
+        description: Run the Go checks.
+        required: false
+        type: boolean
+        default: true
+      website:
+        description: Run the website checks.
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    if: ${{ inputs.go || inputs.website }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.website }}
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Run shared quality checks
+        shell: bash
+        env:
+          CHECK_GO: ${{ inputs.go }}
+          CHECK_WEBSITE: ${{ inputs.website }}
+        run: |
+          if [ "$CHECK_GO" = "true" ]; then
+            args=(--race --reports "$RUNNER_TEMP/quality-reports")
+            if [ "$CHECK_WEBSITE" = "true" ]; then
+              args+=(--website)
+            fi
+          else
+            args=(--website-only --reports "$RUNNER_TEMP/quality-reports")
+          fi
+          sh factory/run check "${args[@]}"
+      - name: Run factory launcher tests
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/quality-reports"
+          status=0
+          sh factory/test.sh 2>&1 | tee "$RUNNER_TEMP/quality-reports/launcher.log" || status=$?
+          if [ "$status" -eq 0 ]; then
+            echo pass > "$RUNNER_TEMP/quality-reports/launcher.status"
+          else
+            echo "fail (exit $status)" > "$RUNNER_TEMP/quality-reports/launcher.status"
+            exit "$status"
+          fi
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-ubuntu
+          path: ${{ runner.temp }}/quality-reports
+          if-no-files-found: ignore
+      - name: Append quality summary
+        if: always()
+        shell: bash
+        run: |
+          file="$RUNNER_TEMP/quality-reports/summary.md"
+          status_file="$RUNNER_TEMP/quality-reports/launcher.status"
+          {
+            echo "## Quality checks (ubuntu-latest)"
+            echo
+            if [ -f "$file" ]; then
+              cat "$file"
+            else
+              echo "No quality summary was written."
+            fi
+            if [ -f "$status_file" ]; then
+              echo
+              printf 'Launcher regression tests: %s\n' "$(cat "$status_file")"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  macos:
+    if: ${{ inputs.go }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: Run shared quality checks
+        shell: bash
+        run: sh factory/run check --race --reports "$RUNNER_TEMP/quality-reports"
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-macos
+          path: ${{ runner.temp }}/quality-reports
+          if-no-files-found: ignore
+      - name: Append quality summary
+        if: always()
+        shell: bash
+        run: |
+          file="$RUNNER_TEMP/quality-reports/summary.md"
+          {
+            echo "## Quality checks (macos-latest)"
+            echo
+            if [ -f "$file" ]; then
+              cat "$file"
+            else
+              echo "No quality summary was written."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

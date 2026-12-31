@@ -203,13 +203,24 @@ A plan file can contain secrets. Don't upload it as an artifact.
 
 ## Build
 
+Build the CLI without CGO:
+
 ```bash
 CGO_ENABLED=0 go build ./cmd/heawood
 ```
 
+Run the same checks as CI and release:
+
 ```bash
-go test ./...
+factory/run check
+factory/run check --race
+factory/run check --website
 ```
+
+The checks write logs and a summary to `dist/check`. They continue after a
+failure, exit non-zero if any check failed, and keep the reports for review.
+Use `--reports DIR` to write them somewhere else. The website check may need
+network access.
 
 Before you commit, turn on the git hooks. They stop a commit or a push that holds a secret, a real AWS account ID or
 details of your machine:

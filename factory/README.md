@@ -39,15 +39,23 @@ does not write to Linear, manage credentials or run a background service.
 
 ## Local checks
 
-- `factory/run check` runs the four Go CI checks and stops at the first
-  failure. Building all packages checks the CLI without replacing ./heawood.
+- `factory/run check` runs formatting, vet, Go tests, the JSON-RPC and
+  LiteLLM contract fixtures, and a CGO-disabled build. It writes logs and a
+  summary to `dist/check`, continues after failures, and exits non-zero if
+  any check failed.
+- `factory/run check --race` also runs the Go race detector.
 - `factory/run check --website` also reinstalls website dependencies and
   runs type checks and the production build. It may need network access.
-- `sh factory/test.sh` checks the launcher with stub tools.
+- `factory/run check --website-only` runs only the website checks. CI uses
+  it when only website files change.
+- Add `--reports DIR` to choose another report directory.
+- `sh factory/test.sh` checks the launcher and report behavior with stub
+  tools.
 
-A passing command covers only these checks. The agent must also demonstrate
-each ticket-specific requirement and report gaps. The workflow guides the
-agent. Permissions and isolation depend on your harness and Git settings.
+CI and release call the same checks through a reusable workflow. A passing
+command covers only these checks. The agent must also demonstrate each
+ticket-specific requirement and report gaps. The workflow guides the agent.
+Permissions and isolation depend on your harness and Git settings.
 
 ## Design
 

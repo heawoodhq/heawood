@@ -10,20 +10,27 @@ The website and the docs are in `website/`, which has its own
 ## Build and test
 
 ```bash
-CGO_ENABLED=0 go build ./cmd/heawood   # must build without CGO
-go test ./...
-go vet ./...
-gofmt -l .                             # must print nothing
+factory/run check              # format, vet, Go tests, contract fixtures and a CGO-free build
+factory/run check --race       # also run the Go race detector
+factory/run check --website    # also run website type checks and the production build
 ```
 
-CI runs the same four checks. Tests need no network and no cloud account.
+`factory/run check` writes logs and a summary to `dist/check`, continues after
+failures and exits non-zero if any check failed. CI and release call the same
+checks. The Go checks need no network and no cloud account. The website check
+may need network access.
 
-For the website:
+For a CLI binary:
+
+```bash
+CGO_ENABLED=0 go build ./cmd/heawood
+```
+
+For website development:
 
 ```bash
 cd website && npm ci
 npm run dev
-npm run types:check && npm run build
 ```
 
 ## Where code goes

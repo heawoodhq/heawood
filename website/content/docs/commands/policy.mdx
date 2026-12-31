@@ -1,0 +1,29 @@
+---
+title: heawood policy
+description: Validate a guard policy offline and list embedded rules.
+---
+
+## heawood policy validate
+
+Compiles a guard policy offline and reports its revision.
+
+```bash
+heawood policy validate --policy heawood.yaml
+```
+
+A valid policy exits with code 0. An invalid policy exits with code 2 and prints a
+field path and a stable error code; supplied values are not repeated in errors.
+Validation rejects duplicate or unknown keys, unknown tool references, invalid
+effects, non-positive limits and raw payload audit settings.
+
+## heawood policy list
+
+Prints the embedded rule IDs, OWASP risk mappings, stages, decisions and
+required capabilities.
+
+```bash
+heawood policy list
+```
+
+The list comes from the reviewed pack embedded in the binary, so it needs no
+policy file or network access.

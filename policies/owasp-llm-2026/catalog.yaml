@@ -1,0 +1,56 @@
+pack: heawood/owasp-llm-2026
+revision: 0.1-draft
+rules:
+  - id: HW-PII-01
+    risk: LLM02:2026
+    stage: before_transfer
+    when: pii_transfer
+    decision: redact
+    requires: [inspect, rewrite]
+    test: fixtures/guard/owasp-llm-2026/HW-PII-01
+    limitation: Covers email and phone patterns in free text. Structured recipient fields need HW-PII-02.
+
+  - id: HW-SECRET-01
+    risk: LLM02:2026
+    stage: before_transfer
+    when: secret_transfer
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-SECRET-01
+    limitation: Detects explicit synthetic secret markers.
+
+  - id: HW-TOOL-01
+    risk: LLM03:2026
+    stage: before_tool
+    when: tool_not_permitted
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-TOOL-01
+    limitation: Requires a declared actor and tool registry.
+
+  - id: HW-TOOL-02
+    risk: LLM03:2026
+    stage: before_tool
+    when: destructive_without_approval
+    decision: request_approval
+    requires: [inspect, approve]
+    test: fixtures/guard/owasp-llm-2026/HW-TOOL-02
+    limitation: Requires a host approval flow. Expiry defaults to five minutes.
+
+  - id: HW-RETRIEVE-01
+    risk: LLM09:2026
+    stage: before_retrieval
+    when: retrieval_scope_denied
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-RETRIEVE-01
+    limitation: Uses trusted ACL evidence supplied by the host.
+
+  - id: HW-BUDGET-01
+    risk: LLM06:2026
+    stage: before_tool
+    when: tool_budget_exceeded
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-BUDGET-01
+    limitation: Counts unique tool attempts per run when the host supplies a stable run ID.

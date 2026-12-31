@@ -1,27 +1,75 @@
 name: CI
-# Tests the Go code. A change to only the website or the docs doesn't need it:
-# Vercel builds the website.
+
 on:
   push:
     branches: [main]
-    paths-ignore: ["website/**", "docs/**", "**.md"]
   pull_request:
-    paths-ignore: ["website/**", "docs/**", "**.md"]
 
 permissions:
   contents: read
 
 jobs:
-  test:
+  changes:
     runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.detect.outputs.go }}
+      website: ${{ steps.detect.outputs.website }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
         with:
-          go-version: stable
-      - name: Check formatting
-        run: test -z "$(gofmt -l .)"
-      - run: go vet ./...
-      - run: go test ./...
-      - name: Build without CGO
-        run: CGO_ENABLED=0 go build ./...
+          fetch-depth: 0
+      - id: detect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          go=true
+          website=true
+          files=
+          known=false
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$BASE_SHA"
+            head="$HEAD_SHA"
+            if [ -n "$base" ] && [ -n "$head" ]; then
+              if ! git cat-file -e "$base^{commit}" 2>/dev/null; then git fetch --no-tags origin "$base" || true; fi
+              if ! git cat-file -e "$head^{commit}" 2>/dev/null; then git fetch --no-tags origin "$head" || true; fi
+              if git cat-file -e "$base^{commit}" 2>/dev/null && git cat-file -e "$head^{commit}" 2>/dev/null; then
+                if files=$(git diff --name-only "$base...$head"); then known=true; fi
+              fi
+            fi
+          else
+            base="$BEFORE_SHA"
+            head="$AFTER_SHA"
+            if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$base^{commit}" 2>/dev/null && git cat-file -e "$head^{commit}" 2>/dev/null; then
+              if files=$(git diff --name-only "$base" "$head"); then known=true; fi
+            fi
+          fi
+          if [ "$known" = true ] && [ -n "$files" ]; then
+            go=false
+            website=false
+            while IFS= read -r file; do
+              [ -n "$file" ] || continue
+              case "$file" in
+                website/*) website=true ;;
+                docs/*|*.md) ;;
+                *) go=true ;;
+              esac
+            done <<< "$files"
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+          echo "website=$website" >> "$GITHUB_OUTPUT"
+
+  quality:
+    needs: changes
+    if: ${{ needs.changes.outputs.go == 'true' || needs.changes.outputs.website == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/quality.yml
+    with:
+      go: ${{ needs.changes.outputs.go == 'true' }}
+      website: ${{ needs.changes.outputs.website == 'true' }}

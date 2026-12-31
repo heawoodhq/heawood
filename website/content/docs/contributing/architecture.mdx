@@ -41,12 +41,13 @@ loading about 210 ms.
 ## Work on it
 
 ```bash
-go vet ./...
-go test ./...
-CGO_ENABLED=0 go build ./cmd/heawood
+factory/run check
+factory/run check --race
+factory/run check --website
 ```
 
-The tests need no AWS account. This site is in `website/`:
+The checks write logs and a summary to `dist/check`, including when one
+fails. The Go checks need no AWS account. This site is in `website/`:
 
 ```bash
 cd website

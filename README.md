@@ -149,6 +149,7 @@ heawood policy validate --policy heawood.yaml
 heawood policy list                        # embedded rules and risk mappings
 heawood guard doctor --policy heawood.yaml
 heawood guard serve --policy heawood.yaml  # JSON-RPC v1 over stdio
+heawood eval --pack heawood/owasp-llm-2026 --offline  # fixture coverage
 ```
 
 Guard state lives in `~/.heawood/guard.db`, separate from the AWS snapshot, and

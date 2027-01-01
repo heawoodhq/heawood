@@ -45,7 +45,7 @@ func newRootCmd() *cobra.Command {
 		SilenceUsage:  true,
 	}
 	root.SetHelpFunc(help)
-	root.AddCommand(newVersionCmd(), newSyncCmd(openProvider), newAuditCmd(), newDashboardCmd(), newDiffCmd(), newHookCmd(), newMCPCmd(), newGuardCmd(), newPolicyCmd())
+	root.AddCommand(newVersionCmd(), newSyncCmd(openProvider), newAuditCmd(), newDashboardCmd(), newDiffCmd(), newHookCmd(), newMCPCmd(), newGuardCmd(), newPolicyCmd(), newEvalCmd())
 	return root
 }
 

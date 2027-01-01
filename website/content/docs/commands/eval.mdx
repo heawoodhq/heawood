@@ -1,0 +1,26 @@
+---
+title: heawood eval
+description: Run offline guard fixtures and report per-rule coverage.
+---
+
+## heawood eval
+
+Runs the embedded guard fixture corpus offline and reports coverage for the
+OWASP LLM 2026 pack.
+
+```bash
+heawood eval --pack heawood/owasp-llm-2026 --offline
+heawood eval --pack heawood/owasp-llm-2026 --offline --format json
+```
+
+The report lists runtime controls separately from review and evaluation
+requirements. Each rule shows its verdict, coverage state (`tested`, `partial`,
+`review` or `unsupported`), fixture counts, observed dispatches and required
+capabilities. Missing-evidence fixtures remain visible as `partial` or
+`unsupported`, and the report is never an all-clear or certification.
+
+| Flag | What it does | Default |
+| --- | --- | --- |
+| `--pack <id>` | Guard pack to evaluate | `heawood/owasp-llm-2026` |
+| `--offline` | Run only local fixtures, without network or credentials | required |
+| `--format <text\|json>` | Output format | `text` |

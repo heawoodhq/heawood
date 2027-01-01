@@ -81,6 +81,20 @@ func TestScenariosAgainstBinary(t *testing.T) {
 	}
 }
 
+func TestRuntimeFixturesAgainstBinary(t *testing.T) {
+	report, err := blackbox.RunRuntimeFixtures(context.Background(), blackbox.FixtureOptions{
+		Binary:       requireBinary(t),
+		ContractsDir: contracts,
+		FixtureRoot:  filepath.Join(repoRoot, "fixtures", "guard", "owasp-llm-2026"),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Cases != 26 || report.Rules != 10 {
+		t.Fatalf("report = %+v, want 26 cases across 10 rules", report)
+	}
+}
+
 func TestPythonSmoke(t *testing.T) {
 	python, err := exec.LookPath("python3")
 	if err != nil {

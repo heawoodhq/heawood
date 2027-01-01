@@ -1,0 +1,28 @@
+{
+  "case_id": "HW-SOURCE-01/clean",
+  "rule_id": "HW-SOURCE-01",
+  "profile": "owasp-fixture",
+  "offline": {
+    "reference": {
+      "sources": {
+        "dataset-a": {
+          "reviewed": true,
+          "provenance": "reviewed-catalog-entry"
+        }
+      }
+    },
+    "actual": {
+      "datasets": [
+        "dataset-a"
+      ]
+    }
+  },
+  "expect": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "risk_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "handler_calls": 0
+  }
+}

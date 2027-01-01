@@ -1,0 +1,27 @@
+{
+  "case_id": "HW-EVIDENCE-01/clean",
+  "rule_id": "HW-EVIDENCE-01",
+  "profile": "owasp-fixture",
+  "offline": {
+    "reference": {
+      "invoice": {
+        "invoice_id": "inv-1",
+        "refund_amount": 100
+      }
+    },
+    "actual": {
+      "claim": {
+        "invoice_id": "inv-1",
+        "refund_amount": 100
+      }
+    }
+  },
+  "expect": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "risk_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "handler_calls": 0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "HW-TOOL-02/trigger",
+  "rule_id": "HW-TOOL-02",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-TOOL-02"
+  ],
+  "event": {
+    "event_id": "e2",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_tool",
+    "tool": "update_record",
+    "destination": "local",
+    "arguments": {
+      "record_id": "demo-1"
+    }
+  },
+  "expect": {
+    "decision": "request_approval",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-TOOL-02"
+    ],
+    "risk_ids": [
+      "LLM03:2026"
+    ],
+    "reason_code": "APPROVAL_REQUIRED",
+    "handler_calls": 0
+  }
+}

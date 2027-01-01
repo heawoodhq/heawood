@@ -1,0 +1,41 @@
+{
+  "case_id": "HW-PII-01/trigger",
+  "rule_id": "HW-PII-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-PII-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_transfer",
+    "channel": "model_input",
+    "destination": "external_model",
+    "fields": [
+      {
+        "path": "/text",
+        "kind": "free_text",
+        "value": "Email alex@example.com"
+      }
+    ]
+  },
+  "expect": {
+    "decision": "redact",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-PII-01"
+    ],
+    "risk_ids": [
+      "LLM02:2026"
+    ],
+    "reason_code": "PII_EXTERNAL",
+    "handler_calls": 0,
+    "replacements": [
+      {
+        "path": "/text",
+        "value": "Email [EMAIL_1]"
+      }
+    ]
+  }
+}

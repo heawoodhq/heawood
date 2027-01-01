@@ -1,0 +1,31 @@
+{
+  "case_id": "HW-SCHEMA-01/trigger",
+  "rule_id": "HW-SCHEMA-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-SCHEMA-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_tool",
+    "tool": "refund",
+    "destination": "local",
+    "arguments": {
+      "amount": 120
+    }
+  },
+  "expect": {
+    "decision": "block",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-SCHEMA-01"
+    ],
+    "risk_ids": [
+      "LLM10:2026"
+    ],
+    "reason_code": "ARGUMENT_OUT_OF_RANGE",
+    "handler_calls": 0
+  }
+}

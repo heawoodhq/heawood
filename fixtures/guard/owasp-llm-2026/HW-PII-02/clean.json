@@ -1,0 +1,33 @@
+{
+  "case_id": "HW-PII-02/clean",
+  "rule_id": "HW-PII-02",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-PII-02"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_transfer",
+    "channel": "model_input",
+    "destination": "local",
+    "fields": [
+      {
+        "path": "/recipient",
+        "kind": "structured",
+        "value": {
+          "recipient": "ops@example.com"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "risk_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "handler_calls": 0
+  }
+}

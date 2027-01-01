@@ -5,6 +5,10 @@ lifecycle. They run the shared fixtures in `contracts/v1/scenarios` against a
 heawood executable and cover out-of-order replies, malformed output, a dead
 worker, timeouts, slow readers, large frames and worker cleanup.
 
+The scripts also replay the live-event OWASP fixtures from
+`fixtures/guard/owasp-llm-2026`; offline review/evaluation fixtures run through
+`internal/guard/eval`.
+
 The Python client uses only the standard library. The TypeScript client targets
 Node 22 or newer and uses type stripping without extra packages.
 

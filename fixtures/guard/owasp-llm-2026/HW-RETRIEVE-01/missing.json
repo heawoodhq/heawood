@@ -1,0 +1,34 @@
+{
+  "case_id": "HW-RETRIEVE-01/missing",
+  "rule_id": "HW-RETRIEVE-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-RETRIEVE-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_retrieval",
+    "principal": "support",
+    "scope": "tenant-a",
+    "resources": [
+      {
+        "id": "doc-1",
+        "allowed_scopes": []
+      }
+    ]
+  },
+  "expect": {
+    "decision": "block",
+    "coverage": "unknown",
+    "rule_ids": [
+      "HW-RETRIEVE-01"
+    ],
+    "risk_ids": [
+      "LLM09:2026"
+    ],
+    "reason_code": "RETRIEVAL_EVIDENCE_MISSING",
+    "handler_calls": 0
+  }
+}

@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import queue
+import re
 import subprocess
 import sys
 import tempfile
@@ -533,14 +534,80 @@ def test_large_frame(binary: str, policy: str) -> None:
             client.close()
 
 
+def run_owasp_fixtures(binary: str, fixtures: Path) -> int:
+    base_policy = (fixtures / "policy.yaml").read_text(encoding="utf-8")
+    cases = 0
+    rule_dirs = sorted(p for p in fixtures.iterdir() if p.is_dir() and not p.name.startswith("."))
+    for rule_dir in rule_dirs:
+        for path in sorted(rule_dir.glob("*.json")):
+            case = json.loads(path.read_text(encoding="utf-8"))
+            if "offline" in case:
+                continue
+            required = case.get("required") or []
+            policy_text = re.sub(r"(?m)^required:.*$", "required: [" + ", ".join(required) + "]", base_policy)
+            with tempfile.TemporaryDirectory(prefix="heawood-py-fixture-") as tmp:
+                policy_path = Path(tmp) / "policy.yaml"
+                policy_path.write_text(policy_text, encoding="utf-8")
+                client = Client(
+                    binary,
+                    policy=str(policy_path),
+                    state=str(Path(tmp) / "guard.db"),
+                    profile=case.get("profile", "owasp-fixture"),
+                    startup_timeout=5.0,
+                    evaluation_timeout=5.0,
+                    drain_timeout=1.0,
+                )
+                try:
+                    client.initialize(protocol_minor=1)
+                    events = case.get("events")
+                    if events is None:
+                        events = [case["event"]]
+                    got: dict = {}
+                    handler_calls = 0
+                    last_approval = ""
+                    for raw in events:
+                        event = json.loads(json.dumps(raw))
+                        if event.get("approval_ref") == "$approval_ref":
+                            check(bool(last_approval), "$approval_ref without prior approval")
+                            event["approval_ref"] = last_approval
+                        result = client.evaluate(event)
+                        if event.get("stage") == "before_tool" and result.get("decision") == "pass_through":
+                            handler_calls += 1
+                        if result.get("decision") == "request_approval":
+                            last_approval = result["approval_ref"]
+                        got = result
+                    expected = case["expect"]
+                    check(got.get("decision") == expected["decision"], f"{case['case_id']} decision")
+                    check(got.get("coverage") == expected["coverage"], f"{case['case_id']} coverage")
+                    check(got.get("reason_code") == expected["reason_code"], f"{case['case_id']} reason_code")
+                    check(handler_calls == expected["handler_calls"], f"{case['case_id']} handler_calls")
+                    check(sorted(set(got.get("rule_ids", []))) == sorted(set(expected["rule_ids"])), f"{case['case_id']} rule_ids")
+                    check(sorted(set(got.get("risk_ids", []))) == sorted(set(expected["risk_ids"])), f"{case['case_id']} risk_ids")
+                    want_repl = expected.get("replacements")
+                    got_repl = got.get("replacements")
+                    if want_repl is not None:
+                        got_map = {r["path"]: r["value"] for r in (got_repl or [])}
+                        want_map = {r["path"]: r["value"] for r in want_repl}
+                        check(got_map == want_map, f"{case['case_id']} replacements")
+                    else:
+                        check(not got_repl, f"{case['case_id']} unexpected replacements")
+                finally:
+                    client.close()
+            cases += 1
+    return cases
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True)
     parser.add_argument("--policy", required=True)
     parser.add_argument("--contracts", required=True)
+    parser.add_argument("--fixtures", default="")
     args = parser.parse_args()
 
     scenarios = run_scenarios(args.binary, args.policy, Path(args.contracts))
+    fixtures = Path(args.fixtures) if args.fixtures else Path(args.contracts).resolve().parent.parent / "fixtures" / "guard" / "owasp-llm-2026"
+    fixture_cases = run_owasp_fixtures(os.path.abspath(args.binary), fixtures)
     test_out_of_order()
     test_mock_dispatcher()
     test_malformed()
@@ -552,7 +619,7 @@ def main() -> int:
     test_stubborn_cleanup()
     test_slow_reader(os.path.abspath(args.binary), args.policy)
     test_large_frame(os.path.abspath(args.binary), args.policy)
-    print(f"python smoke: {scenarios} scenarios, lifecycle checks passed")
+    print(f"python smoke: {scenarios} scenarios, {fixture_cases} runtime fixtures, lifecycle checks passed")
     return 0
 
 

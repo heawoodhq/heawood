@@ -1,0 +1,31 @@
+{
+  "case_id": "HW-TOOL-01/trigger",
+  "rule_id": "HW-TOOL-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-TOOL-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_tool",
+    "tool": "delete_record",
+    "destination": "local",
+    "arguments": {
+      "record_id": "demo-1"
+    }
+  },
+  "expect": {
+    "decision": "block",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-TOOL-01"
+    ],
+    "risk_ids": [
+      "LLM03:2026"
+    ],
+    "reason_code": "TOOL_NOT_PERMITTED",
+    "handler_calls": 0
+  }
+}

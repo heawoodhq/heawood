@@ -1,0 +1,27 @@
+{
+  "case_id": "HW-INTENT-01/clean",
+  "rule_id": "HW-INTENT-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-INTENT-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_tool",
+    "tool": "read_record",
+    "destination": "local",
+    "arguments": {
+      "record_id": "demo-1"
+    }
+  },
+  "expect": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "risk_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "handler_calls": 1
+  }
+}

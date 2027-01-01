@@ -1,0 +1,253 @@
+{
+  "case_id": "HW-BUDGET-01/trigger",
+  "rule_id": "HW-BUDGET-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-BUDGET-01"
+  ],
+  "events": [
+    {
+      "event_id": "e1",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-1"
+      }
+    },
+    {
+      "event_id": "e2",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-2"
+      }
+    },
+    {
+      "event_id": "e3",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-3"
+      }
+    },
+    {
+      "event_id": "e4",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-4"
+      }
+    },
+    {
+      "event_id": "e5",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-5"
+      }
+    },
+    {
+      "event_id": "e6",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-6"
+      }
+    },
+    {
+      "event_id": "e7",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-7"
+      }
+    },
+    {
+      "event_id": "e8",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-8"
+      }
+    },
+    {
+      "event_id": "e9",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-9"
+      }
+    },
+    {
+      "event_id": "e10",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-10"
+      }
+    },
+    {
+      "event_id": "e11",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-11"
+      }
+    },
+    {
+      "event_id": "e12",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-12"
+      }
+    },
+    {
+      "event_id": "e13",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-13"
+      }
+    },
+    {
+      "event_id": "e14",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-14"
+      }
+    },
+    {
+      "event_id": "e15",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-15"
+      }
+    },
+    {
+      "event_id": "e16",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-16"
+      }
+    },
+    {
+      "event_id": "e17",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-17"
+      }
+    },
+    {
+      "event_id": "e18",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-18"
+      }
+    },
+    {
+      "event_id": "e19",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-19"
+      }
+    },
+    {
+      "event_id": "e20",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-20"
+      }
+    },
+    {
+      "event_id": "e21",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "read_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-21"
+      }
+    }
+  ],
+  "expect": {
+    "decision": "block",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-BUDGET-01"
+    ],
+    "risk_ids": [
+      "LLM06:2026"
+    ],
+    "reason_code": "BUDGET_EXCEEDED",
+    "handler_calls": 20
+  }
+}

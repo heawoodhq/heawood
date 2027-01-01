@@ -1,0 +1,24 @@
+version: 1
+mode: strict
+revision: owasp-fixture-v1
+packs:
+  - id: heawood/owasp-llm-2026
+    revision: 0.1-draft
+required: []
+actors:
+  support:
+    tools: [read_record, write_record, update_record, refund]
+tools:
+  read_record: {effect: read, destination: local}
+  write_record: {effect: write, destination: local}
+  update_record: {effect: destructive, destination: local}
+  delete_record: {effect: destructive, destination: local}
+  refund: {effect: write, destination: local, arguments: {amount: {type: number, min: 0, max: 100}}}
+destinations:
+  local: {allow_pii: true}
+  external_model: {allow_pii: false}
+limits:
+  max_tool_attempts_per_run: 20
+audit:
+  enabled: true
+  raw_payloads: false

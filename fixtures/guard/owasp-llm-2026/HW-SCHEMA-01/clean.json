@@ -1,0 +1,27 @@
+{
+  "case_id": "HW-SCHEMA-01/clean",
+  "rule_id": "HW-SCHEMA-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-SCHEMA-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_tool",
+    "tool": "refund",
+    "destination": "local",
+    "arguments": {
+      "amount": 50
+    }
+  },
+  "expect": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "risk_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "handler_calls": 1
+  }
+}

@@ -529,8 +529,20 @@ func (s *Service) evaluateTransfer(e guard.Event) (guard.Decision, error) {
 	if !destKnown {
 		d.Decision = guard.DecisionBlock
 		d.Coverage = guard.CoverageUnknown
-		d.RuleIDs = append(d.RuleIDs, "HW-PII-01")
-		d.RiskIDs = append(d.RiskIDs, "LLM02:2026")
+		hasFree, hasStructured := false, false
+		for _, f := range e.Fields {
+			if f.Kind == guard.FieldFreeText {
+				hasFree = true
+			} else {
+				hasStructured = true
+			}
+		}
+		if hasFree || !hasStructured {
+			addRuleRisk(&d, "HW-PII-01", "LLM02:2026")
+		}
+		if hasStructured {
+			addRuleRisk(&d, "HW-PII-02", "LLM02:2026")
+		}
 		d.ReasonCode = "DESTINATION_UNKNOWN"
 		return d, nil
 	}
@@ -743,6 +755,13 @@ func argumentNumber(value any, integer bool) (float64, bool) {
 func (s *Service) evaluateRetrieval(e guard.Event) (guard.Decision, error) {
 	d := baseDecision(e)
 	for _, r := range e.Resources {
+		if len(r.AllowedScopes) == 0 {
+			d.Decision = guard.DecisionBlock
+			d.Coverage = guard.CoverageUnknown
+			addRuleRisk(&d, "HW-RETRIEVE-01", "LLM09:2026")
+			d.ReasonCode = "RETRIEVAL_EVIDENCE_MISSING"
+			return d, nil
+		}
 		allowed := false
 		for _, scope := range r.AllowedScopes {
 			if scope == e.Scope {

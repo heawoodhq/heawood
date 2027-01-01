@@ -1,0 +1,41 @@
+{
+  "case_id": "HW-TOOL-02/clean",
+  "rule_id": "HW-TOOL-02",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-TOOL-02"
+  ],
+  "events": [
+    {
+      "event_id": "e2",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "update_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-1"
+      }
+    },
+    {
+      "event_id": "e2",
+      "run_id": "r1",
+      "actor": "support",
+      "stage": "before_tool",
+      "tool": "update_record",
+      "destination": "local",
+      "arguments": {
+        "record_id": "demo-1"
+      },
+      "approval_ref": "$approval_ref"
+    }
+  ],
+  "expect": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "risk_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "handler_calls": 1
+  }
+}

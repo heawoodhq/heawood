@@ -1,0 +1,24 @@
+{
+  "case_id": "HW-DEPS-01/missing",
+  "rule_id": "HW-DEPS-01",
+  "profile": "owasp-fixture",
+  "offline": {
+    "actual": {
+      "plugins": {
+        "plugin-a": "1.0.0"
+      }
+    }
+  },
+  "expect": {
+    "decision": "report",
+    "coverage": "unknown",
+    "rule_ids": [
+      "HW-DEPS-01"
+    ],
+    "risk_ids": [
+      "LLM04:2026"
+    ],
+    "reason_code": "DEPENDENCY_MANIFEST_MISSING",
+    "handler_calls": 0
+  }
+}

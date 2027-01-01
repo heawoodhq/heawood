@@ -512,6 +512,7 @@ class Client:
         adapter: str = "strands-python",
         adapter_version: str = "0.1.0",
         capabilities: dict[str, Any] | None = None,
+        protocol_minor: int = 0,
     ) -> dict[str, Any]:
         if capabilities is None:
             capabilities = {
@@ -525,7 +526,7 @@ class Client:
         _validate_capabilities(capabilities)
         params = {
             "protocol_major": 1,
-            "protocol_minor": 0,
+            "protocol_minor": protocol_minor,
             "adapter": adapter,
             "adapter_version": adapter_version,
             "capabilities": capabilities,

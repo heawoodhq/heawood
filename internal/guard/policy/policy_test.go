@@ -202,6 +202,7 @@ func TestCatalogValidation(t *testing.T) {
 		{"bad id", strings.Replace(valid, "HW-PII-01", "HW-BAD", 1), "catalog.rules[0].id", "invalid_rule_id", "HW-BAD"},
 		{"duplicate id", catalogPrefix + rule + rule, "catalog.rules[1].id", "duplicate_rule", ""},
 		{"bad risk", strings.Replace(valid, "LLM02:2026", "LLM2", 1), "catalog.rules[0].risk", "invalid_risk", "LLM2"},
+		{"unknown risk", strings.Replace(valid, "LLM02:2026", "LLM99:2026", 1), "catalog.rules[0].risk", "unknown_risk", "LLM99:2026"},
 		{"bad stage", strings.Replace(valid, "stage: before_transfer", "stage: live", 1), "catalog.rules[0].stage", "invalid_stage", "live"},
 		{"missing predicate", strings.Replace(valid, "when: pii_transfer", "when: \"\"", 1), "catalog.rules[0].when", "required", ""},
 		{"unknown predicate", strings.Replace(valid, "when: pii_transfer", "when: magic_rule", 1), "catalog.rules[0].when", "unknown_predicate", "magic_rule"},
@@ -302,5 +303,37 @@ func TestToolArgumentLimits(t *testing.T) {
 				t.Fatalf("got %s/%s, want %s/%s", ve.Path, ve.Code, tt.path, tt.code)
 			}
 		})
+	}
+}
+
+func TestRuleReferenceCurrent(t *testing.T) {
+	generated, err := RuleReference()
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join("..", "..", "..", "website", "content", "docs", "reference", "owasp-llm-2026.mdx")
+	checked, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read generated reference: %v", err)
+	}
+	if string(checked) != string(generated) {
+		t.Fatalf("generated rule reference is stale; run go generate ./internal/guard/policy")
+	}
+	text := string(generated)
+	for _, want := range []string{
+		"HW-INTENT-01", "HW-PII-02", "HW-SCHEMA-01", "HW-CONTEXT-01",
+		"HW-DEPS-01", "HW-SOURCE-01", "HW-EVIDENCE-01",
+		"Prompt Injection", "Sensitive Information Disclosure", "Excessive Agency",
+		"Supply Chain", "Data and Model Poisoning", "Unbounded Consumption",
+		"Misinformation", "Hidden Context Exposure", "Vector and Embedding Weaknesses",
+		"Improper Output Handling", "https://genai.owasp.org/top-10-for-llm-applications-2026/",
+		"not a certification or complete prevention", "Older edition mappings stay separate",
+	} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("rule reference missing %q", want)
+		}
+	}
+	if strings.Contains(text, "complete prevention.</") && !strings.Contains(text, "not a certification or complete prevention") {
+		t.Fatal("certification wording")
 	}
 }

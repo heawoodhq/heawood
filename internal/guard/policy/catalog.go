@@ -134,6 +134,9 @@ func ParseCatalog(raw []byte) (*Catalog, error) {
 		if !riskPattern.MatchString(r.Risk) {
 			return nil, &ValidationError{Path: field + ".risk", Code: "invalid_risk"}
 		}
+		if _, ok := RiskInfoFor(r.Risk); !ok {
+			return nil, &ValidationError{Path: field + ".risk", Code: "unknown_risk"}
+		}
 		if !validStage[r.Stage] {
 			return nil, &ValidationError{Path: field + ".stage", Code: "invalid_stage"}
 		}

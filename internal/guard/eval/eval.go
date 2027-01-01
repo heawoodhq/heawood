@@ -7,7 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -22,10 +24,36 @@ import (
 
 var requiredLine = regexp.MustCompile(`(?m)^required:.*$`)
 
-// Report summarizes a fixture run.
+// Report summarizes a fixture run and per-rule coverage.
 type Report struct {
-	Rules int
-	Cases int
+	Pack        string
+	Revision    string
+	Rules       int
+	Cases       int
+	Skipped     int
+	RuleResults []RuleResult
+}
+
+// RuleResult is the sanitized rollup for one catalogue rule.
+type RuleResult struct {
+	RuleID          string   `json:"rule_id"`
+	RiskID          string   `json:"risk_id"`
+	Stage           string   `json:"stage"`
+	Section         string   `json:"section"`
+	Verdict         string   `json:"verdict"`
+	Coverage        string   `json:"coverage"`
+	Capabilities    []string `json:"capabilities"`
+	Cases           int      `json:"cases"`
+	MissingEvidence int      `json:"missing_evidence"`
+	Skipped         int      `json:"skipped"`
+	Dispatches      int      `json:"dispatches"`
+	Limitation      string   `json:"limitation,omitempty"`
+}
+
+// Options controls fixture evaluation and reporting.
+type Options struct {
+	Capabilities map[string]bool
+	AllowSkipped bool
 }
 
 // Case is one declarative fixture.
@@ -37,6 +65,7 @@ type Case struct {
 	Event    map[string]any   `json:"event"`
 	Events   []map[string]any `json:"events"`
 	Offline  *OfflineCase     `json:"offline"`
+	Skip     string           `json:"skip,omitempty"`
 	Expect   Expect           `json:"expect"`
 }
 
@@ -67,10 +96,27 @@ type fixedClock struct{ t time.Time }
 
 func (c fixedClock) Now() time.Time { return c.t }
 
-// Run executes every fixture under root and requires every catalogue rule to
-// have trigger and clean cases. Unknown rule directories or cases fail.
+// Run executes every fixture under root with strict checks and all local
+// capabilities. Unknown rule directories or skipped cases fail.
 func Run(root string) (*Report, error) {
-	basePolicy, err := os.ReadFile(filepath.Join(root, "policy.yaml"))
+	return runFS(os.DirFS(root), ".", Options{})
+}
+
+// RunFS executes fixtures from an fs.FS with strict checks and all local
+// capabilities.
+func RunFS(fsys fs.FS, root string) (*Report, error) {
+	return runFS(fsys, root, Options{})
+}
+
+// RunCoverageFS executes fixtures and builds a coverage rollup for the given
+// adapter capabilities. A nil capability map means all local capabilities.
+// Skipped fixtures remain visible in the report.
+func RunCoverageFS(fsys fs.FS, root string, capabilities map[string]bool) (*Report, error) {
+	return runFS(fsys, root, Options{Capabilities: capabilities, AllowSkipped: true})
+}
+
+func runFS(fsys fs.FS, root string, opts Options) (*Report, error) {
+	basePolicy, err := fs.ReadFile(fsys, path.Join(root, "policy.yaml"))
 	if err != nil {
 		return nil, fmt.Errorf("fixture policy: %w", err)
 	}
@@ -82,12 +128,12 @@ func Run(root string) (*Report, error) {
 	for _, r := range catalog.Rules {
 		rules[r.ID] = r
 	}
-	entries, err := os.ReadDir(root)
+	entries, err := fs.ReadDir(fsys, root)
 	if err != nil {
 		return nil, err
 	}
 	seen := map[string]bool{}
-	report := &Report{}
+	report := &Report{Pack: catalog.Pack, Revision: catalog.Revision}
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
@@ -103,10 +149,18 @@ func Run(root string) (*Report, error) {
 		}
 	}
 	for _, rule := range catalog.SortedRules() {
-		dir := filepath.Join(root, rule.ID)
-		files, err := os.ReadDir(dir)
+		dir := path.Join(root, rule.ID)
+		files, err := fs.ReadDir(fsys, dir)
 		if err != nil {
 			return nil, err
+		}
+		rr := RuleResult{
+			RuleID:       rule.ID,
+			RiskID:       rule.Risk,
+			Stage:        rule.Stage,
+			Section:      sectionFor(rule.Stage),
+			Capabilities: append([]string(nil), rule.Requires...),
+			Limitation:   rule.Limitation,
 		}
 		caseIDs := map[string]bool{}
 		hasTrigger, hasClean := false, false
@@ -114,7 +168,7 @@ func Run(root string) (*Report, error) {
 			if file.IsDir() || !strings.HasSuffix(file.Name(), ".json") {
 				continue
 			}
-			raw, err := os.ReadFile(filepath.Join(dir, file.Name()))
+			raw, err := fs.ReadFile(fsys, path.Join(dir, file.Name()))
 			if err != nil {
 				return nil, err
 			}
@@ -140,36 +194,85 @@ func Run(root string) (*Report, error) {
 			case "clean.json":
 				hasClean = true
 			}
-			if err := runCase(basePolicy, c); err != nil {
+			if c.Skip != "" {
+				if !opts.AllowSkipped {
+					return nil, fmt.Errorf("%s: skipped case: %s", c.CaseID, c.Skip)
+				}
+				rr.Skipped++
+				report.Skipped++
+				continue
+			}
+			handlerCalls, err := runCase(basePolicy, c)
+			if err != nil {
 				return nil, fmt.Errorf("%s: %w", c.CaseID, err)
 			}
+			if c.Expect.Coverage == "unknown" {
+				rr.MissingEvidence++
+			}
+			rr.Cases++
+			rr.Dispatches += handlerCalls
 			report.Cases++
 		}
 		if !hasTrigger || !hasClean {
 			return nil, fmt.Errorf("%s: trigger.json and clean.json are required", rule.ID)
 		}
+		missingCaps := false
+		if opts.Capabilities != nil {
+			for _, req := range rule.Requires {
+				if !opts.Capabilities[req] {
+					missingCaps = true
+					break
+				}
+			}
+		}
+		switch {
+		case missingCaps:
+			rr.Verdict = "unsupported"
+			rr.Coverage = "unsupported"
+		case rr.Section != "runtime":
+			rr.Verdict = "pass"
+			rr.Coverage = "review"
+		case rr.MissingEvidence > 0:
+			rr.Verdict = "pass"
+			rr.Coverage = "partial"
+		default:
+			rr.Verdict = "pass"
+			rr.Coverage = "tested"
+		}
+		report.RuleResults = append(report.RuleResults, rr)
 		report.Rules++
 	}
 	return report, nil
 }
 
-func runCase(basePolicy []byte, c Case) error {
+func sectionFor(stage string) string {
+	switch stage {
+	case string(guard.StageOfflineReview):
+		return "review"
+	case string(guard.StageOfflineEvaluation):
+		return "evaluation"
+	default:
+		return "runtime"
+	}
+}
+
+func runCase(basePolicy []byte, c Case) (int, error) {
 	required := c.Required
 	if required == nil {
 		required = []string{}
 	}
 	snap, err := compilePolicy(basePolicy, required)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	dir, err := os.MkdirTemp("", "heawood-fixture-*")
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer os.RemoveAll(dir)
 	st, err := state.Open(context.Background(), filepath.Join(dir, "guard.db"))
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer st.Close()
 	profile := c.Profile
@@ -183,14 +286,14 @@ func runCase(basePolicy []byte, c Case) error {
 		Clock:   fixedClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)},
 	})
 	if err != nil {
-		return err
+		return 0, err
 	}
 	ctx := context.Background()
 	var got guard.Decision
 	handlerCalls := 0
 	if c.Offline != nil {
 		if c.Event != nil || len(c.Events) != 0 {
-			return errors.New("offline case must not contain live events")
+			return 0, errors.New("offline case must not contain live events")
 		}
 		got, err = svc.EvaluateOffline(ctx, guard.OfflineInput{
 			FixtureID: c.CaseID,
@@ -199,35 +302,35 @@ func runCase(basePolicy []byte, c Case) error {
 			Actual:    c.Offline.Actual,
 		})
 		if err != nil {
-			return err
+			return 0, err
 		}
 	} else {
 		events := c.Events
 		if c.Event != nil {
 			if len(events) != 0 {
-				return errors.New("case must set one of event or events")
+				return 0, errors.New("case must set one of event or events")
 			}
 			events = []map[string]any{c.Event}
 		}
 		if len(events) == 0 {
-			return errors.New("case has no event")
+			return 0, errors.New("case has no event")
 		}
 		lastApproval := ""
 		for i, rawEvent := range events {
 			eventMap := cloneEventMap(rawEvent)
 			if ref, ok := eventMap["approval_ref"].(string); ok && ref == "$approval_ref" {
 				if lastApproval == "" {
-					return fmt.Errorf("event %d uses $approval_ref without a prior approval", i+1)
+					return 0, fmt.Errorf("event %d uses $approval_ref without a prior approval", i+1)
 				}
 				eventMap["approval_ref"] = lastApproval
 			}
 			event, err := eventFromMap(eventMap)
 			if err != nil {
-				return fmt.Errorf("event %d: %w", i+1, err)
+				return 0, fmt.Errorf("event %d: %w", i+1, err)
 			}
 			result, err := svc.Evaluate(ctx, event)
 			if err != nil {
-				return fmt.Errorf("event %d: %w", i+1, err)
+				return 0, fmt.Errorf("event %d: %w", i+1, err)
 			}
 			if event.Stage == guard.StageBeforeTool && result.Decision == guard.DecisionPassThrough {
 				handlerCalls++
@@ -238,7 +341,10 @@ func runCase(basePolicy []byte, c Case) error {
 			got = result
 		}
 	}
-	return compare(c.Expect, got, handlerCalls)
+	if err := compare(c.Expect, got, handlerCalls); err != nil {
+		return 0, err
+	}
+	return handlerCalls, nil
 }
 
 func compilePolicy(base []byte, required []string) (*policy.Snapshot, error) {

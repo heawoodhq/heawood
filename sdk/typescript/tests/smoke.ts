@@ -427,6 +427,10 @@ async function testSlowReader(binary: string, policy: string): Promise<void> {
   const exitPromise = new Promise<number | null>((resolveExit) => {
     child.on("exit", (code) => resolveExit(code));
   });
+  // Attach the reader before any request, but hold it paused until the
+  // stalled-reader interval is over. This avoids races with child exit and
+  // stream mode changes between Node versions.
+  child.stdout.pause();
   try {
     const init = {
       jsonrpc: "2.0",
@@ -491,6 +495,7 @@ async function testSlowReader(binary: string, policy: string): Promise<void> {
         if (seen.size >= 6 && resolveReplies) resolveReplies();
       }
     });
+    child.stdout.resume();
     await withTimeout(allReplies, 10000, "slow reader timed out");
     check(seen.get("q1")?.result?.policy_revision === "fixture-v1", "slow initialize failed");
     for (let i = 0; i < 4; i++) {

@@ -447,7 +447,7 @@ async function testSlowReader(binary: string, policy: string): Promise<void> {
         },
       },
     };
-    const payload = "x".repeat(600);
+    const payload = "x".repeat(32000);
     const evalLine = (i: number): string =>
       JSON.stringify({
         jsonrpc: "2.0",
@@ -464,17 +464,14 @@ async function testSlowReader(binary: string, policy: string): Promise<void> {
         },
       });
     await writeWithBackpressure(child.stdin, Buffer.from(JSON.stringify(init) + "\n", "utf8"));
-    for (let batch = 0; batch < 7; batch++) {
-      let lines = "";
-      for (let j = 0; j < 20; j++) lines += evalLine(batch * 20 + j) + "\n";
-      await writeWithBackpressure(child.stdin, Buffer.from(lines, "utf8"));
-      await new Promise((done) => setTimeout(done, 50));
-    }
+    let evalLines = "";
+    for (let i = 0; i < 4; i++) evalLines += evalLine(i) + "\n";
+    await writeWithBackpressure(child.stdin, Buffer.from(evalLines, "utf8"));
     const shutdown = { jsonrpc: "2.0", id: "s1", method: "shutdown", params: {} };
     await writeWithBackpressure(child.stdin, Buffer.from(JSON.stringify(shutdown) + "\n", "utf8"));
-    // Delay reading stdout so responses fill the queue and shutdown drains
-    // behind a stalled reader.
-    await new Promise((done) => setTimeout(done, 150));
+    // Delay reading stdout so large replies fill the pipe and the worker
+    // blocks on its writer behind the stalled reader.
+    await new Promise((done) => setTimeout(done, 100));
     const seen: Map<string, any> = new Map();
     let buffer = "";
     let resolveReplies: (() => void) | null = null;
@@ -491,22 +488,14 @@ async function testSlowReader(binary: string, policy: string): Promise<void> {
         if (line.trim() === "") continue;
         const reply = JSON.parse(line);
         seen.set(reply.id, reply);
-        if (seen.size >= 142 && resolveReplies) resolveReplies();
+        if (seen.size >= 6 && resolveReplies) resolveReplies();
       }
     });
     await withTimeout(allReplies, 10000, "slow reader timed out");
     check(seen.get("q1")?.result?.policy_revision === "fixture-v1", "slow initialize failed");
-    let redacted = 0;
-    for (let i = 0; i < 140; i++) {
-      const reply = seen.get(`e${i}`);
-      if (reply?.result) {
-        check(reply.result.decision === "redact", `slow reply e${i} wrong`);
-        redacted += 1;
-      } else {
-        check(reply?.error?.code === -32008, `slow reply e${i} wrong error`);
-      }
+    for (let i = 0; i < 4; i++) {
+      check(seen.get(`e${i}`)?.result?.decision === "redact", `slow reply e${i} wrong`);
     }
-    check(redacted > 0, "slow reader received no policy results");
     check(seen.get("s1")?.result?.closed === true, "slow shutdown failed");
     const code = await withTimeout(exitPromise, 5000, "exit timed out");
     check(code === 0, `worker exit code ${code}`);

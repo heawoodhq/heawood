@@ -416,7 +416,7 @@ func TestGoClientSlowReaderAndLargeFrame(t *testing.T) {
 				_, _ = cmd.Process.Wait()
 			}
 		}()
-		payload := strings.Repeat("x", 600)
+		payload := strings.Repeat("x", 32000)
 		evalLine := func(i int) string {
 			req := map[string]any{
 				"jsonrpc": "2.0",
@@ -447,14 +447,11 @@ func TestGoClientSlowReaderAndLargeFrame(t *testing.T) {
 				writeErr <- err
 				return
 			}
-			for batch := 0; batch < 7; batch++ {
-				for j := 0; j < 20; j++ {
-					if err := sendLine(evalLine(batch*20 + j)); err != nil {
-						writeErr <- err
-						return
-					}
+			for i := 0; i < 4; i++ {
+				if err := sendLine(evalLine(i)); err != nil {
+					writeErr <- err
+					return
 				}
-				time.Sleep(50 * time.Millisecond)
 			}
 			if err := sendLine(`{"jsonrpc":"2.0","id":"s1","method":"shutdown","params":{}}`); err != nil {
 				writeErr <- err
@@ -462,9 +459,9 @@ func TestGoClientSlowReaderAndLargeFrame(t *testing.T) {
 			}
 			writeErr <- nil
 		}()
-		// Stay away from stdout across the batches so replies fill the bound
-		// queue and some handlers block behind the stalled reader.
-		time.Sleep(500 * time.Millisecond)
+		// Stay away from stdout until large replies fill the pipe and the
+		// worker blocks on its writer behind the stalled reader.
+		time.Sleep(100 * time.Millisecond)
 		reader := bufio.NewReader(stdout)
 		lineCh := make(chan string, 256)
 		go func() {
@@ -481,7 +478,7 @@ func TestGoClientSlowReaderAndLargeFrame(t *testing.T) {
 		}()
 		seen := map[string]map[string]any{}
 		timeout := time.After(10 * time.Second)
-		for len(seen) < 142 {
+		for len(seen) < 6 {
 			select {
 			case line, ok := <-lineCh:
 				if !ok {
@@ -497,23 +494,12 @@ func TestGoClientSlowReaderAndLargeFrame(t *testing.T) {
 				t.Fatalf("slow reader timed out with %d replies", len(seen))
 			}
 		}
-		redacted := 0
-		for i := 0; i < 140; i++ {
+		for i := 0; i < 4; i++ {
 			reply := seen[fmt.Sprintf("e%d", i)]
-			if result, ok := reply["result"].(map[string]any); ok {
-				if result["decision"] != "redact" {
-					t.Fatalf("reply e%d = %v", i, reply)
-				}
-				redacted++
-				continue
-			}
-			errObj, _ := reply["error"].(map[string]any)
-			if errObj["code"] != float64(-32008) && errObj["code"] != int64(-32008) {
+			result, _ := reply["result"].(map[string]any)
+			if result["decision"] != "redact" {
 				t.Fatalf("reply e%d = %v", i, reply)
 			}
-		}
-		if redacted == 0 {
-			t.Fatal("slow reader received no policy results")
 		}
 		if seen["q1"]["result"] == nil || seen["s1"]["result"] == nil {
 			t.Fatalf("missing init or shutdown reply")

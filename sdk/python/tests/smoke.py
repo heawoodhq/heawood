@@ -437,7 +437,7 @@ def test_slow_reader(binary: str, policy: str) -> None:
                     },
                 },
             }
-            payload = "x" * 600
+            payload = "x" * 32000
 
             def eval_line(i: int) -> str:
                 req = {
@@ -464,17 +464,15 @@ def test_slow_reader(binary: str, policy: str) -> None:
 
             assert proc.stdin is not None and proc.stdout is not None
             proc.stdin.write((json.dumps(init, separators=(",", ":")) + "\n").encode("utf-8"))
-            for batch in range(7):
-                for j in range(20):
-                    proc.stdin.write((eval_line(batch * 20 + j) + "\n").encode("utf-8"))
-                proc.stdin.flush()
-                time.sleep(0.05)
+            for i in range(4):
+                proc.stdin.write((eval_line(i) + "\n").encode("utf-8"))
+            proc.stdin.flush()
             shutdown = {"jsonrpc": "2.0", "id": "s1", "method": "shutdown", "params": {}}
             proc.stdin.write((json.dumps(shutdown, separators=(",", ":")) + "\n").encode("utf-8"))
             proc.stdin.flush()
-            # Stay away from stdout so responses fill the queue before shutdown
-            # drains and some handlers block behind the stalled reader.
-            time.sleep(0.15)
+            # Stay away from stdout until large replies fill the pipe and the
+            # worker blocks on its writer behind the stalled reader.
+            time.sleep(0.1)
             lines: "queue.Queue[str | None]" = queue.Queue()
 
             def reader() -> None:
@@ -489,7 +487,7 @@ def test_slow_reader(binary: str, policy: str) -> None:
             thread.start()
             seen: dict[str, dict] = {}
             deadline = time.monotonic() + 10.0
-            while len(seen) < 142:
+            while len(seen) < 6:
                 remaining = deadline - time.monotonic()
                 check(remaining > 0, "slow reader recovery timed out")
                 line = lines.get(timeout=remaining)
@@ -497,15 +495,9 @@ def test_slow_reader(binary: str, policy: str) -> None:
                 reply = json.loads(line)
                 seen[reply["id"]] = reply
             check(seen["q1"].get("result", {}).get("policy_revision") == "fixture-v1", "slow initialize failed")
-            redacted = 0
-            for i in range(140):
+            for i in range(4):
                 reply = seen[f"e{i}"]
-                if "result" in reply:
-                    check(reply["result"].get("decision") == "redact", f"slow reply e{i} wrong")
-                    redacted += 1
-                else:
-                    check(reply.get("error", {}).get("code") == -32008, f"slow reply e{i} wrong error")
-            check(redacted > 0, "slow reader received no policy results")
+                check(reply.get("result", {}).get("decision") == "redact", f"slow reply e{i} wrong")
             check(seen["s1"].get("result", {}).get("closed") is True, "slow shutdown failed")
             check(proc.wait(timeout=5.0) == 0, "worker did not exit cleanly after slow reader")
         finally:

@@ -58,8 +58,8 @@ The worker performs strict initialization once, negotiates capabilities against
 the policy's required rules, and keeps at most 64 calls outstanding before
 rejecting further work with `OVERLOADED`. Replies may arrive out of order. A
 timeout abandons the call, `shutdown` stops admission and drains pending work
-with a bounded deadline, and end of input cancels pending work and exits
-silently. Invalid configuration or a protocol violation exits with code 2.
+with a bounded five-second deadline, and end of input cancels pending work and
+exits silently. Invalid configuration or a protocol violation exits with code 2.
 
 | Flag | What it does | Default |
 | --- | --- | --- |

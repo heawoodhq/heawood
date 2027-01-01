@@ -25,7 +25,7 @@ import (
 
 const (
 	defaultMaxOutstanding = 64
-	defaultDrainTimeout   = time.Second
+	defaultDrainTimeout   = 5 * time.Second
 	maxResponseBuffer     = 128
 )
 

@@ -148,6 +148,7 @@ heawood guard init                         # write heawood.yaml without replacin
 heawood policy validate --policy heawood.yaml
 heawood policy list                        # embedded rules and risk mappings
 heawood guard doctor --policy heawood.yaml
+heawood guard serve --policy heawood.yaml  # JSON-RPC v1 over stdio
 ```
 
 Guard state lives in `~/.heawood/guard.db`, separate from the AWS snapshot, and

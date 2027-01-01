@@ -27,6 +27,7 @@ const (
 	defaultMaxOutstanding = 64
 	defaultDrainTimeout   = 5 * time.Second
 	maxResponseBuffer     = 128
+	maxProtocolMinor      = 1
 )
 
 var idPattern = regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`)
@@ -394,7 +395,20 @@ func (s *server) handleInitialize(id string, obj map[string]any, params map[stri
 		return false, nil
 	}
 	caps := parseCapabilities(params)
-	minor, controls, gaps, missing := negotiate(s.cfg.Policy, caps)
+	clientMinor := 0
+	if v, ok := params["protocol_minor"]; ok {
+		if n, ok := intValue(v); ok {
+			clientMinor = int(n)
+		}
+	}
+	minor := clientMinor
+	if minor > maxProtocolMinor {
+		minor = maxProtocolMinor
+	}
+	if minor < 0 {
+		minor = 0
+	}
+	controls, gaps, missing := negotiate(s.cfg.Policy, caps, minor)
 	if len(missing) > 0 && s.cfg.Policy.Mode() == "strict" {
 		s.sendError(s.ctx, id, errCapabilityMissing(missing))
 		return false, nil
@@ -468,6 +482,14 @@ func (s *server) admit(id, method string, params map[string]any, received time.T
 }
 
 func (s *server) handleEvaluate(id string, params map[string]any, received time.Time) []byte {
+	if s.negotiatedMinor < 1 {
+		if _, ok := params["provenance"]; ok {
+			return encodeError(id, errInvalidParams)
+		}
+		if _, ok := params["protected_markers"]; ok {
+			return encodeError(id, errInvalidParams)
+		}
+	}
 	event, err := eventFromParams(params, s.sessionID)
 	if err != nil {
 		return encodeError(id, errInvalidParams)
@@ -575,6 +597,16 @@ func eventFromParams(params map[string]any, sessionID string) (guard.Event, erro
 				Value: field["value"],
 			})
 		}
+		if raw, ok := params["protected_markers"]; ok {
+			arr, _ := wire.AsArray(raw)
+			markers := make([]string, 0, len(arr))
+			for _, item := range arr {
+				if marker, ok := wire.AsString(item); ok {
+					markers = append(markers, marker)
+				}
+			}
+			e.ProtectedMarkers = markers
+		}
 	case guard.StageBeforeTool:
 		e.Tool = stringField(params, "tool")
 		e.Destination = stringField(params, "destination")
@@ -585,6 +617,9 @@ func eventFromParams(params map[string]any, sessionID string) (guard.Event, erro
 		e.Arguments = args
 		if ref, ok := wire.AsString(params["approval_ref"]); ok {
 			e.ApprovalRef = ref
+		}
+		if provenance, ok := wire.AsObject(params["provenance"]); ok {
+			e.WriteOrigin = stringField(provenance, "write_origin")
 		}
 	case guard.StageBeforeRetrieval:
 		e.Principal = stringField(params, "principal")
@@ -780,7 +815,7 @@ func sortedKeys[V any](m map[string]V) []string {
 	return keys
 }
 
-func negotiate(p *policy.Snapshot, caps clientCapabilities) (int, []string, []gap, []string) {
+func negotiate(p *policy.Snapshot, caps clientCapabilities, minor int) ([]string, []gap, []string) {
 	var controls []string
 	var gaps []gap
 	var missingRules []string
@@ -804,6 +839,15 @@ func negotiate(p *policy.Snapshot, caps clientCapabilities) (int, []string, []ga
 			continue
 		}
 		req := append([]string(nil), rule.Requires...)
+		if rule.MinProtocolMinor() > minor {
+			missingRules = append(missingRules, id)
+			scope := "model_input"
+			if rule.Stage == string(guard.StageBeforeTool) {
+				scope = "before_tool"
+			}
+			addGap(gap{RuleID: id, Scope: scope, Missing: req})
+			continue
+		}
 		switch rule.Stage {
 		case string(guard.StageBeforeTransfer):
 			channels := sortedKeys(caps.beforeTransfer)
@@ -859,7 +903,7 @@ func negotiate(p *policy.Snapshot, caps clientCapabilities) (int, []string, []ga
 	if controls == nil {
 		controls = []string{}
 	}
-	return 0, sortedUnique(controls), gaps, sortedUnique(missingRules)
+	return sortedUnique(controls), gaps, sortedUnique(missingRules)
 }
 
 func enforced(flags []string, rule policy.Rule) (bool, []string, bool) {

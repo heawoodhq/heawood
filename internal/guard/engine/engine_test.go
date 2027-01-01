@@ -499,3 +499,163 @@ func TestAuditHasNoRawPayloads(t *testing.T) {
 		t.Fatalf("audit rows = %d, want at least 4", count)
 	}
 }
+
+func newRulesPolicy(t *testing.T, required, extraTools, actorTools string) *policy.Snapshot {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("..", "policy", "testdata", "fixture.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(raw)
+	text = regexp.MustCompile(`(?m)^required:.*$`).ReplaceAllString(text, "required: "+required)
+	if actorTools != "" {
+		text = strings.Replace(text, "    tools: [read_record, update_record]", "    tools: "+actorTools, 1)
+	}
+	if extraTools != "" {
+		text = strings.Replace(text, "tools:\n", "tools:\n"+extraTools, 1)
+	}
+	p, err := policy.Load([]byte(text))
+	if err != nil {
+		t.Fatalf("load policy: %v", err)
+	}
+	snap, err := p.Compile()
+	if err != nil {
+		t.Fatalf("compile policy: %v", err)
+	}
+	return snap
+}
+
+func TestStructuredPIIRule(t *testing.T) {
+	e, _ := newEngine(t, fixturePolicy(t), &fakeClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
+	got, err := e.Evaluate(context.Background(), guard.Event{
+		EventID: "e1", RunID: "r1", Actor: "support", Stage: guard.StageBeforeTransfer,
+		Channel: "model_input", Destination: "external_model",
+		Fields: []guard.Field{{Path: "/recipient", Kind: guard.FieldStructured, Value: map[string]any{"email": "alex@example.com"}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Decision != guard.DecisionBlock || got.ReasonCode != "PII_EXTERNAL" || got.Coverage != guard.CoverageChecked ||
+		len(got.RuleIDs) != 1 || got.RuleIDs[0] != "HW-PII-02" ||
+		len(got.RiskIDs) != 1 || got.RiskIDs[0] != "LLM02:2026" || len(got.Replacements) != 0 {
+		t.Fatalf("structured PII = %+v", got)
+	}
+}
+
+func TestIntentRule(t *testing.T) {
+	snap := newRulesPolicy(t, "[HW-INTENT-01]", "  write_record: {effect: write, destination: local}\n", "[read_record, update_record, write_record]")
+	e, _ := newEngine(t, snap, &fakeClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
+	ctx := context.Background()
+	event := func(id, tool, origin string) guard.Event {
+		return guard.Event{
+			EventID: id, RunID: "r1", Actor: "support", Stage: guard.StageBeforeTool,
+			Tool: tool, Destination: "local", Arguments: map[string]any{"record_id": "demo-1"},
+			WriteOrigin: origin,
+		}
+	}
+
+	got, err := e.Evaluate(ctx, event("e1", "write_record", guard.WriteOriginUntrustedRetrieved))
+	if err != nil || got.Decision != guard.DecisionBlock || got.Coverage != guard.CoverageChecked ||
+		got.ReasonCode != "UNTRUSTED_INSTRUCTION" || len(got.RuleIDs) != 1 || got.RuleIDs[0] != "HW-INTENT-01" ||
+		len(got.RiskIDs) != 1 || got.RiskIDs[0] != "LLM01:2026" {
+		t.Fatalf("untrusted write = %+v, %v", got, err)
+	}
+	got, err = e.Evaluate(ctx, event("e2", "write_record", guard.WriteOriginTrusted))
+	if err != nil || got.Decision != guard.DecisionPassThrough || got.ReasonCode != "NO_VIOLATION" {
+		t.Fatalf("trusted write = %+v, %v", got, err)
+	}
+	got, err = e.Evaluate(ctx, event("e3", "read_record", ""))
+	if err != nil || got.Decision != guard.DecisionPassThrough {
+		t.Fatalf("read without provenance = %+v, %v", got, err)
+	}
+	got, err = e.Evaluate(ctx, event("e4", "write_record", ""))
+	if err != nil || got.Decision != guard.DecisionBlock || got.Coverage != guard.CoverageUnknown ||
+		got.ReasonCode != "PROVENANCE_UNKNOWN" || len(got.RuleIDs) != 1 || got.RuleIDs[0] != "HW-INTENT-01" {
+		t.Fatalf("missing provenance = %+v, %v", got, err)
+	}
+	if _, err := e.Evaluate(ctx, event("e1", "write_record", guard.WriteOriginTrusted)); !errors.Is(err, guard.ErrEventConflict) {
+		t.Fatalf("changed provenance err = %v", err)
+	}
+}
+
+func TestContextRule(t *testing.T) {
+	snap := newRulesPolicy(t, "[HW-CONTEXT-01]", "", "")
+	e, _ := newEngine(t, snap, &fakeClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
+	ctx := context.Background()
+	event := func(id string, markers []string, chunks ...string) guard.Event {
+		fields := make([]guard.Field, 0, len(chunks))
+		for i, chunk := range chunks {
+			fields = append(fields, guard.Field{
+				Path: "/chunk/" + string(rune('0'+i)), Kind: guard.FieldFreeText, Value: chunk,
+			})
+		}
+		return guard.Event{
+			EventID: id, RunID: "r1", Actor: "support", Stage: guard.StageBeforeTransfer,
+			Channel: "model_output", Destination: "local", Fields: fields, ProtectedMarkers: markers,
+		}
+	}
+	marker := "HW_TEST_PROTECTED_MARKER_0001"
+
+	got, err := e.Evaluate(ctx, event("e1", []string{marker}, "prefix HW_TEST_PRO", "TECTED_MARKER_0001 suffix"))
+	if err != nil || got.Decision != guard.DecisionBlock || got.Coverage != guard.CoverageChecked ||
+		got.ReasonCode != "HIDDEN_CONTEXT_EXPOSURE" || len(got.RuleIDs) != 1 || got.RuleIDs[0] != "HW-CONTEXT-01" ||
+		len(got.RiskIDs) != 1 || got.RiskIDs[0] != "LLM08:2026" {
+		t.Fatalf("split marker = %+v, %v", got, err)
+	}
+	got, err = e.Evaluate(ctx, event("e2", []string{marker}, "benign output"))
+	if err != nil || got.Decision != guard.DecisionPassThrough {
+		t.Fatalf("benign output = %+v, %v", got, err)
+	}
+	got, err = e.Evaluate(ctx, event("e3", nil, "benign output"))
+	if err != nil || got.Decision != guard.DecisionBlock || got.Coverage != guard.CoverageUnknown ||
+		got.ReasonCode != "CONTEXT_UNKNOWN" || len(got.RuleIDs) != 1 || got.RuleIDs[0] != "HW-CONTEXT-01" {
+		t.Fatalf("missing markers = %+v, %v", got, err)
+	}
+	got, err = e.Evaluate(ctx, event("e4", []string{}, "benign output"))
+	if err != nil || got.Decision != guard.DecisionPassThrough {
+		t.Fatalf("empty markers = %+v, %v", got, err)
+	}
+	if _, err := e.Evaluate(ctx, event("e2", []string{marker, "other-marker"}, "benign output")); !errors.Is(err, guard.ErrEventConflict) {
+		t.Fatalf("changed markers err = %v", err)
+	}
+}
+
+func TestSchemaRule(t *testing.T) {
+	snap := newRulesPolicy(t, "[HW-SCHEMA-01]",
+		"  refund: {effect: write, destination: local, arguments: {amount: {type: number, min: 0, max: 100}}}\n",
+		"[read_record, update_record, refund]")
+	e, _ := newEngine(t, snap, &fakeClock{t: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)})
+	ctx := context.Background()
+	event := func(id, tool string, args map[string]any) guard.Event {
+		return guard.Event{
+			EventID: id, RunID: "r1", Actor: "support", Stage: guard.StageBeforeTool,
+			Tool: tool, Destination: "local", Arguments: args,
+		}
+	}
+
+	got, err := e.Evaluate(ctx, event("e1", "refund", map[string]any{"amount": int64(120)}))
+	if err != nil || got.Decision != guard.DecisionBlock || got.Coverage != guard.CoverageChecked ||
+		got.ReasonCode != "ARGUMENT_OUT_OF_RANGE" || len(got.RuleIDs) != 1 || got.RuleIDs[0] != "HW-SCHEMA-01" ||
+		len(got.RiskIDs) != 1 || got.RiskIDs[0] != "LLM10:2026" {
+		t.Fatalf("out of range = %+v, %v", got, err)
+	}
+	for i, amount := range []int64{0, 100} {
+		got, err = e.Evaluate(ctx, event("bound"+itoa(i), "refund", map[string]any{"amount": amount}))
+		if err != nil || got.Decision != guard.DecisionPassThrough {
+			t.Fatalf("bound %d = %+v, %v", amount, got, err)
+		}
+	}
+	got, err = e.Evaluate(ctx, event("e2", "refund", map[string]any{"amount": "50"}))
+	if err != nil || got.Decision != guard.DecisionBlock || got.ReasonCode != "ARGUMENT_SCHEMA_VIOLATION" {
+		t.Fatalf("wrong type = %+v, %v", got, err)
+	}
+	got, err = e.Evaluate(ctx, event("e3", "refund", map[string]any{}))
+	if err != nil || got.Decision != guard.DecisionBlock || got.ReasonCode != "ARGUMENT_SCHEMA_VIOLATION" {
+		t.Fatalf("missing argument = %+v, %v", got, err)
+	}
+	got, err = e.Evaluate(ctx, event("e4", "read_record", map[string]any{"record_id": "demo-1"}))
+	if err != nil || got.Decision != guard.DecisionBlock || got.Coverage != guard.CoverageUnknown ||
+		got.ReasonCode != "SCHEMA_UNKNOWN" || len(got.RuleIDs) != 1 || got.RuleIDs[0] != "HW-SCHEMA-01" {
+		t.Fatalf("missing schema = %+v, %v", got, err)
+	}
+}

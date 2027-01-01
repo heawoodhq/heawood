@@ -237,3 +237,70 @@ func TestCatalogValidation(t *testing.T) {
 		})
 	}
 }
+
+func TestToolArgumentLimits(t *testing.T) {
+	base := fixtureText(t)
+	withLimits := strings.Replace(base,
+		"update_record: {effect: destructive, destination: local}",
+		"update_record: {effect: destructive, destination: local, arguments: {amount: {type: number, min: 0, max: 100}, count: {type: integer, min: 1}}}",
+		1)
+	p, err := Load([]byte(withLimits))
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap, err := p.Compile()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tool, ok := snap.Tool("update_record")
+	if !ok {
+		t.Fatal("update_record missing")
+	}
+	amount, ok := tool.Arguments["amount"]
+	if !ok || amount.Type != "number" || !amount.HasMin || !amount.HasMax || amount.Min != 0 || amount.Max != 100 {
+		t.Fatalf("amount = %+v, %v", amount, ok)
+	}
+	count, ok := tool.Arguments["count"]
+	if !ok || count.Type != "integer" || !count.HasMin || count.HasMax || count.Min != 1 {
+		t.Fatalf("count = %+v, %v", count, ok)
+	}
+	// Returned maps are copies.
+	tool.Arguments["amount"] = ArgumentLimit{Type: "integer"}
+	again, _ := snap.Tool("update_record")
+	if again.Arguments["amount"].Type != "number" {
+		t.Fatal("tool argument map is mutable")
+	}
+
+	tests := []struct {
+		name string
+		raw  string
+		path string
+		code string
+	}{
+		{"invalid type", strings.Replace(withLimits, "amount: {type: number", "amount: {type: decimal", 1), "tools[2].arguments[0].type", "invalid_type"},
+		{"missing bound", strings.Replace(withLimits, "amount: {type: number, min: 0, max: 100}", "amount: {type: number}", 1), "tools[2].arguments[0]", "missing_limit"},
+		{"min above max", strings.Replace(withLimits, "amount: {type: number, min: 0, max: 100}", "amount: {type: number, min: 100, max: 0}", 1), "tools[2].arguments[0].min", "invalid_limit"},
+		{"fractional integer", strings.Replace(withLimits, "count: {type: integer, min: 1}", "count: {type: integer, min: 1.5}", 1), "tools[2].arguments[1].min", "invalid_limit"},
+		{"non-finite bound", strings.Replace(withLimits, "amount: {type: number, min: 0, max: 100}", "amount: {type: number, min: .nan, max: 100}", 1), "tools[2].arguments[0].min", "invalid_limit"},
+		{"invalid argument key", strings.Replace(withLimits, "amount: {type: number", "\"\": {type: number", 1), "tools[2].arguments[0]", "invalid_key"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			p, err := Load([]byte(tt.raw))
+			if err != nil {
+				t.Fatalf("load: %v", err)
+			}
+			err = p.Validate()
+			if err == nil {
+				t.Fatal("expected error")
+			}
+			var ve *ValidationError
+			if !errors.As(err, &ve) {
+				t.Fatalf("error type %T: %v", err, err)
+			}
+			if ve.Path != tt.path || ve.Code != tt.code {
+				t.Fatalf("got %s/%s, want %s/%s", ve.Path, ve.Code, tt.path, tt.code)
+			}
+		})
+	}
+}

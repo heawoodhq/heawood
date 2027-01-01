@@ -77,6 +77,18 @@
         { "$ref": "#/$defs/before_retrieval_event" }
       ]
     },
+    "provenance": {
+      "type": "object",
+      "description": "Optional v1.1 trusted host provenance for the final action.",
+      "required": ["write_origin"],
+      "additionalProperties": false,
+      "properties": {
+        "write_origin": {
+          "type": "string",
+          "enum": ["untrusted_retrieved", "mixed", "trusted", "unknown"]
+        }
+      }
+    },
     "before_transfer_event": {
       "type": "object",
       "required": ["event_id", "run_id", "actor", "stage", "channel", "destination", "fields"],
@@ -92,6 +104,13 @@
         },
         "destination": { "$ref": "#/$defs/registry_key" },
         "fields": { "$ref": "#/$defs/fields" },
+        "protected_markers": {
+          "type": "array",
+          "description": "Optional v1.1 trusted host markers hidden from this recipient.",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+        },
         "timeout_ms": { "type": "integer", "minimum": 1, "maximum": 30000 },
         "extensions": { "$ref": "#/$defs/extensions" }
       }
@@ -113,6 +132,7 @@
         "destination": { "$ref": "#/$defs/registry_key" },
         "arguments": { "type": "object" },
         "approval_ref": { "$ref": "#/$defs/approval_ref" },
+        "provenance": { "$ref": "#/$defs/provenance" },
         "timeout_ms": { "type": "integer", "minimum": 1, "maximum": 30000 },
         "extensions": { "$ref": "#/$defs/extensions" }
       }

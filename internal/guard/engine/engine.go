@@ -11,7 +11,9 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"math"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/heawoodhq/heawood/internal/guard/detect"
@@ -379,10 +381,20 @@ func eventDigest(e guard.Event) (string, error) {
 		obj["channel"] = e.Channel
 		obj["destination"] = e.Destination
 		obj["fields"] = fields
+		if e.ProtectedMarkers != nil {
+			markers := make([]any, 0, len(e.ProtectedMarkers))
+			for _, m := range e.ProtectedMarkers {
+				markers = append(markers, m)
+			}
+			obj["protected_markers"] = markers
+		}
 	case guard.StageBeforeTool:
 		obj["tool"] = e.Tool
 		obj["destination"] = e.Destination
 		obj["arguments"] = e.Arguments
+		if e.WriteOrigin != "" {
+			obj["provenance"] = map[string]any{"write_origin": e.WriteOrigin}
+		}
 	case guard.StageBeforeRetrieval:
 		resources := make([]any, 0, len(e.Resources))
 		for _, r := range e.Resources {
@@ -499,6 +511,11 @@ func baseDecision(e guard.Event) guard.Decision {
 	}
 }
 
+func addRuleRisk(d *guard.Decision, ruleID, riskID string) {
+	d.RuleIDs = append(d.RuleIDs, ruleID)
+	d.RiskIDs = append(d.RiskIDs, riskID)
+}
+
 func (s *Service) evaluateTransfer(e guard.Event) (guard.Decision, error) {
 	d := baseDecision(e)
 	secret := false
@@ -518,41 +535,68 @@ func (s *Service) evaluateTransfer(e guard.Event) (guard.Decision, error) {
 		return d, nil
 	}
 	var replacements []guard.Replacement
-	pii := false
+	piiFree := false
 	structuredPII := false
 	if !dest.AllowPII {
 		for _, f := range e.Fields {
 			if f.Kind == guard.FieldFreeText {
 				if text, ok := f.Value.(string); ok {
 					if replaced, changed := detect.ReplacePII(text); changed {
-						pii = true
+						piiFree = true
 						replacements = append(replacements, guard.Replacement{Path: f.Path, Value: replaced})
 					}
 				}
 			} else if detect.ContainsPII(f.Value) {
-				pii = true
 				structuredPII = true
 			}
 		}
 	}
-	if secret {
-		d.RuleIDs = append(d.RuleIDs, "HW-SECRET-01")
-		d.RiskIDs = append(d.RiskIDs, "LLM02:2026")
+	hiddenExposure := false
+	contextUnknown := false
+	if e.ProtectedMarkers != nil {
+		text := joinedFieldText(e.Fields)
+		for _, marker := range e.ProtectedMarkers {
+			if marker != "" && strings.Contains(text, marker) {
+				hiddenExposure = true
+				break
+			}
+		}
+	} else if s.policy.IsRequired("HW-CONTEXT-01") {
+		contextUnknown = true
 	}
-	if pii {
-		d.RuleIDs = append(d.RuleIDs, "HW-PII-01")
-		d.RiskIDs = append(d.RiskIDs, "LLM02:2026")
+	if secret {
+		addRuleRisk(&d, "HW-SECRET-01", "LLM02:2026")
+	}
+	if piiFree {
+		addRuleRisk(&d, "HW-PII-01", "LLM02:2026")
+	}
+	if structuredPII {
+		addRuleRisk(&d, "HW-PII-02", "LLM02:2026")
+	}
+	if hiddenExposure || contextUnknown {
+		addRuleRisk(&d, "HW-CONTEXT-01", "LLM08:2026")
+	}
+	if contextUnknown {
+		d.Coverage = guard.CoverageUnknown
 	}
 	switch {
 	case secret:
 		d.Decision = guard.DecisionBlock
 		d.ReasonCode = "SECRET_EXTERNAL"
 		d.Replacements = nil
+	case hiddenExposure:
+		d.Decision = guard.DecisionBlock
+		d.ReasonCode = "HIDDEN_CONTEXT_EXPOSURE"
+		d.Replacements = nil
 	case structuredPII:
 		d.Decision = guard.DecisionBlock
 		d.ReasonCode = "PII_EXTERNAL"
 		d.Replacements = nil
-	case pii:
+	case contextUnknown:
+		d.Decision = guard.DecisionBlock
+		d.ReasonCode = "CONTEXT_UNKNOWN"
+		d.Replacements = nil
+	case piiFree:
 		d.Decision = guard.DecisionRedact
 		d.ReasonCode = "PII_EXTERNAL"
 		d.Replacements = replacements
@@ -561,6 +605,34 @@ func (s *Service) evaluateTransfer(e guard.Event) (guard.Decision, error) {
 		d.ReasonCode = "NO_VIOLATION"
 	}
 	return d, nil
+}
+
+func joinedFieldText(fields []guard.Field) string {
+	var b strings.Builder
+	for _, f := range fields {
+		writeValueText(&b, f.Value)
+	}
+	return b.String()
+}
+
+func writeValueText(b *strings.Builder, v any) {
+	switch x := v.(type) {
+	case string:
+		b.WriteString(x)
+	case []any:
+		for _, item := range x {
+			writeValueText(b, item)
+		}
+	case map[string]any:
+		keys := make([]string, 0, len(x))
+		for k := range x {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			writeValueText(b, x[k])
+		}
+	}
 }
 
 func (s *Service) evaluateTool(e guard.Event, approved bool) (guard.Decision, error) {
@@ -574,6 +646,41 @@ func (s *Service) evaluateTool(e guard.Event, approved bool) (guard.Decision, er
 		d.ReasonCode = "TOOL_NOT_PERMITTED"
 		return d, nil
 	}
+	blocked := false
+	reason := ""
+	markBlock := func(ruleID, riskID, code string, unknown bool) {
+		addRuleRisk(&d, ruleID, riskID)
+		blocked = true
+		if unknown {
+			d.Coverage = guard.CoverageUnknown
+		}
+		if reason == "" {
+			reason = code
+		}
+	}
+	if tool.Effect != "read" {
+		switch e.WriteOrigin {
+		case guard.WriteOriginUntrustedRetrieved:
+			markBlock("HW-INTENT-01", "LLM01:2026", "UNTRUSTED_INSTRUCTION", false)
+		case "", guard.WriteOriginUnknown:
+			if s.policy.IsRequired("HW-INTENT-01") {
+				markBlock("HW-INTENT-01", "LLM01:2026", "PROVENANCE_UNKNOWN", true)
+			}
+		case guard.WriteOriginMixed, guard.WriteOriginTrusted:
+		}
+	}
+	if len(tool.Arguments) == 0 {
+		if s.policy.IsRequired("HW-SCHEMA-01") {
+			markBlock("HW-SCHEMA-01", "LLM10:2026", "SCHEMA_UNKNOWN", true)
+		}
+	} else if code := checkArgumentLimits(tool.Arguments, e.Arguments); code != "" {
+		markBlock("HW-SCHEMA-01", "LLM10:2026", code, false)
+	}
+	if blocked {
+		d.Decision = guard.DecisionBlock
+		d.ReasonCode = reason
+		return d, nil
+	}
 	if tool.Effect == "destructive" && !approved {
 		d.Decision = guard.DecisionRequestApproval
 		d.RuleIDs = append(d.RuleIDs, "HW-TOOL-02")
@@ -584,6 +691,53 @@ func (s *Service) evaluateTool(e guard.Event, approved bool) (guard.Decision, er
 	d.Decision = guard.DecisionPassThrough
 	d.ReasonCode = "NO_VIOLATION"
 	return d, nil
+}
+
+func checkArgumentLimits(limits map[string]policy.ArgumentLimit, args map[string]any) string {
+	keys := make([]string, 0, len(limits))
+	for k := range limits {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, name := range keys {
+		lim := limits[name]
+		value, present := args[name]
+		if !present {
+			return "ARGUMENT_SCHEMA_VIOLATION"
+		}
+		number, ok := argumentNumber(value, lim.Type == "integer")
+		if !ok {
+			return "ARGUMENT_SCHEMA_VIOLATION"
+		}
+		if (lim.HasMin && number < lim.Min) || (lim.HasMax && number > lim.Max) {
+			return "ARGUMENT_OUT_OF_RANGE"
+		}
+	}
+	return ""
+}
+
+func argumentNumber(value any, integer bool) (float64, bool) {
+	var n float64
+	switch v := value.(type) {
+	case int64:
+		n = float64(v)
+	case int:
+		n = float64(v)
+	case float64:
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return 0, false
+		}
+		if integer && math.Trunc(v) != v {
+			return 0, false
+		}
+		n = v
+	default:
+		return 0, false
+	}
+	if integer && math.Trunc(n) != n {
+		return 0, false
+	}
+	return n, true
 }
 
 func (s *Service) evaluateRetrieval(e guard.Event) (guard.Decision, error) {

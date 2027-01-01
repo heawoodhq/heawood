@@ -169,7 +169,11 @@ func errorOf(t *testing.T, reply map[string]any) (int, string, []string) {
 }
 
 func initRequest(id string) string {
-	return `{"jsonrpc":"2.0","id":"` + id + `","method":"initialize","params":{"protocol_major":1,"protocol_minor":0,"adapter":"strands-python","adapter_version":"0.1.0","capabilities":{"before_transfer":{"model_input":["inspect","rewrite","block"],"model_output":["inspect","rewrite","block"]},"before_tool":["inspect","block","approve","observe_outcome"],"before_retrieval":["inspect","block"]}}}`
+	return initRequestMinor(id, 0)
+}
+
+func initRequestMinor(id string, minor int) string {
+	return fmt.Sprintf(`{"jsonrpc":"2.0","id":"%s","method":"initialize","params":{"protocol_major":1,"protocol_minor":%d,"adapter":"strands-python","adapter_version":"0.1.0","capabilities":{"before_transfer":{"model_input":["inspect","rewrite","block"],"model_output":["inspect","rewrite","block"]},"before_tool":["inspect","block","approve","observe_outcome"],"before_retrieval":["inspect","block"]}}}`, id, minor)
 }
 
 func initialize(t *testing.T, h *harness) map[string]any {
@@ -786,5 +790,69 @@ func TestRepliesValidateAgainstContract(t *testing.T) {
 	}
 	if bytes.Contains(raw, []byte("\n")) {
 		t.Fatal("reply contains newline")
+	}
+}
+
+func TestProtocolMinorOneFacts(t *testing.T) {
+	snap := loadFixturePolicy(t)
+	h := startServer(t, server.Config{Service: newService(t, snap), Policy: snap, Version: "0.1.0"})
+	h.send(initRequestMinor("q1", 4))
+	initResult := resultOf(t, h.read())
+	if initResult["protocol_minor"] != int64(1) {
+		t.Fatalf("negotiated minor = %v, want 1", initResult["protocol_minor"])
+	}
+
+	// Protected markers split across chunks are blocked before release.
+	h.send(`{"jsonrpc":"2.0","id":"q2","method":"evaluate","params":{"event_id":"e1","run_id":"r1","actor":"support","stage":"before_transfer","channel":"model_output","destination":"local","protected_markers":["HW_TEST_PROTECTED_MARKER_0001"],"fields":[{"path":"/chunk/0","kind":"free_text","value":"prefix HW_TEST_PRO"},{"path":"/chunk/1","kind":"free_text","value":"TECTED_MARKER_0001 suffix"}]}}`)
+	ctxResult := resultOf(t, h.read())
+	if ctxResult["decision"] != "block" || ctxResult["reason_code"] != "HIDDEN_CONTEXT_EXPOSURE" ||
+		len(ctxResult["rule_ids"].([]any)) != 1 || ctxResult["rule_ids"].([]any)[0] != "HW-CONTEXT-01" {
+		t.Fatalf("protected markers result = %v", ctxResult)
+	}
+
+	// Trusted provenance marking a write as untrusted instructions blocks it.
+	h.send(`{"jsonrpc":"2.0","id":"q3","method":"evaluate","params":{"event_id":"e2","run_id":"r1","actor":"support","stage":"before_tool","tool":"update_record","destination":"local","arguments":{"record_id":"demo-1"},"provenance":{"write_origin":"untrusted_retrieved"}}}`)
+	intentResult := resultOf(t, h.read())
+	if intentResult["decision"] != "block" || intentResult["reason_code"] != "UNTRUSTED_INSTRUCTION" ||
+		len(intentResult["rule_ids"].([]any)) != 1 || intentResult["rule_ids"].([]any)[0] != "HW-INTENT-01" {
+		t.Fatalf("provenance result = %v", intentResult)
+	}
+}
+
+func TestProtocolMinorZeroRejectsFacts(t *testing.T) {
+	snap := loadFixturePolicy(t)
+	h := startServer(t, server.Config{Service: newService(t, snap), Policy: snap})
+	initialize(t, h)
+	h.send(`{"jsonrpc":"2.0","id":"q2","method":"evaluate","params":{"event_id":"e1","run_id":"r1","actor":"support","stage":"before_transfer","channel":"model_output","destination":"local","protected_markers":["HW_TEST_PROTECTED_MARKER_0001"],"fields":[{"path":"/text","kind":"free_text","value":"hello"}]}}`)
+	code, msg, _ := errorOf(t, h.read())
+	if code != -32602 || msg != "INVALID_PARAMS" {
+		t.Fatalf("minor 0 protected_markers = %d %s", code, msg)
+	}
+	h.send(`{"jsonrpc":"2.0","id":"q3","method":"evaluate","params":{"event_id":"e2","run_id":"r1","actor":"support","stage":"before_tool","tool":"update_record","destination":"local","arguments":{"record_id":"demo-1"},"provenance":{"write_origin":"untrusted_retrieved"}}}`)
+	code, msg, _ = errorOf(t, h.read())
+	if code != -32602 || msg != "INVALID_PARAMS" {
+		t.Fatalf("minor 0 provenance = %d %s", code, msg)
+	}
+}
+
+func TestFactRuleRequiresMinorOneAtInitialization(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "contracts", "v1", "fixture-v1.policy.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Replace(string(raw), "required: [HW-PII-01, HW-TOOL-01]", "required: [HW-PII-01, HW-TOOL-01, HW-INTENT-01]", 1)
+	p, err := policy.Load([]byte(text))
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap, err := p.Compile()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := startServer(t, server.Config{Service: newService(t, snap), Policy: snap})
+	h.send(initRequestMinor("q1", 0))
+	code, msg, rules := errorOf(t, h.read())
+	if code != -32002 || msg != "CAPABILITY_MISSING" || len(rules) != 1 || rules[0] != "HW-INTENT-01" {
+		t.Fatalf("minor 0 capability = %d %s %v", code, msg, rules)
 	}
 }

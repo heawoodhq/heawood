@@ -55,7 +55,10 @@ and state paths are trusted startup configuration and are never read from model
 content.
 
 The worker performs strict initialization once, negotiates capabilities against
-the policy's required rules, and keeps at most 64 calls outstanding before
+the policy's required rules, and negotiates protocol minor 0 or 1. Minor 1 adds
+optional trusted facts: `protected_markers` on `before_transfer` events and
+`provenance` on `before_tool` events. Requests carrying those fields are rejected
+unless minor 1 was negotiated. The worker keeps at most 64 calls outstanding before
 rejecting further work with `OVERLOADED`. Replies may arrive out of order. A
 timeout abandons the call, `shutdown` stops admission and drains pending work
 with a bounded five-second deadline, and end of input cancels pending work and

@@ -1,0 +1,11 @@
+{
+  "case_id": "invalid-provenance",
+  "description": "Write provenance must use the closed origin values.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  },
+  "response": "response.jsonl"
+}

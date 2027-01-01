@@ -416,7 +416,7 @@ func TestGoClientSlowReaderAndLargeFrame(t *testing.T) {
 				_, _ = cmd.Process.Wait()
 			}
 		}()
-		payload := strings.Repeat("x", 32000)
+		payload := strings.Repeat("x", 320000)
 		evalLine := func(i int) string {
 			req := map[string]any{
 				"jsonrpc": "2.0",

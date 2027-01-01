@@ -451,7 +451,7 @@ async function testSlowReader(binary: string, policy: string): Promise<void> {
         },
       },
     };
-    const payload = "x".repeat(32000);
+    const payload = "x".repeat(320000);
     const evalLine = (i: number): string =>
       JSON.stringify({
         jsonrpc: "2.0",
@@ -496,7 +496,17 @@ async function testSlowReader(binary: string, policy: string): Promise<void> {
       }
     });
     child.stdout.resume();
-    await withTimeout(allReplies, 10000, "slow reader timed out");
+    try {
+      await withTimeout(allReplies, 10000, "slow reader timed out");
+    } catch (error) {
+      console.error("slow reader debug:", {
+        ids: Array.from(seen.keys()),
+        buffered: buffer.length,
+        exitCode: child.exitCode,
+        signalCode: child.signalCode,
+      });
+      throw error;
+    }
     check(seen.get("q1")?.result?.policy_revision === "fixture-v1", "slow initialize failed");
     for (let i = 0; i < 4; i++) {
       check(seen.get(`e${i}`)?.result?.decision === "redact", `slow reply e${i} wrong`);

@@ -437,7 +437,7 @@ def test_slow_reader(binary: str, policy: str) -> None:
                     },
                 },
             }
-            payload = "x" * 32000
+            payload = "x" * 320000
 
             def eval_line(i: int) -> str:
                 req = {

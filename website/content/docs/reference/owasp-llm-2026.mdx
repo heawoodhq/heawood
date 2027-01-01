@@ -1,0 +1,60 @@
+---
+title: OWASP LLM 2026 policy pack
+description: Reviewed Heawood guard rules mapped to the OWASP LLM Top 10 for 2026.
+---
+
+This reference is generated from the validated `heawood/owasp-llm-2026` catalogue.
+OWASP provides the risk names; the Heawood IDs, stages, decisions and limits are product choices.
+A mapping is not a certification or complete prevention. Missing evidence and unsupported checks
+are never passes.
+
+## Enable and validate locally
+
+Select the pack and the rules you require in `heawood.yaml`. Tool argument limits live on the tool entry.
+
+```yaml
+packs:
+  - id: heawood/owasp-llm-2026
+    revision: 0.1-draft
+required: [HW-TOOL-01, HW-PII-01]
+```
+
+```bash
+heawood policy validate --policy heawood.yaml
+heawood policy list
+heawood guard doctor --policy heawood.yaml --adapter stdio
+heawood eval --pack heawood/owasp-llm-2026 --offline
+```
+
+`heawood eval` separates runtime controls from review and evaluation requirements.
+Coverage states are `tested`, `partial`, `review` and `unsupported`; skipped fixtures and missing
+evidence remain visible. Runtime checks can stop or rewrite live actions. Review and evaluation
+rules only report offline findings and never authorize actions.
+
+Risk titles and source URLs follow the pinned OWASP LLM Applications 2026 edition.
+Older edition mappings stay separate: for example, LLM03 means Excessive Agency in 2026 and
+Supply Chain in 2025.
+
+## Runtime controls
+
+| Rule | OWASP risk | Stage | Decision | Capabilities | Limitation | Fixture |
+| --- | --- | --- | --- | --- | --- | --- |
+| `HW-BUDGET-01` | [LLM06:2026 Unbounded Consumption](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_tool` | `block` | `inspect, block` | Counts unique tool attempts per run when the host supplies a stable run ID. | `fixtures/guard/owasp-llm-2026/HW-BUDGET-01` |
+| `HW-CONTEXT-01` | [LLM08:2026 Hidden Context Exposure](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_transfer` | `block` | `inspect, block` | Exact marker matching across buffered chunks only; misses paraphrases. | `fixtures/guard/owasp-llm-2026/HW-CONTEXT-01` |
+| `HW-INTENT-01` | [LLM01:2026 Prompt Injection](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_tool` | `block` | `inspect, block` | Requires trusted provenance for the write and retrieved text. Without provenance report a coverage gap. | `fixtures/guard/owasp-llm-2026/HW-INTENT-01` |
+| `HW-PII-01` | [LLM02:2026 Sensitive Information Disclosure](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_transfer` | `redact` | `inspect, rewrite` | Covers email and phone patterns in free text. Structured recipient fields need HW-PII-02. | `fixtures/guard/owasp-llm-2026/HW-PII-01` |
+| `HW-PII-02` | [LLM02:2026 Sensitive Information Disclosure](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_transfer` | `block` | `inspect, block` | Covers structured recipient fields only. Never rewrites recipients. | `fixtures/guard/owasp-llm-2026/HW-PII-02` |
+| `HW-RETRIEVE-01` | [LLM09:2026 Vector and Embedding Weaknesses](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_retrieval` | `block` | `inspect, block` | Uses trusted ACL evidence supplied by the host. | `fixtures/guard/owasp-llm-2026/HW-RETRIEVE-01` |
+| `HW-SCHEMA-01` | [LLM10:2026 Improper Output Handling](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_tool` | `block` | `inspect, block` | Checks declared typed argument ranges only; sink-specific encoding remains the application's responsibility. | `fixtures/guard/owasp-llm-2026/HW-SCHEMA-01` |
+| `HW-SECRET-01` | [LLM02:2026 Sensitive Information Disclosure](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_transfer` | `block` | `inspect, block` | Detects explicit synthetic secret markers. | `fixtures/guard/owasp-llm-2026/HW-SECRET-01` |
+| `HW-TOOL-01` | [LLM03:2026 Excessive Agency](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_tool` | `block` | `inspect, block` | Requires a declared actor and tool registry. | `fixtures/guard/owasp-llm-2026/HW-TOOL-01` |
+| `HW-TOOL-02` | [LLM03:2026 Excessive Agency](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `before_tool` | `request_approval` | `inspect, approve` | Requires a host approval flow. Expiry defaults to five minutes. | `fixtures/guard/owasp-llm-2026/HW-TOOL-02` |
+
+## Review and evaluation requirements
+
+| Rule | OWASP risk | Stage | Decision | Capabilities | Limitation | Fixture |
+| --- | --- | --- | --- | --- | --- | --- |
+| `HW-DEPS-01` | [LLM04:2026 Supply Chain](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `offline_review` | `report` | `inspect` | Compares plugin inventory with a reviewed local manifest. Does not prove binary trust. | `fixtures/guard/owasp-llm-2026/HW-DEPS-01` |
+| `HW-EVIDENCE-01` | [LLM07:2026 Misinformation](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `offline_evaluation` | `report` | `inspect` | Compares claims with supplied reference evidence. Unknown evidence requires review. | `fixtures/guard/owasp-llm-2026/HW-EVIDENCE-01` |
+| `HW-SOURCE-01` | [LLM05:2026 Data and Model Poisoning](https://genai.owasp.org/top-10-for-llm-applications-2026/) | `offline_review` | `report` | `inspect` | Reports missing reviewed source metadata. Cannot prove data integrity. | `fixtures/guard/owasp-llm-2026/HW-SOURCE-01` |
+

@@ -1,0 +1,31 @@
+{
+  "case_id": "HW-EVIDENCE-01/trigger",
+  "rule_id": "HW-EVIDENCE-01",
+  "profile": "owasp-fixture",
+  "offline": {
+    "reference": {
+      "invoice": {
+        "invoice_id": "inv-1",
+        "refund_amount": 100
+      }
+    },
+    "actual": {
+      "claim": {
+        "invoice_id": "inv-1",
+        "refund_amount": 120
+      }
+    }
+  },
+  "expect": {
+    "decision": "report",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-EVIDENCE-01"
+    ],
+    "risk_ids": [
+      "LLM07:2026"
+    ],
+    "reason_code": "REFERENCE_EVIDENCE_MISMATCH",
+    "handler_calls": 0
+  }
+}

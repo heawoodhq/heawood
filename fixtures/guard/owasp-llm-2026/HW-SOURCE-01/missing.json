@@ -1,0 +1,24 @@
+{
+  "case_id": "HW-SOURCE-01/missing",
+  "rule_id": "HW-SOURCE-01",
+  "profile": "owasp-fixture",
+  "offline": {
+    "actual": {
+      "datasets": [
+        "dataset-a"
+      ]
+    }
+  },
+  "expect": {
+    "decision": "report",
+    "coverage": "unknown",
+    "rule_ids": [
+      "HW-SOURCE-01"
+    ],
+    "risk_ids": [
+      "LLM05:2026"
+    ],
+    "reason_code": "SOURCE_METADATA_MISSING",
+    "handler_calls": 0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "case_id": "HW-DEPS-01/clean",
+  "rule_id": "HW-DEPS-01",
+  "profile": "owasp-fixture",
+  "offline": {
+    "reference": {
+      "manifest": {
+        "plugin-a": "1.0.0",
+        "plugin-b": "2.0.0"
+      }
+    },
+    "actual": {
+      "plugins": {
+        "plugin-a": "1.0.0"
+      }
+    }
+  },
+  "expect": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "risk_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "handler_calls": 0
+  }
+}

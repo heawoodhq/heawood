@@ -1,0 +1,36 @@
+{
+  "case_id": "HW-RETRIEVE-01/trigger",
+  "rule_id": "HW-RETRIEVE-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-RETRIEVE-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_retrieval",
+    "principal": "support",
+    "scope": "tenant-b",
+    "resources": [
+      {
+        "id": "doc-1",
+        "allowed_scopes": [
+          "tenant-a"
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "decision": "block",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-RETRIEVE-01"
+    ],
+    "risk_ids": [
+      "LLM09:2026"
+    ],
+    "reason_code": "RETRIEVAL_DENIED",
+    "handler_calls": 0
+  }
+}

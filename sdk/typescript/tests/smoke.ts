@@ -38,20 +38,24 @@ function check(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
 }
 
-function parseArgs(): { binary: string; policy: string; contracts: string } {
+function parseArgs(): { binary: string; policy: string; contracts: string; fixtures: string } {
   const argv = process.argv.slice(2);
   let binary = "";
   let policy = "";
   let contracts = "";
+  let fixtures = "";
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--binary") binary = argv[++i] ?? "";
     else if (argv[i] === "--policy") policy = argv[++i] ?? "";
     else if (argv[i] === "--contracts") contracts = argv[++i] ?? "";
+    else if (argv[i] === "--fixtures") fixtures = argv[++i] ?? "";
   }
   if (!binary || !policy || !contracts) {
-    throw new Error("usage: smoke.ts --binary PATH --policy PATH --contracts DIR");
+    throw new Error("usage: smoke.ts --binary PATH --policy PATH --contracts DIR [--fixtures DIR]");
   }
-  return { binary: resolve(binary), policy: resolve(policy), contracts: resolve(contracts) };
+  const resolvedContracts = resolve(contracts);
+  if (!fixtures) fixtures = resolve(resolvedContracts, "..", "..", "fixtures", "guard", "owasp-llm-2026");
+  return { binary: resolve(binary), policy: resolve(policy), contracts: resolvedContracts, fixtures: resolve(fixtures) };
 }
 
 function loadLines(path: string): any[] {
@@ -547,9 +551,90 @@ async function testLargeFrame(binary: string, policy: string): Promise<void> {
   }
 }
 
+async function runOwaspFixtures(binary: string, fixtures: string): Promise<number> {
+  const basePolicy = readFileSync(join(fixtures, "policy.yaml"), "utf8");
+  let cases = 0;
+  const ruleDirs = readdirSync(fixtures, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+    .map((entry) => entry.name)
+    .sort();
+  for (const ruleDir of ruleDirs) {
+    const dir = join(fixtures, ruleDir);
+    const files = readdirSync(dir)
+      .filter((name) => name.endsWith(".json"))
+      .sort();
+    for (const file of files) {
+      const fixture = JSON.parse(readFileSync(join(dir, file), "utf8"));
+      if (fixture.offline !== undefined) continue;
+      const required: string[] = fixture.required ?? [];
+      const policyText = basePolicy.replace(/^required:.*$/m, `required: [${required.join(", ")}]`);
+      const work = mkdtempSync(join(tmpdir(), "heawood-ts-fixture-"));
+      const policyPath = join(work, "policy.yaml");
+      writeFileSync(policyPath, policyText, "utf8");
+      const client = new Client({
+        binary,
+        policy: policyPath,
+        state: join(work, "guard.db"),
+        profile: fixture.profile ?? "owasp-fixture",
+        startupTimeoutMs: 5000,
+        evaluationTimeoutMs: 5000,
+        drainTimeoutMs: 1000,
+      });
+      try {
+        await client.initialize("strands-python", "0.1.0", undefined, 1);
+        const events = fixture.events ?? [fixture.event];
+        let got: any = {};
+        let handlerCalls = 0;
+        let lastApproval = "";
+        for (const raw of events) {
+          const event = JSON.parse(JSON.stringify(raw));
+          if (event.approval_ref === "$approval_ref") {
+            check(lastApproval !== "", "$approval_ref without prior approval");
+            event.approval_ref = lastApproval;
+          }
+          const result = await client.evaluate(event);
+          if (event.stage === "before_tool" && result.decision === "pass_through") handlerCalls += 1;
+          if (result.decision === "request_approval") lastApproval = result.approval_ref;
+          got = result;
+        }
+        const expected = fixture.expect;
+        check(got.decision === expected.decision, `${fixture.case_id} decision`);
+        check(got.coverage === expected.coverage, `${fixture.case_id} coverage`);
+        check(got.reason_code === expected.reason_code, `${fixture.case_id} reason_code`);
+        check(handlerCalls === expected.handler_calls, `${fixture.case_id} handler_calls`);
+        check(
+          JSON.stringify(Array.from(new Set(got.rule_ids)).sort()) ===
+            JSON.stringify(Array.from(new Set(expected.rule_ids)).sort()),
+          `${fixture.case_id} rule_ids`,
+        );
+        check(
+          JSON.stringify(Array.from(new Set(got.risk_ids)).sort()) ===
+            JSON.stringify(Array.from(new Set(expected.risk_ids)).sort()),
+          `${fixture.case_id} risk_ids`,
+        );
+        if (expected.replacements !== undefined) {
+          const gotMap: Record<string, string> = {};
+          for (const r of got.replacements ?? []) gotMap[r.path] = r.value;
+          const wantMap: Record<string, string> = {};
+          for (const r of expected.replacements) wantMap[r.path] = r.value;
+          check(JSON.stringify(gotMap) === JSON.stringify(wantMap), `${fixture.case_id} replacements`);
+        } else {
+          check(!got.replacements || got.replacements.length === 0, `${fixture.case_id} unexpected replacements`);
+        }
+      } finally {
+        await client.close();
+        rmSync(work, { recursive: true, force: true });
+      }
+      cases += 1;
+    }
+  }
+  return cases;
+}
+
 async function main(): Promise<void> {
-  const { binary, policy, contracts } = parseArgs();
+  const { binary, policy, contracts, fixtures } = parseArgs();
   const scenarios = await runScenarios(binary, policy, contracts);
+  const fixtureCases = await runOwaspFixtures(binary, fixtures);
   await testOutOfOrder();
   await testMockDispatcher();
   await testMalformed();
@@ -561,7 +646,7 @@ async function main(): Promise<void> {
   await testStubbornCleanup();
   await testSlowReader(binary, policy);
   await testLargeFrame(binary, policy);
-  console.log(`typescript smoke: ${scenarios} scenarios, lifecycle checks passed`);
+  console.log(`typescript smoke: ${scenarios} scenarios, ${fixtureCases} runtime fixtures, lifecycle checks passed`);
 }
 
 main().catch((error) => {

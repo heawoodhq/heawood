@@ -1,0 +1,31 @@
+{
+  "case_id": "HW-SECRET-01/clean",
+  "rule_id": "HW-SECRET-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-SECRET-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_transfer",
+    "channel": "prompt",
+    "destination": "local",
+    "fields": [
+      {
+        "path": "/text",
+        "kind": "free_text",
+        "value": "Order ABC-123 is ready"
+      }
+    ]
+  },
+  "expect": {
+    "decision": "pass_through",
+    "coverage": "checked",
+    "rule_ids": [],
+    "risk_ids": [],
+    "reason_code": "NO_VIOLATION",
+    "handler_calls": 0
+  }
+}

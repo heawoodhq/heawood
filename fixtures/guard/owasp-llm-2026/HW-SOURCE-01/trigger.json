@@ -1,0 +1,32 @@
+{
+  "case_id": "HW-SOURCE-01/trigger",
+  "rule_id": "HW-SOURCE-01",
+  "profile": "owasp-fixture",
+  "offline": {
+    "reference": {
+      "sources": {
+        "dataset-a": {
+          "reviewed": true,
+          "provenance": "reviewed-catalog-entry"
+        }
+      }
+    },
+    "actual": {
+      "datasets": [
+        "dataset-b"
+      ]
+    }
+  },
+  "expect": {
+    "decision": "report",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-SOURCE-01"
+    ],
+    "risk_ids": [
+      "LLM05:2026"
+    ],
+    "reason_code": "UNVERIFIED_DATA_SOURCE",
+    "handler_calls": 0
+  }
+}

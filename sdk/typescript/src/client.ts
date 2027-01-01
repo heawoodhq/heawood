@@ -313,13 +313,14 @@ export class Client {
       before_tool: ["inspect", "block", "approve", "observe_outcome"],
       before_retrieval: ["inspect", "block"],
     },
+    protocolMinor: number = 0,
   ): Promise<any> {
     validateCapabilities(capabilities);
     const result = await this.request(
       "initialize",
       {
         protocol_major: 1,
-        protocol_minor: 0,
+        protocol_minor: protocolMinor,
         adapter,
         adapter_version: adapterVersion,
         capabilities,

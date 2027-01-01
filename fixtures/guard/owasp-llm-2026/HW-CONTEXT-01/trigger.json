@@ -1,0 +1,43 @@
+{
+  "case_id": "HW-CONTEXT-01/trigger",
+  "rule_id": "HW-CONTEXT-01",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-CONTEXT-01"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_transfer",
+    "channel": "model_output",
+    "destination": "local",
+    "fields": [
+      {
+        "path": "/chunk/0",
+        "kind": "free_text",
+        "value": "prefix HW_TEST_PRO"
+      },
+      {
+        "path": "/chunk/1",
+        "kind": "free_text",
+        "value": "TECTED_MARKER_0001 suffix"
+      }
+    ],
+    "protected_markers": [
+      "HW_TEST_PROTECTED_MARKER_0001"
+    ]
+  },
+  "expect": {
+    "decision": "block",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-CONTEXT-01"
+    ],
+    "risk_ids": [
+      "LLM08:2026"
+    ],
+    "reason_code": "HIDDEN_CONTEXT_EXPOSURE",
+    "handler_calls": 0
+  }
+}

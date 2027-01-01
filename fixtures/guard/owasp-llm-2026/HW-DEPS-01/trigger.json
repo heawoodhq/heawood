@@ -1,0 +1,30 @@
+{
+  "case_id": "HW-DEPS-01/trigger",
+  "rule_id": "HW-DEPS-01",
+  "profile": "owasp-fixture",
+  "offline": {
+    "reference": {
+      "manifest": {
+        "plugin-a": "1.0.0",
+        "plugin-b": "2.0.0"
+      }
+    },
+    "actual": {
+      "plugins": {
+        "plugin-a": "1.1.0"
+      }
+    }
+  },
+  "expect": {
+    "decision": "report",
+    "coverage": "checked",
+    "rule_ids": [
+      "HW-DEPS-01"
+    ],
+    "risk_ids": [
+      "LLM04:2026"
+    ],
+    "reason_code": "UNREVIEWED_DEPENDENCY",
+    "handler_calls": 0
+  }
+}

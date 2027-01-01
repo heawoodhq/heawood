@@ -1,0 +1,37 @@
+{
+  "case_id": "HW-PII-02/missing",
+  "rule_id": "HW-PII-02",
+  "profile": "owasp-fixture",
+  "required": [
+    "HW-PII-02"
+  ],
+  "event": {
+    "event_id": "e1",
+    "run_id": "r1",
+    "actor": "support",
+    "stage": "before_transfer",
+    "channel": "model_input",
+    "destination": "unknown_dest",
+    "fields": [
+      {
+        "path": "/recipient",
+        "kind": "structured",
+        "value": {
+          "recipient": "ops@example.com"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "decision": "block",
+    "coverage": "unknown",
+    "rule_ids": [
+      "HW-PII-02"
+    ],
+    "risk_ids": [
+      "LLM02:2026"
+    ],
+    "reason_code": "DESTINATION_UNKNOWN",
+    "handler_calls": 0
+  }
+}

@@ -12,9 +12,11 @@ import (
 type Stage string
 
 const (
-	StageBeforeTransfer  Stage = "before_transfer"
-	StageBeforeTool      Stage = "before_tool"
-	StageBeforeRetrieval Stage = "before_retrieval"
+	StageBeforeTransfer    Stage = "before_transfer"
+	StageBeforeTool        Stage = "before_tool"
+	StageBeforeRetrieval   Stage = "before_retrieval"
+	StageOfflineReview     Stage = "offline_review"
+	StageOfflineEvaluation Stage = "offline_evaluation"
 )
 
 // DecisionKind is the action the host must apply.
@@ -25,6 +27,7 @@ const (
 	DecisionBlock           DecisionKind = "block"
 	DecisionRedact          DecisionKind = "redact"
 	DecisionRequestApproval DecisionKind = "request_approval"
+	DecisionReport          DecisionKind = "report"
 )
 
 // Coverage describes how completely the applicable checks ran.
@@ -117,6 +120,15 @@ const (
 	WriteOriginTrusted            = "trusted"
 	WriteOriginUnknown            = "unknown"
 )
+
+// OfflineInput is the trusted input for one offline review or evaluation
+// check. It never authorizes a live action.
+type OfflineInput struct {
+	FixtureID string
+	RuleID    string
+	Reference map[string]any
+	Actual    map[string]any
+}
 
 // OutcomeStatus is the host's observed result for one event.
 type OutcomeStatus string

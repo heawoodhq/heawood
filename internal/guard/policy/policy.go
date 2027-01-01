@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"regexp"
 	"sort"
@@ -65,8 +66,15 @@ type rawActor struct {
 }
 
 type rawTool struct {
-	Effect      string `yaml:"effect"`
-	Destination string `yaml:"destination"`
+	Effect      string                      `yaml:"effect"`
+	Destination string                      `yaml:"destination"`
+	Arguments   map[string]rawArgumentLimit `yaml:"arguments"`
+}
+
+type rawArgumentLimit struct {
+	Type string   `yaml:"type"`
+	Min  *float64 `yaml:"min"`
+	Max  *float64 `yaml:"max"`
 }
 
 type rawDestination struct {
@@ -194,6 +202,43 @@ func (p *Policy) Validate() error {
 		if _, ok := r.Destinations[t.Destination]; !ok {
 			return verr(path+".destination", "unknown_destination")
 		}
+		if len(t.Arguments) > 256 {
+			return verr(path+".arguments", "too_many")
+		}
+		argKeys := sortedKeys(t.Arguments)
+		for j, arg := range argKeys {
+			apath := fmt.Sprintf("%s.arguments[%d]", path, j)
+			if err := validKey(arg); err != nil {
+				return verr(apath, "invalid_key")
+			}
+			lim := t.Arguments[arg]
+			switch lim.Type {
+			case "number", "integer":
+			default:
+				return verr(apath+".type", "invalid_type")
+			}
+			if lim.Min == nil && lim.Max == nil {
+				return verr(apath, "missing_limit")
+			}
+			for _, bound := range []struct {
+				name string
+				v    *float64
+			}{{"min", lim.Min}, {"max", lim.Max}} {
+				if bound.v == nil {
+					continue
+				}
+				v := *bound.v
+				if math.IsNaN(v) || math.IsInf(v, 0) {
+					return verr(apath+"."+bound.name, "invalid_limit")
+				}
+				if lim.Type == "integer" && math.Trunc(v) != v {
+					return verr(apath+"."+bound.name, "invalid_limit")
+				}
+			}
+			if lim.Min != nil && lim.Max != nil && *lim.Min > *lim.Max {
+				return verr(apath+".min", "invalid_limit")
+			}
+		}
 	}
 	actorKeys := sortedKeys(r.Actors)
 	for i, name := range actorKeys {
@@ -243,10 +288,20 @@ type ActorConfig struct {
 	Tools map[string]bool
 }
 
+// ArgumentLimit is one compiled numeric argument constraint.
+type ArgumentLimit struct {
+	Type   string
+	Min    float64
+	Max    float64
+	HasMin bool
+	HasMax bool
+}
+
 // ToolConfig is the compiled tool classification.
 type ToolConfig struct {
 	Effect      string
 	Destination string
+	Arguments   map[string]ArgumentLimit
 }
 
 // DestinationConfig is the compiled destination classification.
@@ -303,7 +358,20 @@ func (p *Policy) Compile() (*Snapshot, error) {
 		s.actors[name] = ActorConfig{Tools: tools}
 	}
 	for name, t := range r.Tools {
-		s.tools[name] = ToolConfig{Effect: t.Effect, Destination: t.Destination}
+		limits := make(map[string]ArgumentLimit, len(t.Arguments))
+		for arg, lim := range t.Arguments {
+			compiled := ArgumentLimit{Type: lim.Type}
+			if lim.Min != nil {
+				compiled.Min = *lim.Min
+				compiled.HasMin = true
+			}
+			if lim.Max != nil {
+				compiled.Max = *lim.Max
+				compiled.HasMax = true
+			}
+			limits[arg] = compiled
+		}
+		s.tools[name] = ToolConfig{Effect: t.Effect, Destination: t.Destination, Arguments: limits}
 	}
 	for name, d := range r.Destinations {
 		s.destinations[name] = DestinationConfig{AllowPII: d.AllowPII != nil && *d.AllowPII}
@@ -392,7 +460,27 @@ func (s *Snapshot) Actor(name string) (ActorConfig, bool) {
 // Tool returns a tool classification if declared.
 func (s *Snapshot) Tool(name string) (ToolConfig, bool) {
 	t, ok := s.tools[name]
-	return t, ok
+	if !ok {
+		return ToolConfig{}, false
+	}
+	if t.Arguments != nil {
+		limits := make(map[string]ArgumentLimit, len(t.Arguments))
+		for k, v := range t.Arguments {
+			limits[k] = v
+		}
+		t.Arguments = limits
+	}
+	return t, true
+}
+
+// IsRequired reports whether a rule ID is mandatory in this policy.
+func (s *Snapshot) IsRequired(id string) bool {
+	for _, required := range s.required {
+		if required == id {
+			return true
+		}
+	}
+	return false
 }
 
 // Destination returns a destination classification if declared.

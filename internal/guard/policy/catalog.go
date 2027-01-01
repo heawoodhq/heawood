@@ -41,6 +41,17 @@ func (r Rule) IsRuntime() bool {
 	}
 }
 
+// MinProtocolMinor returns the smallest negotiated protocol minor that can
+// supply the trusted facts this predicate needs.
+func (r Rule) MinProtocolMinor() int {
+	switch r.When {
+	case "untrusted_write_origin", "split_marker_transfer":
+		return 1
+	default:
+		return 0
+	}
+}
+
 type predicate struct {
 	stage    string
 	decision string

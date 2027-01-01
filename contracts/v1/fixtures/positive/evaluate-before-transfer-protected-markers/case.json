@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-transfer-protected-markers",
+  "description": "Protected markers split across output chunks are blocked before release.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

@@ -74,11 +74,16 @@ type Event struct {
 	Channel     string
 	Destination string
 	Fields      []Field
+	// ProtectedMarkers is an optional v1.1 trusted fact. Nil means the host
+	// did not supply markers; an empty non-nil slice means none are configured.
+	ProtectedMarkers []string
 
 	// before_tool
 	Tool        string
 	Arguments   map[string]any
 	ApprovalRef string
+	// WriteOrigin is the optional v1.1 trusted provenance for the action.
+	WriteOrigin string
 
 	// before_retrieval
 	Principal string
@@ -104,6 +109,14 @@ type Decision struct {
 	ApprovalRef  string
 	ExpiresAt    time.Time
 }
+
+// Trusted write provenance values supplied by a host at protocol minor 1.
+const (
+	WriteOriginUntrustedRetrieved = "untrusted_retrieved"
+	WriteOriginMixed              = "mixed"
+	WriteOriginTrusted            = "trusted"
+	WriteOriginUnknown            = "unknown"
+)
 
 // OutcomeStatus is the host's observed result for one event.
 type OutcomeStatus string

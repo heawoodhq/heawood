@@ -14,7 +14,26 @@ heawood policy validate --policy heawood.yaml
 A valid policy exits with code 0. An invalid policy exits with code 2 and prints a
 field path and a stable error code; supplied values are not repeated in errors.
 Validation rejects duplicate or unknown keys, unknown tool references, invalid
-effects, non-positive limits and raw payload audit settings.
+effects, non-positive limits, invalid argument limits and raw payload audit
+settings.
+
+## Tool argument limits
+
+A tool can declare typed argument limits for `HW-SCHEMA-01`:
+
+```yaml
+tools:
+  refund:
+    effect: write
+    destination: local
+    arguments:
+      amount: {type: number, min: 0, max: 100}
+```
+
+`type` is `number` or `integer`. `min` and `max` are inclusive and at least one
+bound is required; integer bounds must be whole numbers. Values outside the range
+or with the wrong type block `before_tool` events. A tool without declared
+limits blocks when `HW-SCHEMA-01` is required.
 
 ## heawood policy list
 

@@ -1,0 +1,6 @@
+{
+  "case_id": "evaluate-before-tool-provenance",
+  "description": "A write originating solely from untrusted retrieved text is blocked when provenance is supplied.",
+  "request": "request.jsonl",
+  "response": "response.jsonl"
+}

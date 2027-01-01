@@ -1,0 +1,11 @@
+{
+  "case_id": "invalid-protected-markers",
+  "description": "Protected markers must be nonempty unique strings.",
+  "role": "request",
+  "input": "request.jsonl",
+  "failure": {
+    "stage": "schema",
+    "code": "schema_invalid"
+  },
+  "response": "response.jsonl"
+}

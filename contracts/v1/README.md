@@ -9,9 +9,9 @@ importing evaluator internals.
 | Item | Version |
 | -- | -- |
 | Protocol major | 1 |
-| Protocol minor | 0 |
+| Protocol minor | 0, 1 |
 | JSON Schema | draft 2020-12 |
-| Fixture corpus | v1.0 |
+| Fixture corpus | v1.0, with v1.1 additions |
 
 Schema IDs use the stable base `https://www.heawoodhq.com/contracts/v1/`.
 References are relative and resolve offline from this directory.
@@ -46,6 +46,10 @@ Closed unions reject unknown properties. Optional `extensions` objects exist
 only where documented and use namespaced keys such as `example.com/feature`.
 Security-relevant behavior is negotiated explicitly, never inferred from an
 extension.
+
+Minor 1 adds optional trusted facts: `protected_markers` on `before_transfer`
+and `provenance` on `before_tool`. A v1.0 session that did not negotiate minor 1
+rejects requests carrying these fields.
 
 ## Compatibility rules
 
@@ -122,6 +126,12 @@ scenario case. It also checks that a valid error reply exists for every code.
 Unknown or skipped cases fail the run rather than reporting as passing.
 
 ## Changelog
+
+### v1.1 — 2027-01-01
+
+Adds optional trusted facts for runtime OWASP rules: `protected_markers` on
+`before_transfer` and `provenance` on `before_tool`, with positive and negative
+wire fixtures. The v1.0 corpus remains unchanged.
 
 ### v1.0 — 2026-12-31
 

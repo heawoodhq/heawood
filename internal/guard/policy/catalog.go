@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"path"
 	"sort"
+	"strings"
 
 	owaspllm2026 "github.com/heawoodhq/heawood/policies/owasp-llm-2026"
 	"gopkg.in/yaml.v3"
@@ -16,7 +18,7 @@ const (
 	maxCatalogSize = 1 << 20
 )
 
-// Rule describes one reviewed runtime rule in an embedded pack.
+// Rule describes one reviewed rule in an embedded pack.
 type Rule struct {
 	ID         string   `yaml:"id"`
 	Risk       string   `yaml:"risk"`
@@ -26,6 +28,45 @@ type Rule struct {
 	Requires   []string `yaml:"requires"`
 	Test       string   `yaml:"test"`
 	Limitation string   `yaml:"limitation"`
+}
+
+// IsRuntime reports whether the rule checks a live agent boundary rather than
+// an offline review or evaluation input.
+func (r Rule) IsRuntime() bool {
+	switch r.Stage {
+	case "before_transfer", "before_tool", "before_retrieval":
+		return true
+	default:
+		return false
+	}
+}
+
+type predicate struct {
+	stage    string
+	decision string
+}
+
+var knownPredicates = map[string]predicate{
+	"argument_schema_violation":    {"before_tool", "block"},
+	"destructive_without_approval": {"before_tool", "request_approval"},
+	"pii_transfer":                 {"before_transfer", "redact"},
+	"reference_evidence_mismatch":  {"offline_evaluation", "report"},
+	"retrieval_scope_denied":       {"before_retrieval", "block"},
+	"secret_transfer":              {"before_transfer", "block"},
+	"split_marker_transfer":        {"before_transfer", "block"},
+	"structured_pii_transfer":      {"before_transfer", "block"},
+	"tool_budget_exceeded":         {"before_tool", "block"},
+	"tool_not_permitted":           {"before_tool", "block"},
+	"unreviewed_dependency":        {"offline_review", "report"},
+	"untrusted_write_origin":       {"before_tool", "block"},
+	"unverified_data_source":       {"offline_review", "report"},
+}
+
+var decisionCapabilities = map[string][]string{
+	"block":            {"inspect", "block"},
+	"redact":           {"inspect", "rewrite"},
+	"request_approval": {"inspect", "approve"},
+	"report":           {"inspect"},
 }
 
 // Catalog is one versioned rule pack.
@@ -63,45 +104,71 @@ func ParseCatalog(raw []byte) (*Catalog, error) {
 		return nil, &ValidationError{Path: "catalog.rules", Code: "must_not_be_empty"}
 	}
 	seen := map[string]bool{}
-	validStage := map[string]bool{"before_transfer": true, "before_tool": true, "before_retrieval": true}
-	validDecision := map[string]bool{"redact": true, "block": true, "request_approval": true}
-	validFlag := map[string]bool{"inspect": true, "block": true, "rewrite": true, "approve": true, "observe_outcome": true}
+	validStage := map[string]bool{
+		"before_transfer": true, "before_tool": true, "before_retrieval": true,
+		"offline_review": true, "offline_evaluation": true,
+	}
 	for i, r := range c.Rules {
-		path := fmt.Sprintf("catalog.rules[%d]", i)
+		field := fmt.Sprintf("catalog.rules[%d]", i)
 		if r.ID == "" {
-			return nil, &ValidationError{Path: path + ".id", Code: "required"}
+			return nil, &ValidationError{Path: field + ".id", Code: "required"}
 		}
 		if seen[r.ID] {
-			return nil, &ValidationError{Path: path + ".id", Code: "duplicate_rule"}
+			return nil, &ValidationError{Path: field + ".id", Code: "duplicate_rule"}
 		}
 		seen[r.ID] = true
 		if !ruleIDPattern.MatchString(r.ID) {
-			return nil, &ValidationError{Path: path + ".id", Code: "invalid_rule_id"}
+			return nil, &ValidationError{Path: field + ".id", Code: "invalid_rule_id"}
 		}
 		if !riskPattern.MatchString(r.Risk) {
-			return nil, &ValidationError{Path: path + ".risk", Code: "invalid_risk"}
+			return nil, &ValidationError{Path: field + ".risk", Code: "invalid_risk"}
 		}
 		if !validStage[r.Stage] {
-			return nil, &ValidationError{Path: path + ".stage", Code: "invalid_stage"}
+			return nil, &ValidationError{Path: field + ".stage", Code: "invalid_stage"}
 		}
 		if r.When == "" {
-			return nil, &ValidationError{Path: path + ".when", Code: "required"}
+			return nil, &ValidationError{Path: field + ".when", Code: "required"}
 		}
-		if !validDecision[r.Decision] {
-			return nil, &ValidationError{Path: path + ".decision", Code: "invalid_decision"}
+		pred, ok := knownPredicates[r.When]
+		if !ok {
+			return nil, &ValidationError{Path: field + ".when", Code: "unknown_predicate"}
+		}
+		if _, ok := decisionCapabilities[r.Decision]; !ok {
+			return nil, &ValidationError{Path: field + ".decision", Code: "invalid_decision"}
+		}
+		if pred.stage != r.Stage || pred.decision != r.Decision {
+			return nil, &ValidationError{Path: field + ".decision", Code: "unsupported_stage_decision"}
+		}
+		requiredCaps := decisionCapabilities[r.Decision]
+		allowedCaps := make(map[string]bool, len(requiredCaps))
+		for _, f := range requiredCaps {
+			allowedCaps[f] = true
 		}
 		if len(r.Requires) == 0 {
-			return nil, &ValidationError{Path: path + ".requires", Code: "must_not_be_empty"}
+			return nil, &ValidationError{Path: field + ".requires", Code: "must_not_be_empty"}
 		}
 		reqSeen := map[string]bool{}
 		for j, f := range r.Requires {
-			if !validFlag[f] {
-				return nil, &ValidationError{Path: fmt.Sprintf("%s.requires[%d]", path, j), Code: "invalid_capability"}
+			capPath := fmt.Sprintf("%s.requires[%d]", field, j)
+			if !allowedCaps[f] {
+				return nil, &ValidationError{Path: capPath, Code: "invalid_capability"}
 			}
 			if reqSeen[f] {
-				return nil, &ValidationError{Path: fmt.Sprintf("%s.requires[%d]", path, j), Code: "duplicate_capability"}
+				return nil, &ValidationError{Path: capPath, Code: "duplicate_capability"}
 			}
 			reqSeen[f] = true
+		}
+		for _, f := range requiredCaps {
+			if !reqSeen[f] {
+				return nil, &ValidationError{Path: field + ".requires", Code: "missing_capability"}
+			}
+		}
+		expectedTest := "fixtures/guard/owasp-llm-2026/" + r.ID
+		if r.Test == "" {
+			return nil, &ValidationError{Path: field + ".test", Code: "required"}
+		}
+		if r.Test != expectedTest || path.Clean(r.Test) != r.Test || strings.Contains(r.Test, "\\") || strings.HasPrefix(r.Test, "/") {
+			return nil, &ValidationError{Path: field + ".test", Code: "invalid_test_path"}
 		}
 	}
 	return &c, nil

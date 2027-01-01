@@ -26,4 +26,7 @@ heawood policy list
 ```
 
 The list comes from the reviewed pack embedded in the binary, so it needs no
-policy file or network access.
+policy file or network access. The pack has 10 runtime rules and 3 offline
+review or evaluation rules. Runtime rules use live stages such as
+`before_transfer` and `before_tool`; review rules use `offline_review` or
+`offline_evaluation` and report findings without authorizing live actions.

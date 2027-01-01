@@ -58,7 +58,14 @@ func TestPolicyList(t *testing.T) {
 	if code != 0 || errOut != "" {
 		t.Fatalf("list = %d %q", code, errOut)
 	}
-	for _, want := range []string{"HW-PII-01", "LLM02:2026", "HW-TOOL-01", "LLM03:2026", "HW-BUDGET-01"} {
+	for _, want := range []string{
+		"HW-INTENT-01", "HW-SECRET-01", "HW-PII-01", "HW-PII-02", "HW-TOOL-01", "HW-TOOL-02",
+		"HW-DEPS-01", "HW-SOURCE-01", "HW-BUDGET-01", "HW-EVIDENCE-01", "HW-CONTEXT-01",
+		"HW-RETRIEVE-01", "HW-SCHEMA-01",
+		"LLM01:2026", "LLM02:2026", "LLM03:2026", "LLM04:2026", "LLM05:2026",
+		"LLM06:2026", "LLM07:2026", "LLM08:2026", "LLM09:2026", "LLM10:2026",
+		"offline_review", "offline_evaluation", "report",
+	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("list output missing %q:\n%s", want, out)
 		}

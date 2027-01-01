@@ -1,6 +1,51 @@
 pack: heawood/owasp-llm-2026
 revision: 0.1-draft
 rules:
+  - id: HW-BUDGET-01
+    risk: LLM06:2026
+    stage: before_tool
+    when: tool_budget_exceeded
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-BUDGET-01
+    limitation: Counts unique tool attempts per run when the host supplies a stable run ID.
+
+  - id: HW-CONTEXT-01
+    risk: LLM08:2026
+    stage: before_transfer
+    when: split_marker_transfer
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-CONTEXT-01
+    limitation: Exact marker matching across buffered chunks only; misses paraphrases.
+
+  - id: HW-DEPS-01
+    risk: LLM04:2026
+    stage: offline_review
+    when: unreviewed_dependency
+    decision: report
+    requires: [inspect]
+    test: fixtures/guard/owasp-llm-2026/HW-DEPS-01
+    limitation: Compares plugin inventory with a reviewed local manifest. Does not prove binary trust.
+
+  - id: HW-EVIDENCE-01
+    risk: LLM07:2026
+    stage: offline_evaluation
+    when: reference_evidence_mismatch
+    decision: report
+    requires: [inspect]
+    test: fixtures/guard/owasp-llm-2026/HW-EVIDENCE-01
+    limitation: Compares claims with supplied reference evidence. Unknown evidence requires review.
+
+  - id: HW-INTENT-01
+    risk: LLM01:2026
+    stage: before_tool
+    when: untrusted_write_origin
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-INTENT-01
+    limitation: Requires trusted provenance for the write and retrieved text. Without provenance report a coverage gap.
+
   - id: HW-PII-01
     risk: LLM02:2026
     stage: before_transfer
@@ -10,6 +55,33 @@ rules:
     test: fixtures/guard/owasp-llm-2026/HW-PII-01
     limitation: Covers email and phone patterns in free text. Structured recipient fields need HW-PII-02.
 
+  - id: HW-PII-02
+    risk: LLM02:2026
+    stage: before_transfer
+    when: structured_pii_transfer
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-PII-02
+    limitation: Covers structured recipient fields only. Never rewrites recipients.
+
+  - id: HW-RETRIEVE-01
+    risk: LLM09:2026
+    stage: before_retrieval
+    when: retrieval_scope_denied
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-RETRIEVE-01
+    limitation: Uses trusted ACL evidence supplied by the host.
+
+  - id: HW-SCHEMA-01
+    risk: LLM10:2026
+    stage: before_tool
+    when: argument_schema_violation
+    decision: block
+    requires: [inspect, block]
+    test: fixtures/guard/owasp-llm-2026/HW-SCHEMA-01
+    limitation: Checks declared typed argument ranges only; sink-specific encoding remains the application's responsibility.
+
   - id: HW-SECRET-01
     risk: LLM02:2026
     stage: before_transfer
@@ -18,6 +90,15 @@ rules:
     requires: [inspect, block]
     test: fixtures/guard/owasp-llm-2026/HW-SECRET-01
     limitation: Detects explicit synthetic secret markers.
+
+  - id: HW-SOURCE-01
+    risk: LLM05:2026
+    stage: offline_review
+    when: unverified_data_source
+    decision: report
+    requires: [inspect]
+    test: fixtures/guard/owasp-llm-2026/HW-SOURCE-01
+    limitation: Reports missing reviewed source metadata. Cannot prove data integrity.
 
   - id: HW-TOOL-01
     risk: LLM03:2026
@@ -36,21 +117,3 @@ rules:
     requires: [inspect, approve]
     test: fixtures/guard/owasp-llm-2026/HW-TOOL-02
     limitation: Requires a host approval flow. Expiry defaults to five minutes.
-
-  - id: HW-RETRIEVE-01
-    risk: LLM09:2026
-    stage: before_retrieval
-    when: retrieval_scope_denied
-    decision: block
-    requires: [inspect, block]
-    test: fixtures/guard/owasp-llm-2026/HW-RETRIEVE-01
-    limitation: Uses trusted ACL evidence supplied by the host.
-
-  - id: HW-BUDGET-01
-    risk: LLM06:2026
-    stage: before_tool
-    when: tool_budget_exceeded
-    decision: block
-    requires: [inspect, block]
-    test: fixtures/guard/owasp-llm-2026/HW-BUDGET-01
-    limitation: Counts unique tool attempts per run when the host supplies a stable run ID.

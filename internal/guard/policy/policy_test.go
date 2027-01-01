@@ -22,8 +22,32 @@ func TestEmbeddedCatalogAndFixturePolicy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cat.Pack != PackID || cat.Revision != PackRevision || len(cat.Rules) != 6 {
+	if cat.Pack != PackID || cat.Revision != PackRevision || len(cat.Rules) != 13 {
 		t.Fatalf("catalog = %+v", cat)
+	}
+	runtime, offline := 0, 0
+	wantRisks := map[string]string{
+		"HW-INTENT-01": "LLM01:2026", "HW-SECRET-01": "LLM02:2026", "HW-PII-01": "LLM02:2026",
+		"HW-PII-02": "LLM02:2026", "HW-TOOL-01": "LLM03:2026", "HW-TOOL-02": "LLM03:2026",
+		"HW-DEPS-01": "LLM04:2026", "HW-SOURCE-01": "LLM05:2026", "HW-BUDGET-01": "LLM06:2026",
+		"HW-EVIDENCE-01": "LLM07:2026", "HW-CONTEXT-01": "LLM08:2026", "HW-RETRIEVE-01": "LLM09:2026",
+		"HW-SCHEMA-01": "LLM10:2026",
+	}
+	for _, r := range cat.Rules {
+		if r.IsRuntime() {
+			runtime++
+		} else {
+			offline++
+		}
+		if wantRisks[r.ID] != r.Risk {
+			t.Fatalf("rule %s risk = %q, want %q", r.ID, r.Risk, wantRisks[r.ID])
+		}
+		if r.When == "" || r.Limitation == "" || len(r.Requires) == 0 {
+			t.Fatalf("rule %s has incomplete metadata: %+v", r.ID, r)
+		}
+	}
+	if runtime != 10 || offline != 3 {
+		t.Fatalf("runtime=%d offline=%d, want 10 and 3", runtime, offline)
 	}
 	snap, err := LoadFile(filepath.Join("testdata", "fixture.yaml"))
 	if err != nil {
@@ -32,7 +56,7 @@ func TestEmbeddedCatalogAndFixturePolicy(t *testing.T) {
 	if snap.Revision() != "fixture-v1" || snap.Mode() != "strict" || snap.MaxToolAttempts() != 20 || !snap.AuditEnabled() {
 		t.Fatalf("snapshot = %+v", snap)
 	}
-	if len(snap.Rules()) != 6 {
+	if len(snap.Rules()) != 13 {
 		t.Fatalf("rules = %v", snap.Rules())
 	}
 	req := snap.Required()
@@ -117,5 +141,99 @@ func TestPolicyTooLarge(t *testing.T) {
 		if !errors.As(err, &ve) || ve.Code != "too_large" {
 			t.Fatalf("err = %v", err)
 		}
+	}
+}
+
+const catalogPrefix = `pack: heawood/owasp-llm-2026
+revision: 0.1-draft
+rules:
+`
+
+func validPIIRule() string {
+	return `  - id: HW-PII-01
+    risk: LLM02:2026
+    stage: before_transfer
+    when: pii_transfer
+    decision: redact
+    requires: [inspect, rewrite]
+    test: fixtures/guard/owasp-llm-2026/HW-PII-01
+    limitation: Covers email in free text.
+`
+}
+
+func TestCatalogValidation(t *testing.T) {
+	valid := catalogPrefix + validPIIRule()
+	if _, err := ParseCatalog([]byte(valid)); err != nil {
+		t.Fatalf("valid catalogue rejected: %v", err)
+	}
+	validReview := catalogPrefix + `  - id: HW-DEPS-01
+    risk: LLM04:2026
+    stage: offline_review
+    when: unreviewed_dependency
+    decision: report
+    requires: [inspect]
+    test: fixtures/guard/owasp-llm-2026/HW-DEPS-01
+    limitation: Compares plugin inventory with a reviewed manifest.
+`
+	if _, err := ParseCatalog([]byte(validReview)); err != nil {
+		t.Fatalf("valid review catalogue rejected: %v", err)
+	}
+	validNoLimitation := catalogPrefix + `  - id: HW-EVIDENCE-01
+    risk: LLM07:2026
+    stage: offline_evaluation
+    when: reference_evidence_mismatch
+    decision: report
+    requires: [inspect]
+    test: fixtures/guard/owasp-llm-2026/HW-EVIDENCE-01
+`
+	if _, err := ParseCatalog([]byte(validNoLimitation)); err != nil {
+		t.Fatalf("optional limitation rejected: %v", err)
+	}
+
+	rule := validPIIRule()
+	tests := []struct {
+		name string
+		raw  string
+		path string
+		code string
+		leak string
+	}{
+		{"missing id", strings.Replace(valid, rule, strings.Replace(rule, "id: HW-PII-01", "id: \"\"", 1), 1), "catalog.rules[0].id", "required", ""},
+		{"bad id", strings.Replace(valid, "HW-PII-01", "HW-BAD", 1), "catalog.rules[0].id", "invalid_rule_id", "HW-BAD"},
+		{"duplicate id", catalogPrefix + rule + rule, "catalog.rules[1].id", "duplicate_rule", ""},
+		{"bad risk", strings.Replace(valid, "LLM02:2026", "LLM2", 1), "catalog.rules[0].risk", "invalid_risk", "LLM2"},
+		{"bad stage", strings.Replace(valid, "stage: before_transfer", "stage: live", 1), "catalog.rules[0].stage", "invalid_stage", "live"},
+		{"missing predicate", strings.Replace(valid, "when: pii_transfer", "when: \"\"", 1), "catalog.rules[0].when", "required", ""},
+		{"unknown predicate", strings.Replace(valid, "when: pii_transfer", "when: magic_rule", 1), "catalog.rules[0].when", "unknown_predicate", "magic_rule"},
+		{"unsupported pair", strings.Replace(valid, "stage: before_transfer", "stage: before_tool", 1), "catalog.rules[0].decision", "unsupported_stage_decision", ""},
+		{"bad decision", strings.Replace(valid, "decision: redact", "decision: allow", 1), "catalog.rules[0].decision", "invalid_decision", "allow"},
+		{"empty requires", strings.Replace(valid, "requires: [inspect, rewrite]", "requires: []", 1), "catalog.rules[0].requires", "must_not_be_empty", ""},
+		{"unknown capability", strings.Replace(valid, "requires: [inspect, rewrite]", "requires: [inspect, admin]", 1), "catalog.rules[0].requires[1]", "invalid_capability", "admin"},
+		{"duplicate capability", strings.Replace(valid, "requires: [inspect, rewrite]", "requires: [inspect, inspect, rewrite]", 1), "catalog.rules[0].requires[1]", "duplicate_capability", ""},
+		{"extra capability", strings.Replace(valid, "requires: [inspect, rewrite]", "requires: [inspect, rewrite, block]", 1), "catalog.rules[0].requires[2]", "invalid_capability", "block"},
+		{"missing capability", strings.Replace(valid, "requires: [inspect, rewrite]", "requires: [inspect]", 1), "catalog.rules[0].requires", "missing_capability", ""},
+		{"empty test", strings.Replace(valid, "test: fixtures/guard/owasp-llm-2026/HW-PII-01", "test: \"\"", 1), "catalog.rules[0].test", "required", ""},
+		{"absolute test", strings.Replace(valid, "test: fixtures/guard/owasp-llm-2026/HW-PII-01", "test: /tmp/HW-PII-01", 1), "catalog.rules[0].test", "invalid_test_path", "/tmp"},
+		{"traversal test", strings.Replace(valid, "test: fixtures/guard/owasp-llm-2026/HW-PII-01", "test: fixtures/guard/owasp-llm-2026/../HW-PII-01", 1), "catalog.rules[0].test", "invalid_test_path", ".."},
+		{"wrong test", strings.Replace(valid, "test: fixtures/guard/owasp-llm-2026/HW-PII-01", "test: fixtures/guard/owasp-llm-2026/HW-PII-02", 1), "catalog.rules[0].test", "invalid_test_path", "HW-PII-02"},
+		{"unknown field", strings.Replace(valid, "    limitation:", "    extra: true\n    limitation:", 1), "catalog", "parse_error", "extra"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := ParseCatalog([]byte(tt.raw))
+			if err == nil {
+				t.Fatal("expected an error")
+			}
+			var ve *ValidationError
+			if !errors.As(err, &ve) {
+				t.Fatalf("error type %T: %v", err, err)
+			}
+			if ve.Code != tt.code || ve.Path != tt.path {
+				t.Fatalf("got %s/%s, want %s/%s", ve.Path, ve.Code, tt.path, tt.code)
+			}
+			if tt.leak != "" && strings.Contains(err.Error(), tt.leak) {
+				t.Fatalf("error leaked supplied value: %v", err)
+			}
+		})
 	}
 }
